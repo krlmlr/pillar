@@ -50,6 +50,37 @@ example_tbl()
 ```
 
 
+## Methods in a package
+
+The examples in this vignette define the methods in the global environment, where S3 dispatch finds them by name.
+In a package, a method for one of pillar's generics only takes effect if it is registered as an S3 method in the `NAMESPACE` file.
+A method that is merely defined in the package is silently ignored, and the default output is printed.
+
+With roxygen2 and pillar listed in the `Imports` field of the `DESCRIPTION` file, import the generic and export the method.
+This generates the directives `importFrom(pillar, tbl_sum)` and `S3method(tbl_sum, my_subclass)`.
+
+```{r eval = FALSE}
+#' @importFrom pillar tbl_sum
+#' @export
+tbl_sum.my_subclass <- function(x, ...) {
+  c(NextMethod(), "New" = "A new header")
+}
+```
+
+Alternatively, use `@exportS3Method` to register the method without importing the generic.
+This generates the directive `S3method(pillar::tbl_sum, my_subclass)`.
+
+```{r eval = FALSE}
+#' @exportS3Method pillar::tbl_sum
+tbl_sum.my_subclass <- function(x, ...) {
+  c(NextMethod(), "New" = "A new header")
+}
+```
+
+The same applies to all other generics shown below.
+See `vignette("rd-S3", package = "roxygen2")` for details.
+
+
 ## Header
 
 ### Tweak header
