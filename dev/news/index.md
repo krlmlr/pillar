@@ -1,5 +1,12 @@
 # Changelog
 
+## pillar 1.11.1.9035
+
+### Chore
+
+- Auto-update from GitHub Actions
+  ([\#889](https://github.com/r-lib/pillar/issues/889)).
+
 ## pillar 1.11.1.9034
 
 ### Chore
