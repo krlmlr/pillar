@@ -1,7 +1,7 @@
 #' Provide a succinct summary of an object
 #'
-#' `type_sum()` gives a brief summary of object type. Objects that commonly
-#' occur in a data frame should return a string with four or less characters.
+#' `type_sum()` gives a brief summary of object type.
+#' Objects that commonly occur in a data frame should return a string with four or less characters.
 #' For most inputs, the argument is forwarded to [vctrs::vec_ptype_abbr()].
 #'
 #' When formatting a pillar,
@@ -9,14 +9,12 @@
 #' The formatted type should only depend on the type and not on the data,
 #' to avoid confusion.
 #'
-#' @param x an object to summarise. Generally only methods of atomic vectors
-#'   and variants have been implemented.
-#' @param ... Unused, for extensibility.
+#' @param x an object to summarise.
+#'   Generally only methods of atomic vectors and variants have been implemented.
+#' @param ... Arguments passed on to methods, for extensibility.
 #'
 #' @export
 type_sum <- function(x, ...) {
-  check_dots_empty()
-
   UseMethod("type_sum")
 }
 
@@ -33,7 +31,7 @@ type_sum.factor <- function(x, ...) {
 }
 
 #' @export
-type_sum.default <- function(x) {
+type_sum.default <- function(x, ...) {
   pillar_attr <- attr(x, "pillar", exact = TRUE)
 
   label <- pillar_attr$label
@@ -41,7 +39,7 @@ type_sum.default <- function(x) {
     return(I(label))
   }
 
-  if (is.object(x) || vctrs::vec_is(x)) {
+  if (is.object(x) || vec_is(x)) {
     return(vec_ptype_abbr(x))
   }
 
@@ -56,12 +54,11 @@ type_sum.default <- function(x) {
       } else {
         "sym"
       },
-
     typeof(x)
   )
 }
 
-# Registered in .onLoad()
+#' @export
 vec_ptype_abbr.pillar_empty_col <- function(x, ...) {
   vec_ptype_abbr(x[[1]])
 }
@@ -70,21 +67,21 @@ vec_ptype_abbr.pillar_empty_col <- function(x, ...) {
 #' `obj_sum()` also includes the size (but not the shape) of the object
 #' if [vctrs::vec_is()] is `TRUE`.
 #' It should always return a string (a character vector of length one).
-#' As of pillar v1.6.1, the default method forwards to [vctrs::vec_ptype_abbr()]
-#' for vectors and to [type_sum()] for other objects.
+#' As of pillar v1.6.1, the default method forwards to [vctrs::vec_ptype_abbr()] for vectors and to [type_sum()] for other objects.
 #' Previous versions always forwarded to [type_sum()].
+#' An attribute named `"short"` in the return value will be picked up by the [pillar_shaft()] method for lists,
+#' and used if space is limited.
 #'
 #' @examples
 #' obj_sum(1:10)
 #' obj_sum(matrix(1:10))
+#' obj_sum(data.frame(a = 1))
 #' obj_sum(Sys.Date())
 #' obj_sum(Sys.time())
 #' obj_sum(mean)
 #' @rdname type_sum
 #' @export
 obj_sum <- function(x, ...) {
-  check_dots_empty()
-
   UseMethod("obj_sum")
 }
 
@@ -93,7 +90,16 @@ obj_sum.default <- function(x, ...) {
   if (!vec_is(x)) {
     type_sum(x)
   } else {
-    paste(vec_ptype_abbr(x, suffix_shape = FALSE), size_sum(x))
+    abbr <- vec_ptype_abbr(x, suffix_shape = FALSE)
+
+    out <- paste(abbr, size_sum(x))
+    if (is.array(x)) {
+      short <- paste0(abbr, "[", symbol$ellipsis, "]")
+    } else {
+      short <- abbr
+    }
+
+    structure(out, short = short)
   }
 }
 
@@ -117,8 +123,6 @@ obj_sum.AsIs <- function(x, ...) {
 #' @rdname type_sum
 #' @export
 size_sum <- function(x, ...) {
-  check_dots_empty()
-
   UseMethod("size_sum")
 }
 

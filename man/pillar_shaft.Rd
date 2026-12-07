@@ -9,7 +9,7 @@
 \alias{pillar_shaft.Date}
 \alias{pillar_shaft.POSIXt}
 \alias{pillar_shaft.character}
-\alias{pillar_shaft.pillar_vertical}
+\alias{pillar_shaft.glue}
 \alias{pillar_shaft.list}
 \alias{pillar_shaft.factor}
 \alias{pillar_shaft.AsIs}
@@ -32,7 +32,7 @@ pillar_shaft(x, ...)
 
 \method{pillar_shaft}{character}(x, ..., min_width = NULL)
 
-\method{pillar_shaft}{pillar_vertical}(x, ..., min_width = NULL, na_indent = 0L, shorten = NULL)
+\method{pillar_shaft}{glue}(x, ..., min_width = NULL, na_indent = 0L, shorten = NULL)
 
 \method{pillar_shaft}{list}(x, ...)
 
@@ -65,16 +65,14 @@ pillar_shaft(x, ...)
 }
 \description{
 Internal class for formatting the data for a column.
-\code{pillar_shaft()} is a coercion method that must be implemented
-for your data type to display it in a tibble.
+\code{pillar_shaft()} is a coercion method that must be implemented for your data type to display it in a tibble.
 
 This class comes with a default method for \code{\link[=print]{print()}} that calls \code{\link[=format]{format()}}.
-If \code{print()} is called without \code{width} argument, the natural width will be
-used when calling \code{format()}.
+If \code{print()} is called without \code{width} argument,
+the natural width will be used when calling \code{format()}.
 Usually there's no need to implement this method for your subclass.
 
-Your subclass must implement \code{format()}, the default implementation just
-raises an error.
+Your subclass must implement \code{format()}, the default implementation just raises an error.
 Your \code{format()} method can assume a valid value for the \code{width} argument.
 }
 \details{

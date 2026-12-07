@@ -12,18 +12,21 @@ style_type <- function(x) {
 #' Call [format()] on the result to render column types.
 #'
 #' @param x A vector for which the type is to be retrieved.
-#' @inheritParams ellipsis::dots_empty
+#' @inheritParams rlang::args_dots_empty
 #' @export
 #' @examples
-#' format(new_pillar_type(iris$Species))
+#' format(new_pillar_type("a"))
+#' format(new_pillar_type(factor("a")))
 new_pillar_type <- function(x, ...) {
   "!!!!DEBUG new_pillar_type(`v(class(x))`)"
   if (!missing(...)) {
     check_dots_empty(action = warn)
   }
 
-  type <- get_pillar_type(x)
+  new_pillar_type_obj(get_pillar_type(x))
+}
 
+new_pillar_type_obj <- function(type) {
   # Must wrap in a list, because type_sum() can return a classed object
   ret <- structure(list(type), class = "pillar_type")
   extent <- get_extent(format_type_sum(type, NULL))
@@ -32,7 +35,7 @@ new_pillar_type <- function(x, ...) {
   ret
 }
 
-get_pillar_type <- function(x, shaft) {
+get_pillar_type <- function(x) {
   type <- type_sum(x)
   if (length(type) == 0L) type <- "?"
   # Can return a classed object to be formatted by format_type_sum()
@@ -41,8 +44,12 @@ get_pillar_type <- function(x, shaft) {
 }
 
 #' @export
-format.pillar_type <- function(x, width = NULL, ...) {
-  format_type_sum(x[[1]], width)
+format.pillar_type <- function(x, width = NULL, ..., is_focus = FALSE) {
+  out <- format_type_sum(x[[1]], width)
+  if (is_focus) {
+    out <- crayon_underline(out)
+  }
+  out
 }
 
 format_full_pillar_type <- function(x) {
@@ -52,30 +59,33 @@ format_full_pillar_type <- function(x) {
 
 #' Format a type summary
 #'
-#' Called on values returned from [type_sum()] for defining the description
-#' in the capital.
+#' Called on values returned from [type_sum()] for defining the description in the capital.
 #'
 #' Two methods are implemented by default for this generic: the default method,
 #' and the method for the `"AsIs"` class.
-#' Return `I("type")` from your [type_sum()] implementation to format the type
-#' without angle brackets.
+#' Return `I("type")` from your [type_sum()] implementation to format the type without angle brackets.
 #' For even more control over the formatting, implement your own method.
 #'
 #' @param x A return value from `type_sum()`
-#' @param width The desired total width. If the returned string still is
-#'   wider, it will be trimmed. Can be `NULL`.
-#' @inheritParams ellipsis::dots_used
+#' @param width The desired total width.
+#'   If the returned string still is wider, it will be trimmed.
+#'   Can be `NULL`.
+#' @inheritParams rlang::args_dots_used
 #'
 #' @export
 #' @examples
 #' # Default method: show the type with angle brackets
-#' format_type_sum(1, NULL)
+#' writeLines(format_type_sum("dbl", width = NULL))
 #' pillar(1)
 #'
 #' # AsIs method: show the type without angle brackets
 #' type_sum.accel <- function(x) {
 #'   I("kg m/s^2")
 #' }
+#'
+#' # Typically done through NAMESPACE
+#' # (perhaps with an @export directive in roxygen2)
+#' registerS3method("type_sum", "accel", type_sum.accel)
 #'
 #' accel <- structure(9.81, class = "accel")
 #' pillar(accel)
@@ -85,11 +95,6 @@ format_type_sum <- function(x, width, ...) {
   }
 
   UseMethod("format_type_sum")
-}
-
-# https://github.com/r-lib/pkgdown/issues/1540
-type_sum.accel <- function(x) {
-  I("kg m/s^2")
 }
 
 #' @export

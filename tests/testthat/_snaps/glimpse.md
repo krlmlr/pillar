@@ -116,24 +116,22 @@
       $ gear <dbl> 4, 4, 4, 3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 4, 4~
       $ carb <dbl> 4, 4, 1, 1, 2, 1, 4, 2, 2, 4, 4, 3, 3, 3, 4, 4, 4, 1, 2~
     Code
-      glimpse(as_tbl(iris), width = 70L)
+      glimpse(as_tbl(trees), width = 70L)
     Output
-      Rows: 150
-      Columns: 5
-      $ Sepal.Length <dbl> 5.1, 4.9, 4.7, 4.6, 5.0, 5.4, 4.6, 5.0, 4.4, 4.~
-      $ Sepal.Width  <dbl> 3.5, 3.0, 3.2, 3.1, 3.6, 3.9, 3.4, 3.4, 2.9, 3.~
-      $ Petal.Length <dbl> 1.4, 1.4, 1.3, 1.5, 1.4, 1.7, 1.4, 1.5, 1.4, 1.~
-      $ Petal.Width  <dbl> 0.2, 0.2, 0.2, 0.2, 0.2, 0.4, 0.3, 0.2, 0.2, 0.~
-      $ Species      <fct> setosa, setosa, setosa, setosa, setosa, setosa,~
+      Rows: 31
+      Columns: 3
+      $ Girth  <dbl> 8.3, 8.6, 8.8, 10.5, 10.7, 10.8, 11.0, 11.0, 11.1, 11~
+      $ Height <dbl> 70, 65, 63, 72, 81, 83, 66, 75, 80, 75, 79, 76, 76, 6~
+      $ Volume <dbl> 10.3, 10.3, 10.2, 16.4, 18.8, 19.7, 15.6, 18.2, 22.6,~
     Code
       # No columns
-      glimpse(as_tbl(iris[integer()]), width = 70L)
+      glimpse(as_tbl(trees[integer()]), width = 70L)
     Output
-      Rows: 150
+      Rows: 31
       Columns: 0
     Code
       # Non-syntactic names
-      df <- tibble::tibble(`mean(x)` = 5, `var(x)` = 3)
+      df <- tibble::tibble(!!!set_names(c(5, 3), c("mean(x)", "var(x)")))
       glimpse(df, width = 28)
     Output
       Rows: 1
@@ -185,38 +183,173 @@
       $ h <list> 1, 2, NA
       $ i <list> [1, <2, 3>], [<4, 5, 6>~
     Code
-      # non-tibble
-      glimpse(5)
-    Output
-       num 5
-    Code
-      iris2 <- as_unknown_rows(iris)
-      glimpse(iris2, width = 70L)
+      trees2 <- as_unknown_rows(trees)
+      glimpse(trees2, width = 70L)
     Output
       Rows: ??
-      Columns: 5
-      $ Sepal.Length <dbl> 5.1, 4.9, 4.7, 4.6, 5.0, 5.4, 4.6, 5.0, 4.4, 4.~
-      $ Sepal.Width  <dbl> 3.5, 3.0, 3.2, 3.1, 3.6, 3.9, 3.4, 3.4, 2.9, 3.~
-      $ Petal.Length <dbl> 1.4, 1.4, 1.3, 1.5, 1.4, 1.7, 1.4, 1.5, 1.4, 1.~
-      $ Petal.Width  <dbl> 0.2, 0.2, 0.2, 0.2, 0.2, 0.4, 0.3, 0.2, 0.2, 0.~
-      $ Species      <fct> setosa, setosa, setosa, setosa, setosa, setosa,~
+      Columns: 3
+      $ Girth  <dbl> 8.3, 8.6, 8.8, 10.5, 10.7, 10.8, 11.0, 11.0, 11.1, 11~
+      $ Height <dbl> 70, 65, 63, 72, 81, 83, 66, 75, 80, 75, 79, 76, 76, 6~
+      $ Volume <dbl> 10.3, 10.3, 10.2, 16.4, 18.8, 19.7, 15.6, 18.2, 22.6,~
     Code
-      species <- unique(iris$Species)
-      data <- unname(split(iris, iris$Species))
-      nested_iris_df <- tibble::tibble(species, data)
-      glimpse(nested_iris_df, width = 70L)
+      cyl <- unique(mtcars$cyl)
+      data <- unname(split(mtcars, mtcars$cyl))
+      nested_mtcars_df <- tibble::tibble(cyl, data)
+      glimpse(nested_mtcars_df, width = 70L)
     Output
       Rows: 3
       Columns: 2
-      $ species <fct> setosa, versicolor, virginica
-      $ data    <list> [<data.frame[50 x 5]>], [<data.frame[50 x 5]>], [<da~
+      $ cyl  <dbl> 6, 4, 8
+      $ data <list> [<data.frame[11 x 11]>], [<data.frame[7 x 11]>], [<data~
     Code
       data <- map(data, as_tbl)
-      nested_iris_tbl <- tibble::tibble(species, data)
-      glimpse(nested_iris_tbl, width = 70L)
+      nested_mtcars_tbl <- tibble::tibble(cyl, data)
+      glimpse(nested_mtcars_tbl, width = 70L)
     Output
       Rows: 3
       Columns: 2
-      $ species <fct> setosa, versicolor, virginica
-      $ data    <list> [<tbl[50 x 5]>], [<tbl[50 x 5]>], [<tbl[50 x 5]>]
+      $ cyl  <dbl> 6, 4, 8
+      $ data <list> [<tbl[11 x 11]>], [<tbl[7 x 11]>], [<tbl[14 x 11]>]
+
+# output test for glimpse() with non-tibble
+
+    Code
+      glimpse(5)
+    Output
+      num 5
+
+# format_glimpse_1() handles commas correctly
+
+    Code
+      # # Vector with commas
+      format_glimpse_1(1:3)
+    Output
+      [1] "1\033[90m, \033[39m2\033[90m, \033[39m3"
+    Code
+      format_glimpse_1(c("a", "b", "c"))
+    Output
+      [1] "\"a\"\033[90m, \033[39m\"b\"\033[90m, \033[39m\"c\""
+    Code
+      format_glimpse_1(c(1, NA, 3))
+    Output
+      [1] "1\033[90m, \033[39m\033[31mNA\033[39m\033[90m, \033[39m3"
+    Code
+      # # Empty and single-element vectors
+      format_glimpse_1(integer())
+    Output
+      [1] ""
+    Code
+      format_glimpse_1(1)
+    Output
+      [1] "1"
+    Code
+      # # Mixed content with commas
+      format_glimpse_1(list(1:3, "a, b", NA))
+    Output
+      [1] "<1, 2, 3>\033[90m, \033[39m\"a, b\"\033[90m, \033[39m\033[31mNA\033[39m"
+    Code
+      # # Simple list elements
+      format_glimpse_1(1:3, .inner = TRUE)
+    Output
+      [1] "1, 2, 3"
+    Code
+      format_glimpse_1(letters[1:3], .inner = TRUE)
+    Output
+      [1] "\"a\", \"b\", \"c\""
+    Code
+      # # Nested lists
+      format_glimpse_1(list(1:3), .inner = TRUE)
+    Output
+      [1] "<1, 2, 3>"
+    Code
+      format_glimpse_1(list(list(1:3), list(4:6)), .inner = TRUE)
+    Output
+      [1] "[<1, 2, 3>], [<4, 5, 6>]"
+    Code
+      # # Mixed content
+      format_glimpse_1(list(1:3, "a,b,c"), .inner = TRUE)
+    Output
+      [1] "<1, 2, 3>, \"a,b,c\""
+    Code
+      format_glimpse_1(list(list(1, 2, 3), letters[1:3]), .inner = TRUE)
+    Output
+      [1] "[1, 2, 3], <\"a\", \"b\", \"c\">"
+    Code
+      # # Empty and NULL
+      format_glimpse_1(list(), .inner = TRUE)
+    Output
+      [1] ""
+    Code
+      format_glimpse_1(NULL, .inner = TRUE)
+    Output
+      [1] "NULL"
+
+# color test for missing values
+
+    Code
+      # individual data types
+      format_glimpse(df_all$a)
+    Output
+      [1] "1.0"                "2.5"                "\033[31mNA\033[39m"
+    Code
+      format_glimpse(df_all$b)
+    Output
+      [1] "1"                  "2"                  "\033[31mNA\033[39m"
+    Code
+      format_glimpse(df_all$c)
+    Output
+      [1] "TRUE"               "FALSE"              "\033[31mNA\033[39m"
+    Code
+      format_glimpse(df_all$d)
+    Output
+      [1] "\"a\""              "\"b\""              "\033[31mNA\033[39m"
+    Code
+      format_glimpse(df_all$e)
+    Output
+      [1] "a"                  "b"                  "\033[31mNA\033[39m"
+    Code
+      format_glimpse(df_all$f)
+    Output
+      [1] "2015-12-10"         "2015-12-11"         "\033[31mNA\033[39m"
+    Code
+      format_glimpse(df_all$g)
+    Output
+      [1] "2015-12-09 10:51:35" "2015-12-09 10:51:36" "\033[31mNA\033[39m" 
+    Code
+      format_glimpse(df_all$h)
+    Output
+      [1] "1"                  "2"                  "\033[31mNA\033[39m"
+    Code
+      format_glimpse(df_all$i)
+    Output
+      [1] "[1, <2, 3>]"          "[<4, 5, 6>]"          "[\033[31mNA\033[39m]"
+    Code
+      # tables
+      glimpse(df_all)
+    Output
+      Rows: 3
+      Columns: 9
+      $ a [3m[90m<dbl>[39m[23m 1.0[90m, [39m2.5[90m, [39m[31mNA[39m
+      $ b [3m[90m<int>[39m[23m 1[90m, [39m2[90m, [39m[31mNA[39m
+      $ c [3m[90m<lgl>[39m[23m TRUE[90m, [39mFALSE[90m, [39m[31mNA[39m
+      $ d [3m[90m<chr>[39m[23m "a"[90m, [39m"b"[90m, [39m[31mNA[39m
+      $ e [3m[90m<fct>[39m[23m a[90m, [39mb[90m, [39m[31mNA[39m
+      $ f [3m[90m<date>[39m[23m 2015-12-10[90m, [39m2015-12-11[90m, [39m[31mNA[39m
+      $ g [3m[90m<dttm>[39m[23m 2015-12-09 10:51:35[90m, [39m2015-12-09 10:51:36[90m, [39m[31mNA[39m
+      $ h [3m[90m<list>[39m[23m 1[90m, [39m2[90m, [39m[31mNA[39m
+      $ i [3m[90m<list>[39m[23m [1, <2, 3>][90m, [39m[<4, 5, 6>][90m, [39m[[31mNA[39m]
+    Code
+      glimpse(as.data.frame(df_all))
+    Output
+      Rows: 3
+      Columns: 9
+      $ a [3m[90m<dbl>[39m[23m 1.0[90m, [39m2.5[90m, [39m[31mNA[39m
+      $ b [3m[90m<int>[39m[23m 1[90m, [39m2[90m, [39m[31mNA[39m
+      $ c [3m[90m<lgl>[39m[23m TRUE[90m, [39mFALSE[90m, [39m[31mNA[39m
+      $ d [3m[90m<chr>[39m[23m "a"[90m, [39m"b"[90m, [39m[31mNA[39m
+      $ e [3m[90m<fct>[39m[23m a[90m, [39mb[90m, [39m[31mNA[39m
+      $ f [3m[90m<date>[39m[23m 2015-12-10[90m, [39m2015-12-11[90m, [39m[31mNA[39m
+      $ g [3m[90m<dttm>[39m[23m 2015-12-09 10:51:35[90m, [39m2015-12-09 10:51:36[90m, [39m[31mNA[39m
+      $ h [3m[90m<list>[39m[23m 1[90m, [39m2[90m, [39m[31mNA[39m
+      $ i [3m[90m<list>[39m[23m [1, <2, 3>][90m, [39m[<4, 5, 6>][90m, [39m[[31mNA[39m]
 

@@ -75,3 +75,26 @@ test_that("max_footer_lines option", {
     )
   })
 })
+
+test_that("pillar.advice option (#575)", {
+  local_options(pillar.advice = TRUE)
+  expect_snapshot({
+    tbl_format_footer(tbl_format_setup(new_tbl(as.list(set_names(letters))), width = 80))
+  })
+})
+
+test_that("colnames() hint (#622)", {
+  local_options(pillar.advice = TRUE)
+  letters2 <- do.call(paste0, expand.grid(letters, letters))
+  expect_snapshot({
+    tbl_format_footer(tbl_format_setup(new_tbl(as.list(set_names(letters2))), width = 80))
+  })
+})
+
+test_that("advice when interactive (#575)", {
+  local_interactive()
+  expect_snapshot({
+    tbl_format_footer(tbl_format_setup(new_tbl(as.list(set_names(letters))), width = 80))
+    tbl_format_footer(tbl_format_setup(new_tbl(list(a = 1:30)), width = 80))
+  })
+})
