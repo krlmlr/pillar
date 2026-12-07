@@ -2,7 +2,9 @@
 
 test_that("`df_head()` snapshot test", {
   expect_snapshot({
-    df_head()
+    df_head(data.frame(a = 1:5, b = letters[1:5]), 2)
+    df_head(new_tbl(list(a = 1:3)), 10)
+    df_head(matrix(1:6, ncol = 2), 2)
   })
 })
 
@@ -11,7 +13,9 @@ test_that("`df_head()` snapshot test", {
 
 test_that("`vec_head()` snapshot test", {
   expect_snapshot({
-    vec_head()
+    vec_head(1:5, 2)
+    vec_head(1:5, 10)
+    vec_head(data.frame(a = 1:3), 1)
   })
 })
 
@@ -20,6 +24,7 @@ test_that("`vec_head()` snapshot test", {
 
 test_that("`cat_line()` snapshot test", {
   expect_snapshot({
+    cat_line("a", "b")
     cat_line()
   })
 })
@@ -29,7 +34,11 @@ test_that("`cat_line()` snapshot test", {
 
 test_that("`str_trunc()` snapshot test", {
   expect_snapshot({
-    str_trunc()
+    str_trunc(c("abcdef", "abc", NA), 4)
+    str_trunc("abcdef", Inf)
+    str_trunc("abcdef", 4, "front")
+    str_trunc("abcdef", 4, "mid")
+    str_trunc("abcdef ghi", 4, "abbreviate")
   })
 })
 
@@ -38,7 +47,12 @@ test_that("`str_trunc()` snapshot test", {
 
 test_that("`str_add_ellipsis()` snapshot test", {
   expect_snapshot({
-    str_add_ellipsis()
+    str_add_ellipsis("abcdef", 6L, 4, NULL)
+    str_add_ellipsis("abcdef", 6L, 4, "front")
+    str_add_ellipsis("abcdef", 6L, 4, "mid")
+    str_add_ellipsis("abcdef", 6L, 5, "mid")
+    str_add_ellipsis("abcdef", 6L, 4, "untick")
+    str_add_ellipsis(character(), integer(), 4, NULL)
   })
 })
 
@@ -47,7 +61,13 @@ test_that("`str_add_ellipsis()` snapshot test", {
 
 test_that("`str_add_ellipsis_untick()` snapshot test", {
   expect_snapshot({
-    str_add_ellipsis_untick()
+    str_add_ellipsis_untick("abcdef", 6L, 4)
+    str_add_ellipsis_untick("`a b c`", 7L, 4)
+    str_add_ellipsis_untick("`a b`", 5L, 4)
+    sub("\u02df$", "<footnote>", str_add_ellipsis_untick("abcdef", 6L, 4, footnote = TRUE))
+  })
+  expect_snapshot(error = TRUE, {
+    str_add_ellipsis_untick("abc", 3L, 4)
   })
 })
 
@@ -56,7 +76,8 @@ test_that("`str_add_ellipsis_untick()` snapshot test", {
 
 test_that("`paste_with_space_if_needed()` snapshot test", {
   expect_snapshot({
-    paste_with_space_if_needed()
+    paste_with_space_if_needed("a", "b")
+    paste_with_space_if_needed("a", "")
   })
 })
 
@@ -65,7 +86,13 @@ test_that("`paste_with_space_if_needed()` snapshot test", {
 
 test_that("`check_sigfig()` snapshot test", {
   expect_snapshot({
-    check_sigfig()
+    check_sigfig(3)
+    check_sigfig(15.9)
+  })
+  expect_snapshot(error = TRUE, {
+    check_sigfig(0)
+    check_sigfig(16)
+    check_sigfig("a")
   })
 })
 
@@ -74,7 +101,8 @@ test_that("`check_sigfig()` snapshot test", {
 
 test_that("`slice()` snapshot test", {
   expect_snapshot({
-    slice()
+    slice(data.frame(a = 1:3, b = letters[1:3]), 2:3)
+    slice(data.frame(a = 1:3), 2)
   })
 })
 
@@ -83,7 +111,8 @@ test_that("`slice()` snapshot test", {
 
 test_that("`bind_rows()` snapshot test", {
   expect_snapshot({
-    bind_rows()
+    bind_rows(list(data.frame(a = 1), data.frame(a = 2:3)))
+    bind_rows(list())
   })
 })
 
@@ -100,9 +129,8 @@ test_that("`get_ellipsis()` snapshot test", {
 # is_latex_output ---------------------------------------------------------------------
 
 test_that("`is_latex_output()` snapshot test", {
-  expect_snapshot({
-    is_latex_output()
-  })
+  skip_if_not_installed("knitr")
+  expect_false(is_latex_output())
 })
 
 
@@ -110,7 +138,8 @@ test_that("`is_latex_output()` snapshot test", {
 
 test_that("`remove_as_is_class()` snapshot test", {
   expect_snapshot({
-    remove_as_is_class()
+    remove_as_is_class(I(1:3))
+    class(remove_as_is_class(I(factor("a"))))
   })
 })
 
@@ -119,7 +148,9 @@ test_that("`remove_as_is_class()` snapshot test", {
 
 test_that("`v()` snapshot test", {
   expect_snapshot({
-    v()
+    x <- 1:3
+    v(x)
+    v(x + 1)
   })
 })
 
@@ -128,7 +159,8 @@ test_that("`v()` snapshot test", {
 
 test_that("`safe_is_na()` snapshot test", {
   expect_snapshot({
-    safe_is_na()
+    safe_is_na(c(1, NA))
+    safe_is_na(NULL)
   })
 })
 
@@ -137,7 +169,9 @@ test_that("`safe_is_na()` snapshot test", {
 
 test_that("`safe_any_na()` snapshot test", {
   expect_snapshot({
-    safe_any_na()
+    safe_any_na(c(1, NA))
+    safe_any_na(1:3)
+    safe_any_na(NULL)
   })
 })
 
@@ -146,7 +180,9 @@ test_that("`safe_any_na()` snapshot test", {
 
 test_that("`vec_lead()` snapshot test", {
   expect_snapshot({
-    vec_lead()
+    vec_lead(1:3)
+    vec_lead(1:3, default = 0L)
+    vec_lead(integer())
   })
 })
 
@@ -155,7 +191,10 @@ test_that("`vec_lead()` snapshot test", {
 
 test_that("`vec_lag()` snapshot test", {
   expect_snapshot({
-    vec_lag()
+    vec_lag(1:3)
+    vec_lag(1:3, default = 0L)
+    vec_lag(1:3, default = NULL)
+    vec_lag(integer())
   })
 })
 
@@ -163,8 +202,13 @@ test_that("`vec_lag()` snapshot test", {
 # superdigit --------------------------------------------------------------------------
 
 test_that("`superdigit()` snapshot test", {
+  local_utf8(FALSE)
+
   expect_snapshot({
-    superdigit()
+    superdigit(1)
+    superdigit(9)
+    superdigit(10)
+    superdigit(11)
   })
 })
 
@@ -172,6 +216,8 @@ test_that("`superdigit()` snapshot test", {
 # superdigit_sep_default --------------------------------------------------------------
 
 test_that("`superdigit_sep_default()` snapshot test", {
+  local_utf8(FALSE)
+
   expect_snapshot({
     superdigit_sep_default()
   })

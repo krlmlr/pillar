@@ -3,6 +3,9 @@
 test_that("`new_tbl()` snapshot test", {
   expect_snapshot({
     new_tbl()
+    new_tbl(list(a = 1:3))
+    class(new_tbl(list(a = 1:3), class = "foo"))
+    nrow(new_tbl(n = 5L))
   })
 })
 
@@ -11,7 +14,10 @@ test_that("`new_tbl()` snapshot test", {
 
 test_that("`as_tbl()` snapshot test", {
   expect_snapshot({
-    as_tbl()
+    class(as_tbl(data.frame(a = 1)))
+  })
+  expect_snapshot(error = TRUE, {
+    as_tbl(1)
   })
 })
 
@@ -20,6 +26,7 @@ test_that("`as_tbl()` snapshot test", {
 
 test_that("`as_tbl.data.frame()` snapshot test", {
   expect_snapshot({
-    as_tbl.data()
+    class(as_tbl.data.frame(data.frame(a = 1)))
+    class(as_tbl.data.frame(new_tbl(list(a = 1), class = "foo")))
   })
 })

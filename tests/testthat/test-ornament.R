@@ -2,7 +2,10 @@
 
 test_that("`new_ornament()` snapshot test", {
   expect_snapshot({
-    new_ornament()
+    new_ornament(c("abc", "de"))
+    new_ornament(c("abc", "de"), align = "right")
+    get_width(new_ornament(c("abc", "de")))
+    get_width(new_ornament(c("abc", "de"), width = 5))
   })
 })
 
@@ -11,7 +14,7 @@ test_that("`new_ornament()` snapshot test", {
 
 test_that("`print.pillar_ornament()` snapshot test", {
   expect_snapshot({
-    print()
+    print(new_ornament(c("abc", "de"), width = 5, align = "right"))
   })
 })
 
@@ -20,7 +23,9 @@ test_that("`print.pillar_ornament()` snapshot test", {
 
 test_that("`format.pillar_ornament()` snapshot test", {
   expect_snapshot({
-    format()
+    format(new_ornament(c("abc", "de"), align = "left"))
+    format(new_ornament(c("abc", "de"), align = "right"))
+    format(new_ornament(c("abc", "de"), align = "right"), width = 5)
   })
 })
 

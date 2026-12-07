@@ -2,7 +2,9 @@
 
 test_that("`pillar_capital()` snapshot test", {
   expect_snapshot({
-    pillar_capital()
+    pillar_capital(1:3, "title")
+    get_width(pillar_capital(1:3, "a_long_title"))
+    get_min_width(pillar_capital(1:3, "a_long_title"))
   })
 })
 
@@ -11,7 +13,11 @@ test_that("`pillar_capital()` snapshot test", {
 
 test_that("`new_pillar_capital()` snapshot test", {
   expect_snapshot({
-    new_pillar_capital()
+    capital <- new_pillar_capital(new_pillar_title("title"), new_pillar_type("a"))
+    class(capital)
+    names(capital)
+    get_width(capital)
+    get_min_width(capital)
   })
 })
 
@@ -20,6 +26,8 @@ test_that("`new_pillar_capital()` snapshot test", {
 
 test_that("`format.pillar_capital()` snapshot test", {
   expect_snapshot({
-    format()
+    format(pillar_capital(1:3, "title"), width = 5)
+    format(pillar_capital(1:3, "a_long_title"), width = 6)
+    format(pillar_capital(1:3), width = 5)
   })
 })

@@ -2,8 +2,14 @@
 
 test_that("`tbl_format_body()` snapshot test", {
   expect_snapshot({
-    tbl_format_body()
+    x <- new_tbl(list(a = 1:3, b = c("x", "y", "z")))
+    tbl_format_body(x, tbl_format_setup(x, width = 30))
+    tbl_format_body(x, tbl_format_setup(x, width = 30, n = 2))
   })
+  expect_error(
+    tbl_format_body(new_tbl(), tbl_format_setup(new_tbl()), 1),
+    class = "rlib_error_dots_nonempty"
+  )
 })
 
 
@@ -11,7 +17,10 @@ test_that("`tbl_format_body()` snapshot test", {
 
 test_that("`tbl_format_body.tbl()` snapshot test", {
   expect_snapshot({
-    tbl_format_body()
+    x <- new_tbl(list(a = 1:3, b = c("x", "y", "z")))
+    tbl_format_body(x, list(body = "body"))
+    tbl_format_body(x, tbl_format_setup(x, width = 10))
+    tbl_format_body(new_tbl(), tbl_format_setup(new_tbl()))
   })
 })
 
@@ -20,7 +29,7 @@ test_that("`tbl_format_body.tbl()` snapshot test", {
 
 test_that("`tbl_format_body.pillar_tbl_format_setup()` snapshot test", {
   expect_snapshot({
-    tbl_format_body()
+    tbl_format_body(tbl_format_setup(new_tbl(list(a = 1:3, b = c("x", "y", "z"))), width = 30))
   })
 })
 

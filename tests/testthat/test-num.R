@@ -2,7 +2,14 @@
 
 test_that("`num()` snapshot test", {
   expect_snapshot({
-    num()
+    num(c(1.5, 10))
+    num(1:3, sigfig = 2, label = "lbl")
+    class(num(1))
+  })
+  expect_snapshot(error = TRUE, {
+    num("a")
+    num(1, digits = 1.5)
+    num(1, notation = "decimal")
   })
 })
 
@@ -11,7 +18,8 @@ test_that("`num()` snapshot test", {
 
 test_that("`vec_ptype_full.pillar_num()` snapshot test", {
   expect_snapshot({
-    vec_ptype_full()
+    vctrs::vec_ptype_full(num(1))
+    vctrs::vec_ptype_full(num(1, sigfig = 3, notation = "sci"))
   })
 })
 
@@ -20,7 +28,11 @@ test_that("`vec_ptype_full.pillar_num()` snapshot test", {
 
 test_that("`vec_ptype_abbr.pillar_num()` snapshot test", {
   expect_snapshot({
-    vec_ptype_abbr()
+    vctrs::vec_ptype_abbr(num(1))
+    vctrs::vec_ptype_abbr(num(1, sigfig = 3))
+    vctrs::vec_ptype_abbr(num(1, digits = 2))
+    vctrs::vec_ptype_abbr(num(1, digits = -2))
+    vctrs::vec_ptype_abbr(num(1, notation = "eng"))
   })
 })
 
@@ -29,7 +41,9 @@ test_that("`vec_ptype_abbr.pillar_num()` snapshot test", {
 
 test_that("`format.pillar_num()` snapshot test", {
   expect_snapshot({
-    format()
+    format(num(c(1.5, 10, NA)))
+    format(num(c(1.5, 10, NA)), trim = TRUE)
+    format(num(c(1.5, 10), digits = 2))
   })
 })
 
@@ -38,7 +52,8 @@ test_that("`format.pillar_num()` snapshot test", {
 
 test_that("`vec_arith.pillar_num()` snapshot test", {
   expect_snapshot({
-    vec_arith()
+    num(1:3, sigfig = 2) + num(1, sigfig = 4)
+    num(1:3, digits = 1) * 2L
   })
 })
 
@@ -47,7 +62,8 @@ test_that("`vec_arith.pillar_num()` snapshot test", {
 
 test_that("`vec_arith.pillar_num.default()` snapshot test", {
   expect_snapshot({
-    vec_arith.pillar_num()
+    num(1:3, digits = 1) / 2
+    vctrs::vec_arith("-", num(1:3, digits = 1), 0.5)
   })
 })
 
@@ -56,7 +72,19 @@ test_that("`vec_arith.pillar_num.default()` snapshot test", {
 
 test_that("`vec_arith.pillar_num.MISSING()` snapshot test", {
   expect_snapshot({
-    vec_arith.pillar_num()
+    -num(1:3, digits = 1)
+    +num(1:3, digits = 1)
+  })
+})
+
+
+# vec_arith.numeric.pillar_num --------------------------------------------------------
+
+test_that("`vec_arith.numeric.pillar_num()` snapshot test", {
+  expect_snapshot({
+    2 * num(1:3, digits = 1)
+    1L + num(1:3, digits = 1)
+    vctrs::vec_arith("-", 0.5, num(1:3, digits = 1))
   })
 })
 
@@ -65,7 +93,10 @@ test_that("`vec_arith.pillar_num.MISSING()` snapshot test", {
 
 test_that("`vec_math.pillar_num()` snapshot test", {
   expect_snapshot({
-    vec_math()
+    sqrt(num(c(1, 4, 9), digits = 2))
+    cumsum(num(c(1, 4, 9), digits = 2))
+    mean(num(c(1, 4, 10), digits = 2))
+    is.finite(num(c(1, NA, Inf)))
   })
 })
 
@@ -74,7 +105,14 @@ test_that("`vec_math.pillar_num()` snapshot test", {
 
 test_that("`set_num_opts()` snapshot test", {
   expect_snapshot({
-    set_num_opts()
+    attributes(set_num_opts(1, sigfig = 3, notation = "sci"))
+    attributes(set_num_opts(1))
+  })
+  expect_snapshot(error = TRUE, {
+    set_num_opts(1, notation = "dec", fixed_exponent = 3)
+    set_num_opts(1, scale = 100)
+    set_num_opts(1, digits = 2, extra_sigfig = TRUE)
+    set_num_opts(1, notation = "decimal")
   })
 })
 
@@ -83,7 +121,15 @@ test_that("`set_num_opts()` snapshot test", {
 
 test_that("`format.pillar_num_attr()` snapshot test", {
   expect_snapshot({
-    format()
+    format(attr(num(1), "pillar"))
+    format(attr(num(1, notation = "sci"), "pillar"))
+    format(attr(num(1, digits = 2), "pillar"))
+    format(attr(num(1, digits = -2), "pillar"))
+    format(attr(num(1, sigfig = 3), "pillar"))
+    format(attr(num(1, sigfig = 3, extra_sigfig = TRUE), "pillar"))
+    format(attr(num(1, extra_sigfig = TRUE), "pillar"))
+    format(attr(num(1, label = "%", scale = 100), "pillar"))
+    format(attr(num(1, notation = "eng", fixed_exponent = 3), "pillar"))
   })
 })
 
@@ -92,7 +138,8 @@ test_that("`format.pillar_num_attr()` snapshot test", {
 
 test_that("`vec_ptype2.pillar_num.pillar_num()` snapshot test", {
   expect_snapshot({
-    vec_ptype2.pillar_num()
+    vctrs::vec_ptype2(num(1, sigfig = 3), num(2, digits = 1))
+    vctrs::vec_c(num(1.5, sigfig = 3), num(2, digits = 1))
   })
 })
 
@@ -101,7 +148,8 @@ test_that("`vec_ptype2.pillar_num.pillar_num()` snapshot test", {
 
 test_that("`vec_ptype2.pillar_num.double()` snapshot test", {
   expect_snapshot({
-    vec_ptype2.pillar_num()
+    vctrs::vec_ptype2(num(1, digits = 1), 2)
+    vctrs::vec_c(num(1.5, digits = 1), 2)
   })
 })
 
@@ -110,7 +158,8 @@ test_that("`vec_ptype2.pillar_num.double()` snapshot test", {
 
 test_that("`vec_ptype2.double.pillar_num()` snapshot test", {
   expect_snapshot({
-    vec_ptype2.double()
+    vctrs::vec_ptype2(1, num(2, digits = 1))
+    vctrs::vec_c(1.5, num(2, digits = 1))
   })
 })
 
@@ -119,7 +168,8 @@ test_that("`vec_ptype2.double.pillar_num()` snapshot test", {
 
 test_that("`vec_ptype2.pillar_num.integer()` snapshot test", {
   expect_snapshot({
-    vec_ptype2.pillar_num()
+    vctrs::vec_ptype2(num(1, digits = 1), 2L)
+    vctrs::vec_c(num(1.5, digits = 1), 2L)
   })
 })
 
@@ -128,7 +178,8 @@ test_that("`vec_ptype2.pillar_num.integer()` snapshot test", {
 
 test_that("`vec_ptype2.integer.pillar_num()` snapshot test", {
   expect_snapshot({
-    vec_ptype2.integer()
+    vctrs::vec_ptype2(1L, num(2, digits = 1))
+    vctrs::vec_c(1L, num(2.5, digits = 1))
   })
 })
 
@@ -137,7 +188,11 @@ test_that("`vec_ptype2.integer.pillar_num()` snapshot test", {
 
 test_that("`vec_cast.pillar_num.pillar_num()` snapshot test", {
   expect_snapshot({
-    vec_cast.pillar_num()
+    vctrs::vec_cast(num(1.5, sigfig = 3), num(numeric(), digits = 1))
+    vctrs::vec_cast(num(1.5, label = "a"), num(numeric()))
+  })
+  expect_snapshot(error = TRUE, {
+    vctrs::vec_cast(num(1.5, label = "a"), num(numeric(), label = "b"))
   })
 })
 
@@ -146,7 +201,7 @@ test_that("`vec_cast.pillar_num.pillar_num()` snapshot test", {
 
 test_that("`vec_cast.double.pillar_num()` snapshot test", {
   expect_snapshot({
-    vec_cast.double()
+    vctrs::vec_cast(num(c(1.5, 2), digits = 1), double())
   })
 })
 
@@ -155,7 +210,7 @@ test_that("`vec_cast.double.pillar_num()` snapshot test", {
 
 test_that("`vec_cast.pillar_num.double()` snapshot test", {
   expect_snapshot({
-    vec_cast.pillar_num()
+    vctrs::vec_cast(c(1.5, 2), num(numeric(), digits = 1))
   })
 })
 
@@ -164,7 +219,7 @@ test_that("`vec_cast.pillar_num.double()` snapshot test", {
 
 test_that("`vec_cast.pillar_num.integer()` snapshot test", {
   expect_snapshot({
-    vec_cast.pillar_num()
+    vctrs::vec_cast(1:2, num(numeric(), digits = 1))
   })
 })
 

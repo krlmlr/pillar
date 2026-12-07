@@ -2,7 +2,8 @@
 
 test_that("`get_width()` snapshot test", {
   expect_snapshot({
-    get_width()
+    get_width(set_width(1, 5))
+    get_width(1)
   })
 })
 
@@ -11,7 +12,10 @@ test_that("`get_width()` snapshot test", {
 
 test_that("`set_width()` snapshot test", {
   expect_snapshot({
-    set_width()
+    set_width("a", 5)
+    set_width("a", 5.7)
+    set_width("a", Inf)
+    set_width("a", NULL)
   })
 })
 
@@ -20,7 +24,7 @@ test_that("`set_width()` snapshot test", {
 
 test_that("`get_widths()` snapshot test", {
   expect_snapshot({
-    get_widths()
+    get_widths(list(set_width("a", 1), set_width("b", 4)))
   })
 })
 
@@ -29,7 +33,9 @@ test_that("`get_widths()` snapshot test", {
 
 test_that("`get_min_width()` snapshot test", {
   expect_snapshot({
-    get_min_width()
+    get_min_width(set_min_width(set_width("a", 5), 2))
+    get_min_width(set_width("a", 5))
+    get_min_width("a")
   })
 })
 
@@ -38,7 +44,8 @@ test_that("`get_min_width()` snapshot test", {
 
 test_that("`set_min_width()` snapshot test", {
   expect_snapshot({
-    set_min_width()
+    set_min_width("a", 3)
+    set_min_width("a", NULL)
   })
 })
 
@@ -47,6 +54,6 @@ test_that("`set_min_width()` snapshot test", {
 
 test_that("`get_min_widths()` snapshot test", {
   expect_snapshot({
-    get_min_widths()
+    get_min_widths(list(set_min_width("a", 1), set_width("b", 4)))
   })
 })

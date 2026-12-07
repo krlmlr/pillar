@@ -2,7 +2,8 @@
 
 test_that("`rowidformat()` snapshot test", {
   expect_snapshot({
-    rowidformat()
+    rowidformat(3)
+    rowidformat(12, has_title_row = TRUE, has_star = TRUE)
   })
 })
 
@@ -11,7 +12,11 @@ test_that("`rowidformat()` snapshot test", {
 
 test_that("`new_pillar_1e()` snapshot test", {
   expect_snapshot({
-    new_pillar_1e()
+    x <- new_pillar_1e(pillar_capital(1:3, "a"), pillar_shaft(1:3))
+    class(x)
+    names(x)
+    get_width(x)
+    get_width(new_pillar_1e(pillar_capital(1:3, "a"), pillar_shaft(1:3), width = 7))
   })
 })
 
@@ -20,7 +25,8 @@ test_that("`new_pillar_1e()` snapshot test", {
 
 test_that("`format.pillar_1e()` snapshot test", {
   expect_snapshot({
-    format()
+    format(new_pillar_1e(pillar_capital(1:3, "a"), pillar_shaft(1:3)))
+    format(new_pillar_1e(pillar_capital(1:3, "a"), pillar_shaft(1:3)), width = 8)
   })
 })
 
@@ -29,7 +35,7 @@ test_that("`format.pillar_1e()` snapshot test", {
 
 test_that("`print.pillar_1e()` snapshot test", {
   expect_snapshot({
-    print()
+    print(new_pillar_1e(pillar_capital(c("a", "bc"), "chr"), pillar_shaft(c("a", "bc"))))
   })
 })
 
@@ -38,7 +44,11 @@ test_that("`print.pillar_1e()` snapshot test", {
 
 test_that("`pillar_get_width_1e()` snapshot test", {
   expect_snapshot({
-    pillar_get_width_1e()
+    x <- new_pillar_1e(pillar_capital(1:3, "title"), pillar_shaft(1:3))
+    pillar_get_width_1e(x, NULL)
+    pillar_get_width_1e(x, 10)
+    pillar_get_width_1e(x, 1)
+    pillar_get_width_1e(set_width(x, 8), NULL)
   })
 })
 
@@ -47,7 +57,8 @@ test_that("`pillar_get_width_1e()` snapshot test", {
 
 test_that("`pillar_format_parts()` snapshot test", {
   expect_snapshot({
-    pillar_format_parts()
+    x <- new_pillar_1e(pillar_capital(1:3, "a"), pillar_shaft(1:3))
+    pillar_format_parts(x, 6)
   })
 })
 
@@ -56,7 +67,9 @@ test_that("`pillar_format_parts()` snapshot test", {
 
 test_that("`format_abbrev()` snapshot test", {
   expect_snapshot({
-    format_abbrev()
+    format_abbrev(1:3)
+    format_abbrev(1:3, title = "a")
+    format_abbrev("x", title = "a b", space = "\u00a0")
   })
 })
 
@@ -65,6 +78,7 @@ test_that("`format_abbrev()` snapshot test", {
 
 test_that("`format_full_pillar_title()` snapshot test", {
   expect_snapshot({
-    format_full_pillar_title()
+    format_full_pillar_title("a")
+    format_full_pillar_title("a b")
   })
 })

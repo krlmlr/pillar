@@ -1,17 +1,37 @@
 # .onLoad -----------------------------------------------------------------------------
 
 test_that("`.onLoad()` snapshot test", {
-  expect_snapshot({
-    ()
-  })
+  # Not called directly: it changes the namespace, which is locked after loading.
+  # Check its effects instead.
+  ns <- ns_env("pillar")
+  expect_false(env_has(ns, "strrep"))
+  expect_identical(strrep, base::strrep)
+  expect_identical(
+    getS3method("knit_print", "pillar_squeezed_colonnade", envir = asNamespace("knitr")),
+    knit_print.pillar_squeezed_colonnade
+  )
+  skip_if_not_installed("scales")
+  expect_identical(
+    getS3method("rescale", "pillar_num", envir = asNamespace("scales")),
+    rescale.pillar_num
+  )
+  skip_if_not_installed("ggplot2")
+  expect_identical(
+    getS3method("scale_type", "pillar_num", envir = asNamespace("ggplot2")),
+    scale_type.pillar_num
+  )
 })
 
 
 # activate_debugme --------------------------------------------------------------------
 
 test_that("`activate_debugme()` snapshot test", {
+  withr::local_envvar(DEBUGME = "foo")
+
   expect_snapshot({
     activate_debugme()
+    activate_debugme(level = 4)
+    Sys.getenv("DEBUGME")
   })
 })
 
@@ -19,8 +39,11 @@ test_that("`activate_debugme()` snapshot test", {
 # deactivate_debugme ------------------------------------------------------------------
 
 test_that("`deactivate_debugme()` snapshot test", {
+  withr::local_envvar(DEBUGME = "foo,!!pillar")
+
   expect_snapshot({
     deactivate_debugme()
+    Sys.getenv("DEBUGME")
   })
 })
 
@@ -28,6 +51,8 @@ test_that("`deactivate_debugme()` snapshot test", {
 # get_debugme -------------------------------------------------------------------------
 
 test_that("`get_debugme()` snapshot test", {
+  withr::local_envvar(DEBUGME = "foo,!!pillar")
+
   expect_snapshot({
     get_debugme()
   })
@@ -37,8 +62,11 @@ test_that("`get_debugme()` snapshot test", {
 # set_debugme -------------------------------------------------------------------------
 
 test_that("`set_debugme()` snapshot test", {
+  withr::local_envvar(DEBUGME = "")
+
   expect_snapshot({
-    set_debugme()
+    set_debugme("!!pillar")
+    Sys.getenv("DEBUGME")
   })
 })
 
@@ -47,7 +75,10 @@ test_that("`set_debugme()` snapshot test", {
 
 test_that("`remove_from_logging()` snapshot test", {
   expect_snapshot({
-    remove_from_logging()
+    remove_from_logging("foo,!!pillar")
+    remove_from_logging("foo,pillar,bar")
+    remove_from_logging("foo,bar")
+    remove_from_logging("")
   })
 })
 

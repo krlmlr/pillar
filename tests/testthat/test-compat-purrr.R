@@ -2,7 +2,8 @@
 
 test_that("`map()` snapshot test", {
   expect_snapshot({
-    map()
+    map(1:2, function(x) x + 1)
+    map(c(a = 1, b = 2), `+`, 10)
   })
 })
 
@@ -11,7 +12,10 @@ test_that("`map()` snapshot test", {
 
 test_that("`map_mold()` snapshot test", {
   expect_snapshot({
-    map_mold()
+    map_mold(c(a = 1, b = 2), function(x) x > 1, logical(1))
+  })
+  expect_snapshot(error = TRUE, {
+    map_mold(1:2, function(x) x > 1, character(1))
   })
 })
 
@@ -20,7 +24,7 @@ test_that("`map_mold()` snapshot test", {
 
 test_that("`map_lgl()` snapshot test", {
   expect_snapshot({
-    map_lgl()
+    map_lgl(c(a = 1, b = 2), function(x) x > 1)
   })
 })
 
@@ -29,7 +33,7 @@ test_that("`map_lgl()` snapshot test", {
 
 test_that("`map_int()` snapshot test", {
   expect_snapshot({
-    map_int()
+    map_int(list(1:3, 1L), length)
   })
 })
 
@@ -38,7 +42,7 @@ test_that("`map_int()` snapshot test", {
 
 test_that("`map_dbl()` snapshot test", {
   expect_snapshot({
-    map_dbl()
+    map_dbl(1:2, function(x) x / 2)
   })
 })
 
@@ -47,7 +51,7 @@ test_that("`map_dbl()` snapshot test", {
 
 test_that("`map_chr()` snapshot test", {
   expect_snapshot({
-    map_chr()
+    map_chr(c(a = 1, b = 2), function(x) paste0("<", x, ">"))
   })
 })
 
@@ -56,7 +60,7 @@ test_that("`map_chr()` snapshot test", {
 
 test_that("`map_cpl()` snapshot test", {
   expect_snapshot({
-    map_cpl()
+    map_cpl(1:2, function(x) complex(real = x, imaginary = 1))
   })
 })
 
@@ -65,7 +69,8 @@ test_that("`map_cpl()` snapshot test", {
 
 test_that("`walk()` snapshot test", {
   expect_snapshot({
-    walk()
+    out <- walk(1:2, function(x) cat(x, "\n"))
+    out
   })
 })
 
@@ -74,7 +79,7 @@ test_that("`walk()` snapshot test", {
 
 test_that("`pluck()` snapshot test", {
   expect_snapshot({
-    pluck()
+    pluck(list(list(a = 1, b = "x"), list(a = 2, b = "y")), "a")
   })
 })
 
@@ -83,7 +88,7 @@ test_that("`pluck()` snapshot test", {
 
 test_that("`pluck_lgl()` snapshot test", {
   expect_snapshot({
-    pluck_lgl()
+    pluck_lgl(list(list(a = TRUE), list(a = FALSE)), "a")
   })
 })
 
@@ -92,7 +97,7 @@ test_that("`pluck_lgl()` snapshot test", {
 
 test_that("`pluck_int()` snapshot test", {
   expect_snapshot({
-    pluck_int()
+    pluck_int(list(list(a = 1L), list(a = 2L)), "a")
   })
 })
 
@@ -101,7 +106,7 @@ test_that("`pluck_int()` snapshot test", {
 
 test_that("`pluck_dbl()` snapshot test", {
   expect_snapshot({
-    pluck_dbl()
+    pluck_dbl(list(list(a = 1.5), list(a = 2)), "a")
   })
 })
 
@@ -110,7 +115,7 @@ test_that("`pluck_dbl()` snapshot test", {
 
 test_that("`pluck_chr()` snapshot test", {
   expect_snapshot({
-    pluck_chr()
+    pluck_chr(list(list(a = 1, b = "x"), list(a = 2, b = "y")), "b")
   })
 })
 
@@ -119,7 +124,7 @@ test_that("`pluck_chr()` snapshot test", {
 
 test_that("`pluck_cpl()` snapshot test", {
   expect_snapshot({
-    pluck_cpl()
+    pluck_cpl(list(list(a = 1i), list(a = 2 + 0i)), 1)
   })
 })
 
@@ -128,7 +133,8 @@ test_that("`pluck_cpl()` snapshot test", {
 
 test_that("`map2()` snapshot test", {
   expect_snapshot({
-    map2()
+    map2(c(a = 1, b = 2), 3:4, `+`)
+    map2(1, 3:4, `+`)
   })
 })
 
@@ -137,7 +143,7 @@ test_that("`map2()` snapshot test", {
 
 test_that("`map2_lgl()` snapshot test", {
   expect_snapshot({
-    map2_lgl()
+    map2_lgl(1:2, 2:1, `<`)
   })
 })
 
@@ -146,7 +152,7 @@ test_that("`map2_lgl()` snapshot test", {
 
 test_that("`map2_int()` snapshot test", {
   expect_snapshot({
-    map2_int()
+    map2_int(1:2, 3:4, `+`)
   })
 })
 
@@ -155,7 +161,7 @@ test_that("`map2_int()` snapshot test", {
 
 test_that("`map2_dbl()` snapshot test", {
   expect_snapshot({
-    map2_dbl()
+    map2_dbl(1:2, 3:4, `/`)
   })
 })
 
@@ -164,7 +170,7 @@ test_that("`map2_dbl()` snapshot test", {
 
 test_that("`map2_chr()` snapshot test", {
   expect_snapshot({
-    map2_chr()
+    map2_chr(c("a", "b"), 1:2, paste0)
   })
 })
 
@@ -173,7 +179,7 @@ test_that("`map2_chr()` snapshot test", {
 
 test_that("`map2_cpl()` snapshot test", {
   expect_snapshot({
-    map2_cpl()
+    map2_cpl(1:2, 3:4, function(x, y) complex(real = x, imaginary = y))
   })
 })
 
@@ -182,7 +188,10 @@ test_that("`map2_cpl()` snapshot test", {
 
 test_that("`args_recycle()` snapshot test", {
   expect_snapshot({
-    args_recycle()
+    args_recycle(list(1:3, "a"))
+  })
+  expect_snapshot(error = TRUE, {
+    args_recycle(list(1:3, 1:2))
   })
 })
 
@@ -191,7 +200,8 @@ test_that("`args_recycle()` snapshot test", {
 
 test_that("`pmap()` snapshot test", {
   expect_snapshot({
-    pmap()
+    pmap(list(1:2, 3:4, 5), function(x, y, z) x + y + z)
+    pmap(list(a = 1:2, b = c("x", "y")), function(a, b, sep) paste(a, b, sep = sep), sep = "-")
   })
 })
 
@@ -200,7 +210,11 @@ test_that("`pmap()` snapshot test", {
 
 test_that("`probe()` snapshot test", {
   expect_snapshot({
-    probe()
+    probe(1:3, function(x) x > 1)
+    probe(1:3, c(TRUE, FALSE, TRUE))
+  })
+  expect_snapshot(error = TRUE, {
+    probe(1:3, TRUE)
   })
 })
 
@@ -209,7 +223,8 @@ test_that("`probe()` snapshot test", {
 
 test_that("`keep()` snapshot test", {
   expect_snapshot({
-    keep()
+    keep(1:5, function(x) x > 3)
+    keep(list(a = 1, b = "x"), is.character)
   })
 })
 
@@ -218,7 +233,8 @@ test_that("`keep()` snapshot test", {
 
 test_that("`discard()` snapshot test", {
   expect_snapshot({
-    discard()
+    discard(1:5, function(x) x > 3)
+    discard(1:3, c(TRUE, NA, FALSE))
   })
 })
 
@@ -227,7 +243,7 @@ test_that("`discard()` snapshot test", {
 
 test_that("`map_if()` snapshot test", {
   expect_snapshot({
-    map_if()
+    map_if(list(1, "a", 3), is.numeric, function(x) x * 2)
   })
 })
 
@@ -236,7 +252,7 @@ test_that("`map_if()` snapshot test", {
 
 test_that("`compact()` snapshot test", {
   expect_snapshot({
-    compact()
+    compact(list(a = 1, b = NULL, c = integer(), d = "x"))
   })
 })
 
@@ -245,7 +261,8 @@ test_that("`compact()` snapshot test", {
 
 test_that("`transpose()` snapshot test", {
   expect_snapshot({
-    transpose()
+    transpose(list(list(a = 1, b = "x"), list(a = 2, b = "y")))
+    transpose(list(list(1, "x"), list(2, "y")))
   })
 })
 
@@ -254,7 +271,9 @@ test_that("`transpose()` snapshot test", {
 
 test_that("`every()` snapshot test", {
   expect_snapshot({
-    every()
+    every(1:3, function(x) x > 0)
+    every(1:3, function(x) x > 1)
+    every(list(), function(x) FALSE)
   })
 })
 
@@ -263,7 +282,9 @@ test_that("`every()` snapshot test", {
 
 test_that("`some()` snapshot test", {
   expect_snapshot({
-    some()
+    some(1:3, function(x) x > 2)
+    some(1:3, function(x) x > 3)
+    some(list(), function(x) TRUE)
   })
 })
 
@@ -272,7 +293,9 @@ test_that("`some()` snapshot test", {
 
 test_that("`negate()` snapshot test", {
   expect_snapshot({
-    negate()
+    is_not_null <- negate(is.null)
+    is_not_null(1)
+    is_not_null(NULL)
   })
 })
 
@@ -281,7 +304,8 @@ test_that("`negate()` snapshot test", {
 
 test_that("`reduce()` snapshot test", {
   expect_snapshot({
-    reduce()
+    reduce(1:4, `+`)
+    reduce(1:4, function(x, y) paste0(x, y), .init = "")
   })
 })
 
@@ -290,7 +314,8 @@ test_that("`reduce()` snapshot test", {
 
 test_that("`reduce_right()` snapshot test", {
   expect_snapshot({
-    reduce_right()
+    reduce_right(1:4, function(x, y) paste0(x, y))
+    reduce_right(1:4, function(x, y) paste0(x, y), .init = "")
   })
 })
 
@@ -299,7 +324,8 @@ test_that("`reduce_right()` snapshot test", {
 
 test_that("`accumulate()` snapshot test", {
   expect_snapshot({
-    accumulate()
+    accumulate(1:4, `+`)
+    accumulate(1:4, function(x, y) paste0(x, y), .init = "")
   })
 })
 
@@ -308,7 +334,8 @@ test_that("`accumulate()` snapshot test", {
 
 test_that("`accumulate_right()` snapshot test", {
   expect_snapshot({
-    accumulate_right()
+    accumulate_right(1:4, `+`)
+    accumulate_right(1:4, function(x, y) paste0(x, y))
   })
 })
 
@@ -317,7 +344,9 @@ test_that("`accumulate_right()` snapshot test", {
 
 test_that("`detect()` snapshot test", {
   expect_snapshot({
-    detect()
+    detect(1:5, function(x) x > 2)
+    detect(1:5, function(x) x > 2, .right = TRUE)
+    detect(1:5, function(x) x > 5)
   })
 })
 
@@ -326,7 +355,9 @@ test_that("`detect()` snapshot test", {
 
 test_that("`detect_index()` snapshot test", {
   expect_snapshot({
-    detect_index()
+    detect_index(c(10, 20, 30), function(x) x > 15)
+    detect_index(c(10, 20, 30), function(x) x > 15, .right = TRUE)
+    detect_index(c(10, 20, 30), function(x) x > 30)
   })
 })
 
@@ -335,7 +366,9 @@ test_that("`detect_index()` snapshot test", {
 
 test_that("`index()` snapshot test", {
   expect_snapshot({
-    index()
+    index(c("a", "b", "c"))
+    index(c("a", "b", "c"), right = TRUE)
+    index(NULL)
   })
 })
 
@@ -344,7 +377,8 @@ test_that("`index()` snapshot test", {
 
 test_that("`imap()` snapshot test", {
   expect_snapshot({
-    imap()
+    imap(c(a = 1, b = 2), function(x, name) paste0(name, "=", x))
+    imap(c(10, 20), function(x, i) x + i)
   })
 })
 
@@ -353,6 +387,7 @@ test_that("`imap()` snapshot test", {
 
 test_that("`vec_index()` snapshot test", {
   expect_snapshot({
-    vec_index()
+    vec_index(c(a = 1, b = 2))
+    vec_index(c(10, 20))
   })
 })

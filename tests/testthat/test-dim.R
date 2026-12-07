@@ -2,7 +2,10 @@
 
 test_that("`dim_desc()` snapshot test", {
   expect_snapshot({
-    dim_desc()
+    dim_desc(1:10)
+    dim_desc(trees)
+    dim_desc(Titanic)
+    dim_desc(matrix(0, 1e3, 1e4))
   })
 })
 
@@ -11,7 +14,9 @@ test_that("`dim_desc()` snapshot test", {
 
 test_that("`dim2()` snapshot test", {
   expect_snapshot({
-    dim2()
+    dim2(1:3)
+    dim2(trees)
+    dim2(Titanic)
   })
 })
 
@@ -29,7 +34,8 @@ test_that("`mult_sign()` snapshot test", {
 
 test_that("`spaces_around()` snapshot test", {
   expect_snapshot({
-    spaces_around()
+    spaces_around("x")
+    spaces_around(c("a", ""))
   })
 })
 
@@ -38,7 +44,8 @@ test_that("`spaces_around()` snapshot test", {
 
 test_that("`big_mark()` snapshot test", {
   expect_snapshot({
-    big_mark()
+    big_mark(c(1, 1234, 1234567, NA))
+    withr::with_options(list(OutDec = ","), big_mark(1234567))
   })
 })
 

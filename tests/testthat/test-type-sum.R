@@ -2,7 +2,13 @@
 
 test_that("`type_sum()` snapshot test", {
   expect_snapshot({
-    type_sum()
+    type_sum(1:3)
+    type_sum(c(1.5, 2))
+    type_sum("a")
+    type_sum(TRUE)
+    type_sum(Sys.Date())
+    type_sum(list(1))
+    type_sum(trees)
   })
 })
 
@@ -11,7 +17,7 @@ test_that("`type_sum()` snapshot test", {
 
 test_that("`type_sum.ordered()` snapshot test", {
   expect_snapshot({
-    type_sum()
+    type_sum(ordered(c("a", "b")))
   })
 })
 
@@ -20,7 +26,7 @@ test_that("`type_sum.ordered()` snapshot test", {
 
 test_that("`type_sum.factor()` snapshot test", {
   expect_snapshot({
-    type_sum()
+    type_sum(factor(c("a", "b")))
   })
 })
 
@@ -29,7 +35,14 @@ test_that("`type_sum.factor()` snapshot test", {
 
 test_that("`type_sum.default()` snapshot test", {
   expect_snapshot({
-    type_sum()
+    type_sum(mean)
+    type_sum(sum)
+    type_sum(globalenv())
+    type_sum(quote(a))
+    type_sum(quote(expr = ))
+    type_sum(quote(a + b))
+    type_sum(NULL)
+    type_sum(structure(1, pillar = list(label = "lbl")))
   })
 })
 
@@ -38,7 +51,8 @@ test_that("`type_sum.default()` snapshot test", {
 
 test_that("`vec_ptype_abbr.pillar_empty_col()` snapshot test", {
   expect_snapshot({
-    vec_ptype_abbr()
+    vctrs::vec_ptype_abbr(new_empty_col_sentinel(1:3))
+    vctrs::vec_ptype_abbr(new_empty_col_sentinel(trees))
   })
 })
 
@@ -47,7 +61,10 @@ test_that("`vec_ptype_abbr.pillar_empty_col()` snapshot test", {
 
 test_that("`obj_sum()` snapshot test", {
   expect_snapshot({
-    obj_sum()
+    obj_sum(1:3)
+    obj_sum(trees)
+    obj_sum(list(1, 2))
+    obj_sum(mean)
   })
 })
 
@@ -56,7 +73,11 @@ test_that("`obj_sum()` snapshot test", {
 
 test_that("`obj_sum.default()` snapshot test", {
   expect_snapshot({
-    obj_sum()
+    obj_sum(c(1.5, 2))
+    obj_sum(matrix(1:6, nrow = 2))
+    obj_sum(Titanic)
+    obj_sum(NULL)
+    obj_sum(quote(a))
   })
 })
 
@@ -65,7 +86,8 @@ test_that("`obj_sum.default()` snapshot test", {
 
 test_that("`obj_sum.AsIs()` snapshot test", {
   expect_snapshot({
-    obj_sum()
+    obj_sum(I(1:3))
+    obj_sum(I(list(1, 2)))
   })
 })
 
@@ -74,7 +96,9 @@ test_that("`obj_sum.AsIs()` snapshot test", {
 
 test_that("`size_sum()` snapshot test", {
   expect_snapshot({
-    size_sum()
+    size_sum(1:3)
+    size_sum(trees)
+    size_sum(Titanic)
   })
 })
 
@@ -83,6 +107,8 @@ test_that("`size_sum()` snapshot test", {
 
 test_that("`size_sum.default()` snapshot test", {
   expect_snapshot({
-    size_sum()
+    size_sum(matrix(1:6, nrow = 2))
+    size_sum(mean)
+    size_sum(NULL)
   })
 })

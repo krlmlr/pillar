@@ -2,7 +2,11 @@
 
 test_that("`tbl_format_setup()` snapshot test", {
   expect_snapshot({
-    tbl_format_setup()
+    x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+    tbl_format_setup(x, width = 30)
+    tbl_format_setup(x, width = 20, n = 3, max_extra_cols = 1, max_footer_lines = 2)
+    tbl_format_setup(x, width = 20, n = 3, focus = "c")
+    names(tbl_format_setup(x, width = 30))
   })
 })
 
@@ -11,7 +15,15 @@ test_that("`tbl_format_setup()` snapshot test", {
 
 test_that("`tbl_format_setup_dispatch()` snapshot test", {
   expect_snapshot({
-    tbl_format_setup_dispatch()
+    x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+    tbl_format_setup_dispatch(
+      x, 20,
+      setup = list(tbl_sum = c(Header = "from setup")),
+      n = 3, max_extra_cols = 1, max_footer_lines = 2, focus = NULL
+    )
+  })
+  expect_snapshot(error = TRUE, {
+    tbl_format_setup_dispatch(1:3, 20, n = 3, max_extra_cols = 1, max_footer_lines = 2)
   })
 })
 
@@ -20,8 +32,57 @@ test_that("`tbl_format_setup_dispatch()` snapshot test", {
 
 test_that("`tbl_format_setup.tbl()` snapshot test", {
   expect_snapshot({
-    tbl_format_setup()
+    x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+    setup <- tbl_format_setup(x, width = 20, n = 3, max_extra_cols = 1)
+    setup$df
+    setup$width
+    setup$tbl_sum
+    setup$body
+    setup$rows_missing
+    setup$rows_total
+    setup$extra_cols
+    setup$extra_cols_total
+    setup$max_footer_lines
+    setup$abbrev_cols
+    compact(unclass(tbl_format_setup(x, width = 20, setup = NULL)))
+    tbl_format_setup(structure(x, row.names = letters[1:3], class = class(x))[1:3, ], width = 30)
   })
+})
+
+
+# tbl_nrow ----------------------------------------------------------------------------
+
+test_that("`tbl_nrow()` snapshot test", {
+  expect_snapshot({
+    tbl_nrow(new_tbl(list(a = 1:3)))
+    tbl_nrow(trees)
+  })
+  expect_snapshot(error = TRUE, {
+    tbl_nrow(1:3)
+  })
+  expect_error(tbl_nrow(trees, 1), class = "rlib_error_dots_nonempty")
+})
+
+
+# tbl_nrow.tbl ------------------------------------------------------------------------
+
+test_that("`tbl_nrow.tbl()` snapshot test", {
+  expect_snapshot({
+    tbl_nrow(new_tbl(list(a = 1:3)))
+    tbl_nrow(new_tbl())
+    tbl_nrow(new_tbl(n = 5L))
+  })
+})
+
+
+# tbl_nrow.data.frame -----------------------------------------------------------------
+
+test_that("`tbl_nrow.data.frame()` snapshot test", {
+  expect_snapshot({
+    tbl_nrow(trees)
+    tbl_nrow(data.frame())
+  })
+  expect_identical(tbl_nrow.data.frame, tbl_nrow.tbl)
 })
 
 
@@ -29,7 +90,15 @@ test_that("`tbl_format_setup.tbl()` snapshot test", {
 
 test_that("`new_tbl_format_setup()` snapshot test", {
   expect_snapshot({
-    new_tbl_format_setup()
+    setup <- new_tbl_format_setup(80, c("A data frame" = "3 x 1"))
+    class(setup)
+    names(setup)
+    compact(unclass(setup))
+    unclass(new_tbl_format_setup(
+      width = 30, tbl_sum = "header", x = new_tbl(), df = data.frame(), body = "body",
+      rows_missing = 1L, rows_total = 2L, extra_cols = list(a = 1), extra_cols_total = 1L,
+      max_footer_lines = 7, abbrev_cols = "b"
+    ))
   })
 })
 
@@ -38,7 +107,9 @@ test_that("`new_tbl_format_setup()` snapshot test", {
 
 test_that("`is_tbl_format_setup()` snapshot test", {
   expect_snapshot({
-    is_tbl_format_setup()
+    is_tbl_format_setup(tbl_format_setup(new_tbl()))
+    is_tbl_format_setup(new_tbl_format_setup(80, "header"))
+    is_tbl_format_setup(list(width = 80))
   })
 })
 
@@ -47,7 +118,9 @@ test_that("`is_tbl_format_setup()` snapshot test", {
 
 test_that("`print.pillar_tbl_format_setup()` snapshot test", {
   expect_snapshot({
-    print()
+    x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+    out <- print(tbl_format_setup(x, width = 20, n = 3))
+    class(out)
   })
 })
 
@@ -56,8 +129,13 @@ test_that("`print.pillar_tbl_format_setup()` snapshot test", {
 
 test_that("`format.pillar_tbl_format_setup()` snapshot test", {
   expect_snapshot({
-    format()
+    x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+    format(tbl_format_setup(x, width = 20, n = 3))
   })
+  expect_error(
+    format(tbl_format_setup(new_tbl()), 1),
+    class = "rlib_error_dots_nonempty"
+  )
 })
 
 

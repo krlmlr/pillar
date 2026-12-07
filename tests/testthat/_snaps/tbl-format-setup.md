@@ -1,3 +1,343 @@
+# `tbl_format_setup()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+      tbl_format_setup(x, width = 30)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 30 x 3
+      <tbl_format_body(setup)>
+             a b_long_name     c
+         <int>       <int> <int>
+       1     1           1     1
+       2     2           2     2
+       3     3           3     3
+       4     4           4     4
+       5     5           5     5
+       6     6           6     6
+       7     7           7     7
+       8     8           8     8
+       9     9           9     9
+      10    10          10    10
+      <tbl_format_footer(setup)>
+      # i 20 more rows
+    Code
+      tbl_format_setup(x, width = 20, n = 3, max_extra_cols = 1, max_footer_lines = 2)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 30
+      #   x 3
+      <tbl_format_body(setup)>
+            a b_long_name
+        <int>       <int>
+      1     1           1
+      2     2           2
+      3     3           3
+      <tbl_format_footer(setup)>
+      # i 27 more rows
+      # i 1 more ...
+    Code
+      tbl_format_setup(x, width = 20, n = 3, focus = "c")
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 30
+      #   x 3
+      <tbl_format_body(setup)>
+            a     c
+        <int> <int>
+      1     1     1
+      2     2     2
+      3     3     3
+      <tbl_format_footer(setup)>
+      # i 27 more rows
+      # i 1 more
+      #   variable:
+      #   b_long_name <int>
+    Code
+      names(tbl_format_setup(x, width = 30))
+    Output
+       [1] "x"                "df"               "width"            "tbl_sum"         
+       [5] "body"             "rows_missing"     "rows_total"       "extra_cols"      
+       [9] "extra_cols_total" "max_footer_lines" "abbrev_cols"     
+
+# `tbl_format_setup_dispatch()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+      tbl_format_setup_dispatch(x, 20, setup = list(tbl_sum = c(Header = "from setup")),
+      n = 3, max_extra_cols = 1, max_footer_lines = 2, focus = NULL)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # Header: from
+      #   setup
+      <tbl_format_body(setup)>
+            a b_long_name
+        <int>       <int>
+      1     1           1
+      2     2           2
+      3     3           3
+      <tbl_format_footer(setup)>
+      # i 27 more rows
+      # i 1 more ...
+
+---
+
+    Code
+      tbl_format_setup_dispatch(1:3, 20, n = 3, max_extra_cols = 1, max_footer_lines = 2)
+    Condition
+      Error in `UseMethod()`:
+      ! no applicable method for 'tbl_format_setup' applied to an object of class "c('integer', 'numeric')"
+
+# `tbl_format_setup.tbl()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+      setup <- tbl_format_setup(x, width = 20, n = 3, max_extra_cols = 1)
+      setup$df
+    Output
+        a b_long_name c
+      1 1           1 1
+      2 2           2 2
+      3 3           3 3
+    Code
+      setup$width
+    Output
+      [1] 20
+    Code
+      setup$tbl_sum
+    Output
+      A data frame 
+          "30 x 3" 
+    Code
+      setup$body
+    Output
+            a b_long_name
+        <int>       <int>
+      1     1           1
+      2     2           2
+      3     3           3
+    Code
+      setup$rows_missing
+    Output
+      [1] 27
+    Code
+      setup$rows_total
+    Output
+      [1] 30
+    Code
+      setup$extra_cols
+    Output
+      $c
+      [1] 1 2 3
+      
+    Code
+      setup$extra_cols_total
+    Output
+      [1] 1
+    Code
+      setup$max_footer_lines
+    Output
+      [1] 7
+    Code
+      setup$abbrev_cols
+    Output
+      character(0)
+    Code
+      compact(unclass(tbl_format_setup(x, width = 20, setup = NULL)))
+    Output
+      $width
+      [1] 20
+      
+      $tbl_sum
+      A data frame 
+          "30 x 3" 
+      
+      $rows_total
+      [1] NA
+      
+    Code
+      tbl_format_setup(structure(x, row.names = letters[1:3], class = class(x))[1:3, ],
+      width = 30)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+            a b_long_name     c
+      * <int>       <int> <int>
+      1     1           1     1
+      2     2           2     2
+      3     3           3     3
+      <tbl_format_footer(setup)>
+
+# `tbl_nrow()` snapshot test
+
+    Code
+      tbl_nrow(new_tbl(list(a = 1:3)))
+    Output
+      [1] 3
+    Code
+      tbl_nrow(trees)
+    Output
+      [1] 31
+
+---
+
+    Code
+      tbl_nrow(1:3)
+    Condition
+      Error in `UseMethod()`:
+      ! no applicable method for 'tbl_nrow' applied to an object of class "c('integer', 'numeric')"
+
+# `tbl_nrow.tbl()` snapshot test
+
+    Code
+      tbl_nrow(new_tbl(list(a = 1:3)))
+    Output
+      [1] 3
+    Code
+      tbl_nrow(new_tbl())
+    Output
+      [1] 0
+    Code
+      tbl_nrow(new_tbl(n = 5L))
+    Output
+      [1] 5
+
+# `tbl_nrow.data.frame()` snapshot test
+
+    Code
+      tbl_nrow(trees)
+    Output
+      [1] 31
+    Code
+      tbl_nrow(data.frame())
+    Output
+      [1] 0
+
+# `new_tbl_format_setup()` snapshot test
+
+    Code
+      setup <- new_tbl_format_setup(80, c(`A data frame` = "3 x 1"))
+      class(setup)
+    Output
+      [1] "pillar_tbl_format_setup"
+    Code
+      names(setup)
+    Output
+       [1] "x"                "df"               "width"            "tbl_sum"         
+       [5] "body"             "rows_missing"     "rows_total"       "extra_cols"      
+       [9] "extra_cols_total" "max_footer_lines" "abbrev_cols"     
+    Code
+      compact(unclass(setup))
+    Output
+      $width
+      [1] 80
+      
+      $tbl_sum
+      A data frame 
+           "3 x 1" 
+      
+    Code
+      unclass(new_tbl_format_setup(width = 30, tbl_sum = "header", x = new_tbl(), df = data.frame(),
+      body = "body", rows_missing = 1L, rows_total = 2L, extra_cols = list(a = 1),
+      extra_cols_total = 1L, max_footer_lines = 7, abbrev_cols = "b"))
+    Output
+      $x
+      # A data frame: 0 x 0
+      
+      $df
+      data frame with 0 columns and 0 rows
+      
+      $width
+      [1] 30
+      
+      $tbl_sum
+      [1] "header"
+      
+      $body
+      [1] "body"
+      
+      $rows_missing
+      [1] 1
+      
+      $rows_total
+      [1] 2
+      
+      $extra_cols
+      $extra_cols$a
+      [1] 1
+      
+      
+      $extra_cols_total
+      [1] 1
+      
+      $max_footer_lines
+      [1] 7
+      
+      $abbrev_cols
+      [1] "b"
+      
+
+# `is_tbl_format_setup()` snapshot test
+
+    Code
+      is_tbl_format_setup(tbl_format_setup(new_tbl()))
+    Output
+      [1] TRUE
+    Code
+      is_tbl_format_setup(new_tbl_format_setup(80, "header"))
+    Output
+      [1] TRUE
+    Code
+      is_tbl_format_setup(list(width = 80))
+    Output
+      [1] FALSE
+
+# `print.pillar_tbl_format_setup()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+      out <- print(tbl_format_setup(x, width = 20, n = 3))
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 30
+      #   x 3
+      <tbl_format_body(setup)>
+            a b_long_name
+        <int>       <int>
+      1     1           1
+      2     2           2
+      3     3           3
+      <tbl_format_footer(setup)>
+      # i 27 more rows
+      # i 1 more
+      #   variable:
+      #   c <int>
+    Code
+      class(out)
+    Output
+      [1] "pillar_tbl_format_setup"
+
+# `format.pillar_tbl_format_setup()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+      format(tbl_format_setup(x, width = 20, n = 3))
+    Output
+       [1] "<pillar_tbl_format_setup>"   "<tbl_format_header(setup)>" 
+       [3] "# A data frame: 30\n#   x 3" "<tbl_format_body(setup)>"   
+       [5] "      a b_long_name"         "  <int>       <int>"        
+       [7] "1     1           1"         "2     2           2"        
+       [9] "3     3           3"         "<tbl_format_footer(setup)>" 
+      [11] "# i 27 more rows"            "# i 1 more"                 
+      [13] "#   variable:"               "#   c <int>"                
+
 # output test
 
     Code

@@ -2,7 +2,8 @@
 
 test_that("`pillar_shaft.pillar_vctr()` snapshot test", {
   expect_snapshot({
-    pillar_shaft()
+    pillar_shaft(vctrs::new_vctr(c(1.5, 10), class = "pillar_vctr"))
+    pillar_shaft(vctrs::new_vctr(c("a", "bcd"), class = "pillar_vctr"))
   })
 })
 
@@ -11,7 +12,7 @@ test_that("`pillar_shaft.pillar_vctr()` snapshot test", {
 
 test_that("`vec_ptype_full.pillar_vctr()` snapshot test", {
   expect_snapshot({
-    vec_ptype_full()
+    vctrs::vec_ptype_full(vctrs::new_vctr(1, pillar = attr(num(1, sigfig = 3), "pillar"), class = "pillar_vctr"))
   })
 })
 
@@ -20,7 +21,9 @@ test_that("`vec_ptype_full.pillar_vctr()` snapshot test", {
 
 test_that("`print.pillar_vctr()` snapshot test", {
   expect_snapshot({
-    print()
+    print(num(c(1.5, 10)))
+    print(char(letters), max = 3)
+    print(num(numeric()))
   })
 })
 
@@ -29,7 +32,9 @@ test_that("`print.pillar_vctr()` snapshot test", {
 
 test_that("`obj_print_header.pillar_vctr()` snapshot test", {
   expect_snapshot({
-    obj_print_header()
+    vctrs::obj_print_header(num(c(1.5, 10)), .size = 2)
+    vctrs::obj_print_header(num(c(1.5, 10), notation = "sci", fixed_exponent = 3), .size = 5)
+    vctrs::obj_print_header(char("a", shorten = "front"), .size = 1)
   })
 })
 
@@ -38,7 +43,10 @@ test_that("`obj_print_header.pillar_vctr()` snapshot test", {
 
 test_that("`obj_print_data.pillar_vctr()` snapshot test", {
   expect_snapshot({
-    obj_print_data()
+    vctrs::obj_print_data(num(c(1.5, 10)), .size = 2)
+    vctrs::obj_print_data(num(c(a = 1.5, b = 10)), .size = 2)
+    vctrs::obj_print_data(char(c("a", "bcd")), .size = 2)
+    vctrs::obj_print_data(num(numeric()), .size = 0)
   })
 })
 
@@ -47,7 +55,8 @@ test_that("`obj_print_data.pillar_vctr()` snapshot test", {
 
 test_that("`obj_print_footer.pillar_vctr()` snapshot test", {
   expect_snapshot({
-    obj_print_footer()
+    vctrs::obj_print_footer(num(c(1.5, 10)), .size = 2)
+    vctrs::obj_print_footer(num(c(1.5, 10)), .size = 5)
   })
 })
 
@@ -56,7 +65,8 @@ test_that("`obj_print_footer.pillar_vctr()` snapshot test", {
 
 test_that("`print.pillar_vctr_attr()` snapshot test", {
   expect_snapshot({
-    print()
+    print(attr(num(1, sigfig = 3), "pillar"))
+    print(attr(char("a", min_chars = 5), "pillar"))
   })
 })
 
@@ -65,7 +75,9 @@ test_that("`print.pillar_vctr_attr()` snapshot test", {
 
 test_that("`vec_proxy_compare.pillar_vctr()` snapshot test", {
   expect_snapshot({
-    vec_proxy_compare()
+    vctrs::vec_proxy_compare(num(c(3, 1, 2)))
+    num(c(3, 1, 2)) < 2
+    sort(char(c("b", "c", "a")))
   })
 })
 
@@ -74,7 +86,9 @@ test_that("`vec_proxy_compare.pillar_vctr()` snapshot test", {
 
 test_that("`vec_proxy_order.pillar_vctr()` snapshot test", {
   expect_snapshot({
-    vec_proxy_order()
+    vctrs::vec_proxy_order(num(c(3, 1, 2)))
+    vctrs::vec_order(num(c(3, 1, 2)))
+    vctrs::vec_order(char(c("b", "c", "a")))
   })
 })
 

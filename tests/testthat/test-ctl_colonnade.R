@@ -2,7 +2,13 @@
 
 test_that("`ctl_colonnade()` snapshot test", {
   expect_snapshot({
-    ctl_colonnade()
+    ctl_colonnade(list(a = 1:3, b = c("x", "y", "z")), width = 30)
+    ctl_colonnade(list(a = 1:3, b = c("x", "y", "z"), c = c(1.5, 2, 3)), has_row_id = FALSE, width = 12)
+    ctl_colonnade(list(a = 1:3, b = c("x", "y", "z"), c = c(1.5, 2, 3)), has_row_id = "*", width = 14, focus = "c")
+    ctl_colonnade(list(a = integer(), b = character()), width = 30)
+  })
+  expect_snapshot(error = TRUE, {
+    ctl_colonnade(list(a = 1:3), width = 30, focus = "b")
   })
 })
 
@@ -11,7 +17,13 @@ test_that("`ctl_colonnade()` snapshot test", {
 
 test_that("`new_emit_tiers_callbacks()` snapshot test", {
   expect_snapshot({
-    new_emit_tiers_callbacks()
+    cb <- new_emit_tiers_callbacks(new_tbl(), NULL, 0L, FALSE, identity, toupper, tolower, nchar)
+    names(cb)
+    cb$controller
+    cb$rowid_width
+    cb$has_star
+    cb$on_extra_cols("a")
+    cb$on_get_n_abbrev_cols("abc")
   })
 })
 
@@ -19,8 +31,27 @@ test_that("`new_emit_tiers_callbacks()` snapshot test", {
 # do_emit_tiers -----------------------------------------------------------------------
 
 test_that("`do_emit_tiers()` snapshot test", {
+  tiers <- list()
+  extra_cols <- NULL
+  abbrev_cols <- character()
+  x <- new_tbl(list(a = 1:3, a_long_title = c("x", "y", "z"), c = c(1.5, 2, 3), d = 4:6))
+  cb <- new_emit_tiers_callbacks(
+    new_tbl(),
+    rowid = ctl_new_rowid_pillar(new_tbl(), x, 20),
+    rowid_width = 1L,
+    has_star = FALSE,
+    on_tier = function(formatted) tiers <<- c(tiers, list(formatted)),
+    on_extra_cols = function(x) extra_cols <<- x,
+    on_abbrev_col = function(title) abbrev_cols <<- c(abbrev_cols, title),
+    on_get_n_abbrev_cols = function() length(abbrev_cols)
+  )
+  local_utf8(FALSE)
+
   expect_snapshot({
-    do_emit_tiers()
+    do_emit_tiers(x, c(13, 13), 0, cb, NULL)
+    tiers
+    extra_cols$cols
+    abbrev_cols
   })
 })
 
@@ -29,7 +60,12 @@ test_that("`do_emit_tiers()` snapshot test", {
 
 test_that("`new_emit_pillars_callbacks()` snapshot test", {
   expect_snapshot({
-    new_emit_pillars_callbacks()
+    cb <- new_emit_pillars_callbacks(new_tbl(), identity, identity, toupper, identity, identity, tolower, nchar)
+    names(cb)
+    cb$controller
+    cb$on_pillar("a")
+    cb$on_abbrev_col("A")
+    cb$on_get_n_abbrev_cols("abc")
   })
 })
 
@@ -38,7 +74,13 @@ test_that("`new_emit_pillars_callbacks()` snapshot test", {
 
 test_that("`emit_pillars()` snapshot test", {
   expect_snapshot({
-    emit_pillars()
+    x <- new_tbl(list(a = 1:2, b = c("x", "y"), c = c(1.5, 2)))
+    cb <- new_test_emit_pillars_callbacks()
+    emit_pillars(x, 20, cb$cb, NULL)
+    cb$events()
+    cb <- new_test_emit_pillars_callbacks()
+    emit_pillars(x, c(8, 8), cb$cb, "c")
+    cb$events()
   })
 })
 
@@ -47,7 +89,16 @@ test_that("`emit_pillars()` snapshot test", {
 
 test_that("`do_emit_focus_pillars()` snapshot test", {
   expect_snapshot({
-    do_emit_focus_pillars()
+    x <- new_tbl(list(a = 1:2, b = c("x", "y"), c = c(1.5, 2)))
+    cb <- new_test_emit_pillars_callbacks()
+    do_emit_focus_pillars(x, 12, cb$cb, "c")
+    cb$events()
+    cb <- new_test_emit_pillars_callbacks()
+    do_emit_focus_pillars(x, 12, cb$cb, NULL)
+    cb$events()
+  })
+  expect_snapshot(error = TRUE, {
+    do_emit_focus_pillars(as.list(x), 12, cb$cb, NULL)
   })
 })
 
@@ -56,7 +107,13 @@ test_that("`do_emit_focus_pillars()` snapshot test", {
 
 test_that("`advance_emit_pillars()` snapshot test", {
   expect_snapshot({
-    advance_emit_pillars()
+    x <- new_tbl(list(a = 1:2, b = c("x", "y")))
+    cb <- new_test_emit_pillars_callbacks()
+    advance_emit_pillars(0L, 1L, x, 20, cb$cb)
+    cb$events()
+    cb <- new_test_emit_pillars_callbacks()
+    advance_emit_pillars(6L, 1L, x, c(3, 20), cb$cb)
+    cb$events()
   })
 })
 
@@ -65,7 +122,19 @@ test_that("`advance_emit_pillars()` snapshot test", {
 
 test_that("`do_emit_pillars()` snapshot test", {
   expect_snapshot({
-    do_emit_pillars()
+    x <- new_tbl(list(a = 1:2, b = c("x", "y"), c = c(1.5, 2)))
+    cb <- new_test_emit_pillars_callbacks()
+    do_emit_pillars(x, 20, cb$cb)
+    cb$events()
+    cb <- new_test_emit_pillars_callbacks()
+    do_emit_pillars(x, c(11, 11), cb$cb)
+    cb$events()
+    cb <- new_test_emit_pillars_callbacks()
+    do_emit_pillars(x, 12, cb$cb)
+    cb$events()
+    cb <- new_test_emit_pillars_callbacks()
+    do_emit_pillars(new_tbl(list(df = x)), 12, cb$cb)
+    cb$events()
   })
 })
 
@@ -74,7 +143,9 @@ test_that("`do_emit_pillars()` snapshot test", {
 
 test_that("`compute_used_width()` snapshot test", {
   expect_snapshot({
-    compute_used_width()
+    compute_used_width(c(10, 20), 5)
+    compute_used_width(c(10, 20), 15)
+    compute_used_width(c(10, 20), 25)
   })
 })
 
@@ -83,7 +154,13 @@ test_that("`compute_used_width()` snapshot test", {
 
 test_that("`compute_sub_tier_widths()` snapshot test", {
   expect_snapshot({
-    compute_sub_tier_widths()
+    compute_sub_tier_widths(c(20, 20), 0L, 1L, 10, 1)
+    compute_sub_tier_widths(c(20, 20), 5L, 1L, 10, 1)
+    compute_sub_tier_widths(c(20, 20, 20), 5L, 1L, 10, 3)
+    compute_sub_tier_widths(c(20, 20), 0L, 2L, 10, 2)
+  })
+  expect_snapshot(error = TRUE, {
+    compute_sub_tier_widths(c(20, 20), 0L, 2L, 10, 1)
   })
 })
 
@@ -92,7 +169,10 @@ test_that("`compute_sub_tier_widths()` snapshot test", {
 
 test_that("`advance_pos()` snapshot test", {
   expect_snapshot({
-    advance_pos()
+    advance_pos(0L, 1L, list(tiers = 0L, width = 5L))
+    advance_pos(5L, 1L, list(tiers = 0L, width = 5L))
+    advance_pos(5L, 1L, list(tiers = 1L, width = 7L))
+    advance_pos(5L, 1L, NULL)
   })
 })
 
@@ -101,7 +181,14 @@ test_that("`advance_pos()` snapshot test", {
 
 test_that("`emit_extra_cols()` snapshot test", {
   expect_snapshot({
-    emit_extra_cols()
+    x <- new_tbl(list(a = 1:2, `b c` = c("x", "y")))
+    cb <- new_test_emit_pillars_callbacks()
+    emit_extra_cols(NULL, x, NULL, cb$cb)
+    emit_extra_cols("b c", x, NULL, cb$cb)
+    emit_extra_cols(c("a", "b c"), x, "df", cb$cb)
+    emit_extra_cols(3, matrix(1:6, nrow = 2), "m", cb$cb)
+    emit_extra_cols(2:3, matrix(1:6, nrow = 2), c("df", "m"), cb$cb)
+    cb$events()
   })
 })
 
@@ -109,18 +196,18 @@ test_that("`emit_extra_cols()` snapshot test", {
 # fsi ---------------------------------------------------------------------------------
 
 test_that("`fsi()` snapshot test", {
-  expect_snapshot({
-    fsi()
-  })
+  expect_equal(fsi("a"), "\u2068a\u2069")
+  expect_equal(fsi(c("a", "bc")), c("\u2068a\u2069", "\u2068bc\u2069"))
+  expect_equal(get_extent(fsi("a")), 1)
 })
 
 
 # lro ---------------------------------------------------------------------------------
 
 test_that("`lro()` snapshot test", {
-  expect_snapshot({
-    lro()
-  })
+  expect_equal(lro("a"), "\u202da\u202c")
+  expect_equal(lro(c("a", "bc")), c("\u202da\u202c", "\u202dbc\u202c"))
+  expect_equal(get_extent(lro("a")), 1)
 })
 
 
@@ -128,8 +215,14 @@ test_that("`lro()` snapshot test", {
 
 test_that("`format_colonnade_tier_2()` snapshot test", {
   expect_snapshot({
-    format_colonnade_tier_2()
+    format_colonnade_tier_2(list(c("a", "1", "2"), c("b", "x", "y")))
+    format_colonnade_tier_2(list(c("a", "1", "2")))
+    format_colonnade_tier_2(list())
   })
+  expect_equal(
+    format_colonnade_tier_2(list(c("a", "1"), c("b", "x")), bidi = TRUE),
+    lro(paste(fsi(c("a", "1")), fsi(c("b", "x"))))
+  )
 })
 
 
@@ -137,7 +230,8 @@ test_that("`format_colonnade_tier_2()` snapshot test", {
 
 test_that("`new_colonnade_body()` snapshot test", {
   expect_snapshot({
-    new_colonnade_body()
+    new_colonnade_body(list(c("a", "1"), c("b", "x")), extra_cols = list(c = 1:3), abbrev_cols = "a_long_title")
+    new_colonnade_body(list(), extra_cols = new_tbl(list(c = 1:3)), abbrev_cols = character(), abbrev_col_idxs = 1)
   })
 })
 

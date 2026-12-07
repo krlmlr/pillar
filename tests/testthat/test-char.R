@@ -2,7 +2,13 @@
 
 test_that("`char()` snapshot test", {
   expect_snapshot({
-    char()
+    char(c("abc", "defghi"))
+    char(c("abc", "defghi"), min_chars = 5, shorten = "mid")
+    class(char("a"))
+  })
+  expect_snapshot(error = TRUE, {
+    char(1)
+    char("a", shorten = "middle")
   })
 })
 
@@ -11,7 +17,8 @@ test_that("`char()` snapshot test", {
 
 test_that("`vec_ptype_full.pillar_char()` snapshot test", {
   expect_snapshot({
-    vec_ptype_full()
+    vctrs::vec_ptype_full(char("a"))
+    vctrs::vec_ptype_full(char("a", min_chars = 5, shorten = "front"))
   })
 })
 
@@ -20,7 +27,8 @@ test_that("`vec_ptype_full.pillar_char()` snapshot test", {
 
 test_that("`vec_ptype_abbr.pillar_char()` snapshot test", {
   expect_snapshot({
-    vec_ptype_abbr()
+    vctrs::vec_ptype_abbr(char("a"))
+    vctrs::vec_ptype_abbr(char("a", min_chars = 5))
   })
 })
 
@@ -29,7 +37,8 @@ test_that("`vec_ptype_abbr.pillar_char()` snapshot test", {
 
 test_that("`format.pillar_char()` snapshot test", {
   expect_snapshot({
-    format()
+    format(char(c("abc", "defghi", NA)))
+    format(char(c("abc", "defghi", NA)), trim = TRUE)
   })
 })
 
@@ -38,7 +47,11 @@ test_that("`format.pillar_char()` snapshot test", {
 
 test_that("`set_char_opts()` snapshot test", {
   expect_snapshot({
-    set_char_opts()
+    attributes(set_char_opts("a", min_chars = 5, shorten = "front"))
+    attributes(set_char_opts("a"))
+  })
+  expect_snapshot(error = TRUE, {
+    set_char_opts("a", shorten = "middle")
   })
 })
 
@@ -47,7 +60,11 @@ test_that("`set_char_opts()` snapshot test", {
 
 test_that("`format.pillar_char_attr()` snapshot test", {
   expect_snapshot({
-    format()
+    format(attr(char("a"), "pillar"))
+    format(attr(char("a", min_chars = 5), "pillar"))
+    format(attr(char("a", shorten = "back"), "pillar"))
+    format(attr(char("a", shorten = "front"), "pillar"))
+    format(attr(char("a", min_chars = 5, shorten = "mid"), "pillar"))
   })
 })
 
@@ -56,7 +73,8 @@ test_that("`format.pillar_char_attr()` snapshot test", {
 
 test_that("`vec_ptype2.pillar_char.pillar_char()` snapshot test", {
   expect_snapshot({
-    vec_ptype2.pillar_char()
+    vctrs::vec_ptype2(char("a", min_chars = 5), char("b"))
+    vctrs::vec_c(char("a", min_chars = 5), char("b"))
   })
 })
 
@@ -65,7 +83,8 @@ test_that("`vec_ptype2.pillar_char.pillar_char()` snapshot test", {
 
 test_that("`vec_ptype2.pillar_char.character()` snapshot test", {
   expect_snapshot({
-    vec_ptype2.pillar_char()
+    vctrs::vec_ptype2(char("a", min_chars = 5), "b")
+    vctrs::vec_c(char("a", min_chars = 5), "b")
   })
 })
 
@@ -74,7 +93,8 @@ test_that("`vec_ptype2.pillar_char.character()` snapshot test", {
 
 test_that("`vec_ptype2.character.pillar_char()` snapshot test", {
   expect_snapshot({
-    vec_ptype2.character()
+    vctrs::vec_ptype2("a", char("b", min_chars = 5))
+    vctrs::vec_c("a", char("b", min_chars = 5))
   })
 })
 
@@ -83,7 +103,11 @@ test_that("`vec_ptype2.character.pillar_char()` snapshot test", {
 
 test_that("`vec_cast.pillar_char.pillar_char()` snapshot test", {
   expect_snapshot({
-    vec_cast.pillar_char()
+    vctrs::vec_cast(char("a", min_chars = 7), char("b", min_chars = 5))
+    vctrs::vec_cast(char("a", shorten = "front"), char("b"))
+  })
+  expect_snapshot(error = TRUE, {
+    vctrs::vec_cast(char("a", shorten = "front"), char("b", shorten = "back"))
   })
 })
 
@@ -92,7 +116,7 @@ test_that("`vec_cast.pillar_char.pillar_char()` snapshot test", {
 
 test_that("`vec_cast.character.pillar_char()` snapshot test", {
   expect_snapshot({
-    vec_cast.character()
+    vctrs::vec_cast(char(c("a", "b"), min_chars = 5), character())
   })
 })
 
@@ -101,6 +125,6 @@ test_that("`vec_cast.character.pillar_char()` snapshot test", {
 
 test_that("`vec_cast.pillar_char.character()` snapshot test", {
   expect_snapshot({
-    vec_cast.pillar_char()
+    vctrs::vec_cast(c("a", "b"), char(character(), min_chars = 5))
   })
 })

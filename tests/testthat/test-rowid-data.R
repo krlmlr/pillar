@@ -2,7 +2,8 @@
 
 test_that("`style_rowid()` snapshot test", {
   expect_snapshot({
-    style_rowid()
+    style_rowid("1")
+    style_rowid(c("1", "", NA))
   })
 })
 
@@ -11,7 +12,10 @@ test_that("`style_rowid()` snapshot test", {
 
 test_that("`rif_shaft()` snapshot test", {
   expect_snapshot({
-    rif_shaft()
+    rif_shaft(3)
+    get_width(rif_shaft(9))
+    get_width(rif_shaft(10))
+    get_width(rif_shaft(0))
   })
 })
 
@@ -20,6 +24,7 @@ test_that("`rif_shaft()` snapshot test", {
 
 test_that("`format.pillar_rif_shaft()` snapshot test", {
   expect_snapshot({
-    format()
+    format(rif_shaft(3), width = 1)
+    format(rif_shaft(10), width = 4)
   })
 })

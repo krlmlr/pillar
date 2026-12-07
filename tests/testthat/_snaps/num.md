@@ -1,3 +1,347 @@
+# `num()` snapshot test
+
+    Code
+      num(c(1.5, 10))
+    Output
+      <pillar_num[2]>
+      [1]  1.5 10  
+    Code
+      num(1:3, sigfig = 2, label = "lbl")
+    Output
+      <pillar_num:2{lbl}[3]>
+      [1] 1 2 3
+    Code
+      class(num(1))
+    Output
+      [1] "pillar_num"  "pillar_vctr" "vctrs_vctr"  "double"     
+
+---
+
+    Code
+      num("a")
+    Condition
+      Error in `num()`:
+      ! is.numeric(x) is not TRUE
+    Code
+      num(1, digits = 1.5)
+    Condition
+      Error in `num()`:
+      ! is.null(digits) || is_integerish(digits) is not TRUE
+    Code
+      num(1, notation = "decimal")
+    Condition
+      Error in `set_num_opts()`:
+      ! `notation` must be one of "fit", "dec", "sci", "eng", or "si", not "decimal".
+
+# `vec_ptype_full.pillar_num()` snapshot test
+
+    Code
+      vctrs::vec_ptype_full(num(1))
+    Output
+      [1] "pillar_num"
+    Code
+      vctrs::vec_ptype_full(num(1, sigfig = 3, notation = "sci"))
+    Output
+      [1] "pillar_num(sci):3"
+
+# `vec_ptype_abbr.pillar_num()` snapshot test
+
+    Code
+      vctrs::vec_ptype_abbr(num(1))
+    Output
+      [1] "num"
+    Code
+      vctrs::vec_ptype_abbr(num(1, sigfig = 3))
+    Output
+      [1] "num:3"
+    Code
+      vctrs::vec_ptype_abbr(num(1, digits = 2))
+    Output
+      [1] "num:.2!"
+    Code
+      vctrs::vec_ptype_abbr(num(1, digits = -2))
+    Output
+      [1] "num:.2"
+    Code
+      vctrs::vec_ptype_abbr(num(1, notation = "eng"))
+    Output
+      [1] "eng"
+
+# `format.pillar_num()` snapshot test
+
+    Code
+      format(num(c(1.5, 10, NA)))
+    Output
+      [1] " 1.5" "10  " "NA  "
+    Code
+      format(num(c(1.5, 10, NA)), trim = TRUE)
+    Output
+      [1] "1.5"  "10  " "NA  "
+    Code
+      format(num(c(1.5, 10), digits = 2))
+    Output
+      [1] " 1.50" "10.00"
+
+# `vec_arith.pillar_num()` snapshot test
+
+    Code
+      num(1:3, sigfig = 2) + num(1, sigfig = 4)
+    Output
+      <pillar_num:2[3]>
+      [1] 2 3 4
+    Code
+      num(1:3, digits = 1) * 2L
+    Output
+      <pillar_num:.1![3]>
+      [1] 2.0 4.0 6.0
+
+# `vec_arith.pillar_num.default()` snapshot test
+
+    Code
+      num(1:3, digits = 1) / 2
+    Output
+      <pillar_num:.1![3]>
+      [1] 0.5 1.0 1.5
+    Code
+      vctrs::vec_arith("-", num(1:3, digits = 1), 0.5)
+    Output
+      <pillar_num:.1![3]>
+      [1] 0.5 1.5 2.5
+
+# `vec_arith.pillar_num.MISSING()` snapshot test
+
+    Code
+      -num(1:3, digits = 1)
+    Output
+      <pillar_num:.1![3]>
+      [1] -1.0 -2.0 -3.0
+    Code
+      +num(1:3, digits = 1)
+    Output
+      <pillar_num:.1![3]>
+      [1] 1.0 2.0 3.0
+
+# `vec_arith.numeric.pillar_num()` snapshot test
+
+    Code
+      2 * num(1:3, digits = 1)
+    Output
+      <pillar_num:.1![3]>
+      [1] 2.0 4.0 6.0
+    Code
+      1L + num(1:3, digits = 1)
+    Output
+      <pillar_num:.1![3]>
+      [1] 2.0 3.0 4.0
+    Code
+      vctrs::vec_arith("-", 0.5, num(1:3, digits = 1))
+    Output
+      <pillar_num:.1![3]>
+      [1] -0.5 -1.5 -2.5
+
+# `vec_math.pillar_num()` snapshot test
+
+    Code
+      sqrt(num(c(1, 4, 9), digits = 2))
+    Output
+      <pillar_num:.2![3]>
+      [1] 1.00 2.00 3.00
+    Code
+      cumsum(num(c(1, 4, 9), digits = 2))
+    Output
+      <pillar_num:.2![3]>
+      [1]  1.00  5.00 14.00
+    Code
+      mean(num(c(1, 4, 10), digits = 2))
+    Output
+      <pillar_num:.2![1]>
+      [1] 5.00
+    Code
+      is.finite(num(c(1, NA, Inf)))
+    Output
+      [1]  TRUE FALSE FALSE
+
+# `set_num_opts()` snapshot test
+
+    Code
+      attributes(set_num_opts(1, sigfig = 3, notation = "sci"))
+    Output
+      $pillar
+      pillar_num(sci):3
+      
+    Code
+      attributes(set_num_opts(1))
+    Output
+      $pillar
+      pillar_num
+      
+
+---
+
+    Code
+      set_num_opts(1, notation = "dec", fixed_exponent = 3)
+    Condition
+      Error in `set_num_opts()`:
+      ! Incomatible arguments: `notation = "dec"` and `fixed_exponent` given
+    Code
+      set_num_opts(1, scale = 100)
+    Condition
+      Error in `set_num_opts()`:
+      ! Must set `label` if `scale` is provided.
+    Code
+      set_num_opts(1, digits = 2, extra_sigfig = TRUE)
+    Condition
+      Error in `set_num_opts()`:
+      ! Incompatible arguments: `extra_sigfig` and `digits`.
+    Code
+      set_num_opts(1, notation = "decimal")
+    Condition
+      Error in `set_num_opts()`:
+      ! `notation` must be one of "fit", "dec", "sci", "eng", or "si", not "decimal".
+
+# `format.pillar_num_attr()` snapshot test
+
+    Code
+      format(attr(num(1), "pillar"))
+    Output
+      [1] "pillar_num"
+    Code
+      format(attr(num(1, notation = "sci"), "pillar"))
+    Output
+      [1] "pillar_num(sci)"
+    Code
+      format(attr(num(1, digits = 2), "pillar"))
+    Output
+      [1] "pillar_num:.2!"
+    Code
+      format(attr(num(1, digits = -2), "pillar"))
+    Output
+      [1] "pillar_num:.2"
+    Code
+      format(attr(num(1, sigfig = 3), "pillar"))
+    Output
+      [1] "pillar_num:3"
+    Code
+      format(attr(num(1, sigfig = 3, extra_sigfig = TRUE), "pillar"))
+    Output
+      [1] "pillar_num:3*"
+    Code
+      format(attr(num(1, extra_sigfig = TRUE), "pillar"))
+    Output
+      [1] "pillar_num*"
+    Code
+      format(attr(num(1, label = "%", scale = 100), "pillar"))
+    Output
+      [1] "pillar_num{%}*100"
+    Code
+      format(attr(num(1, notation = "eng", fixed_exponent = 3), "pillar"))
+    Output
+      [1] "pillar_num(eng)|3"
+
+# `vec_ptype2.pillar_num.pillar_num()` snapshot test
+
+    Code
+      vctrs::vec_ptype2(num(1, sigfig = 3), num(2, digits = 1))
+    Output
+      <pillar_num:3[0]>
+    Code
+      vctrs::vec_c(num(1.5, sigfig = 3), num(2, digits = 1))
+    Output
+      <pillar_num:3[2]>
+      [1] 1.5 2  
+
+# `vec_ptype2.pillar_num.double()` snapshot test
+
+    Code
+      vctrs::vec_ptype2(num(1, digits = 1), 2)
+    Output
+      <pillar_num:.1![0]>
+    Code
+      vctrs::vec_c(num(1.5, digits = 1), 2)
+    Output
+      <pillar_num:.1![2]>
+      [1] 1.5 2.0
+
+# `vec_ptype2.double.pillar_num()` snapshot test
+
+    Code
+      vctrs::vec_ptype2(1, num(2, digits = 1))
+    Output
+      <pillar_num:.1![0]>
+    Code
+      vctrs::vec_c(1.5, num(2, digits = 1))
+    Output
+      <pillar_num:.1![2]>
+      [1] 1.5 2.0
+
+# `vec_ptype2.pillar_num.integer()` snapshot test
+
+    Code
+      vctrs::vec_ptype2(num(1, digits = 1), 2L)
+    Output
+      <pillar_num:.1![0]>
+    Code
+      vctrs::vec_c(num(1.5, digits = 1), 2L)
+    Output
+      <pillar_num:.1![2]>
+      [1] 1.5 2.0
+
+# `vec_ptype2.integer.pillar_num()` snapshot test
+
+    Code
+      vctrs::vec_ptype2(1L, num(2, digits = 1))
+    Output
+      <pillar_num:.1![0]>
+    Code
+      vctrs::vec_c(1L, num(2.5, digits = 1))
+    Output
+      <pillar_num:.1![2]>
+      [1] 1.0 2.5
+
+# `vec_cast.pillar_num.pillar_num()` snapshot test
+
+    Code
+      vctrs::vec_cast(num(1.5, sigfig = 3), num(numeric(), digits = 1))
+    Output
+      <pillar_num:.1![1]>
+      [1] 1.5
+    Code
+      vctrs::vec_cast(num(1.5, label = "a"), num(numeric()))
+    Output
+      <pillar_num[1]>
+      [1] 1.5
+
+---
+
+    Code
+      vctrs::vec_cast(num(1.5, label = "a"), num(numeric(), label = "b"))
+    Condition
+      Error in `vec_cast.pillar_num.pillar_num()`:
+      ! Only `pillar_num` objects with the same label can be combined.
+
+# `vec_cast.double.pillar_num()` snapshot test
+
+    Code
+      vctrs::vec_cast(num(c(1.5, 2), digits = 1), double())
+    Output
+      [1] 1.5 2.0
+
+# `vec_cast.pillar_num.double()` snapshot test
+
+    Code
+      vctrs::vec_cast(c(1.5, 2), num(numeric(), digits = 1))
+    Output
+      <pillar_num:.1![2]>
+      [1] 1.5 2.0
+
+# `vec_cast.pillar_num.integer()` snapshot test
+
+    Code
+      vctrs::vec_cast(1:2, num(numeric(), digits = 1))
+    Output
+      <pillar_num:.1![2]>
+      [1] 1.0 2.0
+
 # output test
 
     Code

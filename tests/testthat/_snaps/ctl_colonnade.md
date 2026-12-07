@@ -1,3 +1,503 @@
+# `ctl_colonnade()` snapshot test
+
+    Code
+      ctl_colonnade(list(a = 1:3, b = c("x", "y", "z")), width = 30)
+    Output
+      $body
+            a b    
+        <int> <chr>
+      1     1 x    
+      2     2 y    
+      3     3 z    
+      
+      $extra_cols
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
+      
+    Code
+      ctl_colonnade(list(a = 1:3, b = c("x", "y", "z"), c = c(1.5, 2, 3)),
+      has_row_id = FALSE, width = 12)
+    Output
+      $body
+          a b    
+      <int> <chr>
+          1 x    
+          2 y    
+          3 z    
+      
+      $extra_cols
+      $extra_cols$c
+      [1] 1.5 2.0 3.0
+      
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
+      
+    Code
+      ctl_colonnade(list(a = 1:3, b = c("x", "y", "z"), c = c(1.5, 2, 3)),
+      has_row_id = "*", width = 14, focus = "c")
+    Output
+      $body
+            a     c
+      * <int> <dbl>
+      1     1   1.5
+      2     2   2  
+      3     3   3  
+      
+      $extra_cols
+      $extra_cols$b
+      [1] "x" "y" "z"
+      
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
+      
+    Code
+      ctl_colonnade(list(a = integer(), b = character()), width = 30)
+    Output
+      $body
+      
+      $extra_cols
+      $extra_cols$a
+      integer(0)
+      
+      $extra_cols$b
+      character(0)
+      
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
+      
+
+---
+
+    Code
+      ctl_colonnade(list(a = 1:3), width = 30, focus = "b")
+    Condition
+      Error in `ctl_colonnade()`:
+      ! all(focus %in% names(x)) is not TRUE
+
+# `new_emit_tiers_callbacks()` snapshot test
+
+    Code
+      cb <- new_emit_tiers_callbacks(new_tbl(), NULL, 0L, FALSE, identity, toupper,
+      tolower, nchar)
+      names(cb)
+    Output
+      [1] "controller"           "rowid"                "rowid_width"         
+      [4] "has_star"             "on_tier"              "on_extra_cols"       
+      [7] "on_abbrev_col"        "on_get_n_abbrev_cols"
+    Code
+      cb$controller
+    Output
+      # A data frame: 0 x 0
+    Code
+      cb$rowid_width
+    Output
+      [1] 0
+    Code
+      cb$has_star
+    Output
+      [1] FALSE
+    Code
+      cb$on_extra_cols("a")
+    Output
+      [1] "A"
+    Code
+      cb$on_get_n_abbrev_cols("abc")
+    Output
+      [1] 3
+
+# `do_emit_tiers()` snapshot test
+
+    Code
+      do_emit_tiers(x, c(13, 13), 0, cb, NULL)
+      tiers
+    Output
+      [[1]]
+      [1] "      a" "  <int>" "1     1" "2     2" "3     3"
+      
+      [[2]]
+      [1] "  a_long_title" "  <chr>       " "1 x           " "2 y           "
+      [5] "3 z           "
+      
+    Code
+      extra_cols$cols
+    Output
+      [[1]]
+      [1] "c" "d"
+      
+    Code
+      abbrev_cols
+    Output
+      character(0)
+
+# `new_emit_pillars_callbacks()` snapshot test
+
+    Code
+      cb <- new_emit_pillars_callbacks(new_tbl(), identity, identity, toupper,
+      identity, identity, tolower, nchar)
+      names(cb)
+    Output
+      [1] "controller"           "on_start_tier"        "on_end_tier"         
+      [4] "on_pillar"            "on_top_level_pillar"  "on_extra_cols"       
+      [7] "on_abbrev_col"        "on_get_n_abbrev_cols"
+    Code
+      cb$controller
+    Output
+      # A data frame: 0 x 0
+    Code
+      cb$on_pillar("a")
+    Output
+      [1] "A"
+    Code
+      cb$on_abbrev_col("A")
+    Output
+      [1] "a"
+    Code
+      cb$on_get_n_abbrev_cols("abc")
+    Output
+      [1] 3
+
+# `emit_pillars()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:2, b = c("x", "y"), c = c(1.5, 2)))
+      cb <- new_test_emit_pillars_callbacks()
+      emit_pillars(x, 20, cb$cb, NULL)
+      cb$events()
+    Output
+      [1] "start_tier"                  "pillar: a | <int> | 1 | 2"  
+      [3] "top_level_pillar"            "pillar: b | <chr> | x | y"  
+      [5] "top_level_pillar"            "pillar: c | <dbl> | 1.5 | 2"
+      [7] "top_level_pillar"            "end_tier"                   
+    Code
+      cb <- new_test_emit_pillars_callbacks()
+      emit_pillars(x, c(8, 8), cb$cb, "c")
+      cb$events()
+    Output
+      [1] "start_tier"                  "pillar: a | <int> | 1 | 2"  
+      [3] "top_level_pillar"            "extra_cols: b"              
+      [5] "end_tier"                    "start_tier"                 
+      [7] "pillar: c | <dbl> | 1.5 | 2" "end_tier"                   
+
+# `do_emit_focus_pillars()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:2, b = c("x", "y"), c = c(1.5, 2)))
+      cb <- new_test_emit_pillars_callbacks()
+      do_emit_focus_pillars(x, 12, cb$cb, "c")
+      cb$events()
+    Output
+      [1] "pillar: a | <int> | 1 | 2"   "top_level_pillar"           
+      [3] "extra_cols: b"               "pillar: c | <dbl> | 1.5 | 2"
+    Code
+      cb <- new_test_emit_pillars_callbacks()
+      do_emit_focus_pillars(x, 12, cb$cb, NULL)
+    Output
+      NULL
+    Code
+      cb$events()
+    Output
+      [1] "pillar: a | <int> | 1 | 2" "top_level_pillar"         
+      [3] "pillar: b | <chr> | x | y" "top_level_pillar"         
+      [5] "extra_cols: c"            
+
+---
+
+    Code
+      do_emit_focus_pillars(as.list(x), 12, cb$cb, NULL)
+    Condition
+      Error in `do_emit_focus_pillars()`:
+      ! is.data.frame(x) is not TRUE
+
+# `advance_emit_pillars()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:2, b = c("x", "y")))
+      cb <- new_test_emit_pillars_callbacks()
+      advance_emit_pillars(0L, 1L, x, 20, cb$cb)
+    Output
+      $x_pos
+      [1] 11
+      
+      $tier_pos
+      [1] 1
+      
+    Code
+      cb$events()
+    Output
+      [1] "pillar: a | <int> | 1 | 2" "top_level_pillar"         
+      [3] "pillar: b | <chr> | x | y" "top_level_pillar"         
+    Code
+      cb <- new_test_emit_pillars_callbacks()
+      advance_emit_pillars(6L, 1L, x, c(3, 20), cb$cb)
+    Output
+      $x_pos
+      [1] 11
+      
+      $tier_pos
+      [1] 2
+      
+    Code
+      cb$events()
+    Output
+      [1] "end_tier"                  "start_tier"               
+      [3] "pillar: a | <int> | 1 | 2" "top_level_pillar"         
+      [5] "pillar: b | <chr> | x | y" "top_level_pillar"         
+
+# `do_emit_pillars()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:2, b = c("x", "y"), c = c(1.5, 2)))
+      cb <- new_test_emit_pillars_callbacks()
+      do_emit_pillars(x, 20, cb$cb)
+    Output
+      $tiers
+      [1] 0
+      
+      $width
+      [1] 17
+      
+    Code
+      cb$events()
+    Output
+      [1] "pillar: a | <int> | 1 | 2"   "top_level_pillar"           
+      [3] "pillar: b | <chr> | x | y"   "top_level_pillar"           
+      [5] "pillar: c | <dbl> | 1.5 | 2" "top_level_pillar"           
+    Code
+      cb <- new_test_emit_pillars_callbacks()
+      do_emit_pillars(x, c(11, 11), cb$cb)
+    Output
+      $tiers
+      [1] 1
+      
+      $width
+      [1] 5
+      
+    Code
+      cb$events()
+    Output
+      [1] "pillar: a | <int> | 1 | 2"   "top_level_pillar"           
+      [3] "pillar: b | <chr> | x | y"   "top_level_pillar"           
+      [5] "end_tier"                    "start_tier"                 
+      [7] "pillar: c | <dbl> | 1.5 | 2" "top_level_pillar"           
+    Code
+      cb <- new_test_emit_pillars_callbacks()
+      do_emit_pillars(x, 12, cb$cb)
+    Output
+      $tiers
+      [1] 0
+      
+      $width
+      [1] 11
+      
+    Code
+      cb$events()
+    Output
+      [1] "pillar: a | <int> | 1 | 2" "top_level_pillar"         
+      [3] "pillar: b | <chr> | x | y" "top_level_pillar"         
+      [5] "extra_cols: c"            
+    Code
+      cb <- new_test_emit_pillars_callbacks()
+      do_emit_pillars(new_tbl(list(df = x)), 12, cb$cb)
+    Output
+      $tiers
+      [1] 0
+      
+      $width
+      [1] 11
+      
+    Code
+      cb$events()
+    Output
+      [1] "pillar: df$a | <int> | 1 | 2" "pillar: $b | <chr> | x | y"  
+      [3] "extra_cols: df$c"             "top_level_pillar"            
+
+# `compute_used_width()` snapshot test
+
+    Code
+      compute_used_width(c(10, 20), 5)
+    Output
+      $tiers
+      [1] 0
+      
+      $width
+      [1] 5
+      
+    Code
+      compute_used_width(c(10, 20), 15)
+    Output
+      $tiers
+      [1] 1
+      
+      $width
+      [1] 15
+      
+    Code
+      compute_used_width(c(10, 20), 25)
+    Output
+      $tiers
+      [1] 1
+      
+      $width
+      [1] 20
+      
+
+# `compute_sub_tier_widths()` snapshot test
+
+    Code
+      compute_sub_tier_widths(c(20, 20), 0L, 1L, 10, 1)
+    Output
+      [1] 10
+    Code
+      compute_sub_tier_widths(c(20, 20), 5L, 1L, 10, 1)
+    Output
+      [1] 4
+    Code
+      compute_sub_tier_widths(c(20, 20, 20), 5L, 1L, 10, 3)
+    Output
+      [1] 14 20 10
+    Code
+      compute_sub_tier_widths(c(20, 20), 0L, 2L, 10, 2)
+    Output
+      [1] 10
+
+---
+
+    Code
+      compute_sub_tier_widths(c(20, 20), 0L, 2L, 10, 1)
+    Condition
+      Error in `compute_sub_tier_widths()`:
+      ! tier_pos <= tier_target is not TRUE
+
+# `advance_pos()` snapshot test
+
+    Code
+      advance_pos(0L, 1L, list(tiers = 0L, width = 5L))
+    Output
+      $x_pos
+      [1] 5
+      
+      $tier_pos
+      [1] 1
+      
+    Code
+      advance_pos(5L, 1L, list(tiers = 0L, width = 5L))
+    Output
+      $x_pos
+      [1] 11
+      
+      $tier_pos
+      [1] 1
+      
+    Code
+      advance_pos(5L, 1L, list(tiers = 1L, width = 7L))
+    Output
+      $x_pos
+      [1] 7
+      
+      $tier_pos
+      [1] 2
+      
+    Code
+      advance_pos(5L, 1L, NULL)
+    Output
+      $x_pos
+      [1] 5
+      
+      $tier_pos
+      [1] 1
+      
+
+# `emit_extra_cols()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:2, `b c` = c("x", "y")))
+      cb <- new_test_emit_pillars_callbacks()
+      emit_extra_cols(NULL, x, NULL, cb$cb)
+    Output
+      NULL
+    Code
+      emit_extra_cols("b c", x, NULL, cb$cb)
+      emit_extra_cols(c("a", "b c"), x, "df", cb$cb)
+      emit_extra_cols(3, matrix(1:6, nrow = 2), "m", cb$cb)
+      emit_extra_cols(2:3, matrix(1:6, nrow = 2), c("df", "m"), cb$cb)
+      cb$events()
+    Output
+      [1] "extra_cols: `b c`"      "extra_cols: df$a$`b c`" "extra_cols: m$[3]"     
+      [4] "extra_cols: df$m$[2:3]"
+
+# `format_colonnade_tier_2()` snapshot test
+
+    Code
+      format_colonnade_tier_2(list(c("a", "1", "2"), c("b", "x", "y")))
+    Output
+      [1] "a b" "1 x" "2 y"
+    Code
+      format_colonnade_tier_2(list(c("a", "1", "2")))
+    Output
+      [1] "a" "1" "2"
+    Code
+      format_colonnade_tier_2(list())
+    Output
+      character(0)
+
+# `new_colonnade_body()` snapshot test
+
+    Code
+      new_colonnade_body(list(c("a", "1"), c("b", "x")), extra_cols = list(c = 1:3),
+      abbrev_cols = "a_long_title")
+    Output
+      $body
+      a
+      1
+      b
+      x
+      
+      $extra_cols
+      $extra_cols$c
+      [1] 1 2 3
+      
+      
+      $abbrev_cols
+      [1] "a_long_title"
+      
+      $abbrev_col_idxs
+      numeric(0)
+      
+    Code
+      new_colonnade_body(list(), extra_cols = new_tbl(list(c = 1:3)), abbrev_cols = character(),
+      abbrev_col_idxs = 1)
+    Output
+      $body
+      
+      $extra_cols
+      $extra_cols$c
+      [1] 1 2 3
+      
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      [1] 1
+      
+
 # output test
 
     Code

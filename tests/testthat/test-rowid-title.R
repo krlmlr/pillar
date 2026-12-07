@@ -2,7 +2,8 @@
 
 test_that("`rif_title()` snapshot test", {
   expect_snapshot({
-    rif_title()
+    rif_title(TRUE)
+    get_width(rif_title(FALSE))
   })
 })
 
@@ -11,6 +12,7 @@ test_that("`rif_title()` snapshot test", {
 
 test_that("`format.pillar_rif_title()` snapshot test", {
   expect_snapshot({
-    format()
+    format(rif_title(TRUE), width = 1)
+    format(rif_title(FALSE), width = 1)
   })
 })

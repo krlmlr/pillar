@@ -2,7 +2,12 @@
 
 test_that("`tibble_opt()` snapshot test", {
   expect_snapshot({
-    tibble_opt()
+    tibble_opt("pillar_test_opt", "default")
+    withr::with_options(list(dplyr.pillar_test_opt = "dplyr"), tibble_opt("pillar_test_opt", "default"))
+    withr::with_options(
+      list(tibble.pillar_test_opt = "tibble", dplyr.pillar_test_opt = "dplyr"),
+      tibble_opt("pillar_test_opt", "default")
+    )
   })
 })
 
@@ -10,8 +15,13 @@ test_that("`tibble_opt()` snapshot test", {
 # get_width_print ---------------------------------------------------------------------
 
 test_that("`get_width_print()` snapshot test", {
+  local_options(pillar.width = NULL, tibble.width = NULL, dplyr.width = NULL, width = 80)
+
   expect_snapshot({
-    get_width_print()
+    get_width_print(40)
+    get_width_print(NULL)
+    withr::with_options(list(pillar.width = 60), get_width_print(NULL))
+    withr::with_options(list(pillar.width = Inf), get_width_print(NULL))
   })
 })
 
@@ -19,8 +29,13 @@ test_that("`get_width_print()` snapshot test", {
 # get_width_glimpse -------------------------------------------------------------------
 
 test_that("`get_width_glimpse()` snapshot test", {
+  local_options(pillar.width = NULL, tibble.width = NULL, dplyr.width = NULL, width = 80)
+
   expect_snapshot({
-    get_width_glimpse()
+    get_width_glimpse(40)
+    get_width_glimpse(NULL)
+    get_width_glimpse(Inf)
+    withr::with_options(list(pillar.width = Inf, width = 70), get_width_glimpse(NULL))
   })
 })
 
@@ -28,8 +43,19 @@ test_that("`get_width_glimpse()` snapshot test", {
 # get_n_print -------------------------------------------------------------------------
 
 test_that("`get_n_print()` snapshot test", {
+  local_options(
+    pillar.print_min = NULL, pillar.print_max = NULL,
+    tibble.print_min = NULL, tibble.print_max = NULL,
+    dplyr.print_min = NULL, dplyr.print_max = NULL
+  )
+
   expect_snapshot({
-    get_n_print()
+    get_n_print(5, 100)
+    get_n_print(NULL, 15)
+    get_n_print(NULL, 100)
+    get_n_print(-1, 100)
+    get_n_print(NULL, NA)
+    withr::with_options(list(pillar.print_min = 3, pillar.print_max = 6), get_n_print(NULL, 7))
   })
 })
 
@@ -37,8 +63,14 @@ test_that("`get_n_print()` snapshot test", {
 # get_max_extra_cols ------------------------------------------------------------------
 
 test_that("`get_max_extra_cols()` snapshot test", {
+  local_options(pillar.max_extra_cols = NULL, tibble.max_extra_cols = NULL, dplyr.max_extra_cols = NULL)
+
   expect_snapshot({
-    get_max_extra_cols()
+    get_max_extra_cols(5)
+    get_max_extra_cols(0)
+    get_max_extra_cols(NULL)
+    get_max_extra_cols(-1)
+    withr::with_options(list(pillar.max_extra_cols = 3), get_max_extra_cols(NULL))
   })
 })
 
@@ -46,8 +78,14 @@ test_that("`get_max_extra_cols()` snapshot test", {
 # get_max_footer_lines ----------------------------------------------------------------
 
 test_that("`get_max_footer_lines()` snapshot test", {
+  local_options(pillar.max_footer_lines = NULL)
+
   expect_snapshot({
-    get_max_footer_lines()
+    get_max_footer_lines(5)
+    get_max_footer_lines(0)
+    get_max_footer_lines(NULL)
+    get_max_footer_lines(-1)
+    withr::with_options(list(pillar.max_footer_lines = 3), get_max_footer_lines(NULL))
   })
 })
 
