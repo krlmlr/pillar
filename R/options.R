@@ -24,6 +24,14 @@
 #' options(old)
 #' df
 #'
+#' # A trailing decimal point indicates a fractional part that is not shown
+#' # with the default of three significant digits:
+#' tibble::tibble(x = c(100.5, 99.7, 99.9))
+#'
+#' # Show more digits for a single column:
+#' tibble::tibble(x = tibble::num(c(100.5, 99.7, 99.9), sigfig = 4))
+#' tibble::tibble(x = tibble::num(c(100.5, 99.7, 99.9), digits = 1))
+#'
 #' @section Options for the pillar package:
 #'
 #' - `width`: The width option controls the output width.
@@ -86,6 +94,12 @@ pillar_options <- list2(
   ),
   #' - `pillar.sigfig`: The number of significant digits that will be printed and highlighted, default: `3`.
   #'     Set the `subtle` option to `FALSE` to turn off highlighting of significant digits.
+  #'     In decimal notation, digits before the decimal point are always shown,
+  #'     digits after the decimal point are shown only as far as needed to reach this number of significant digits.
+  #'     A trailing decimal point indicates that the value was rounded and has a fractional part that is not shown:
+  #'     with the default, `100.5` is shown as `100.`, whereas `100` is shown as `100`.
+  #'     To see more digits, increase this option for all columns,
+  #'     or use [tibble::num()] with the `sigfig` or `digits` argument for a single column.
   sigfig = make_option_impl(option_name = "pillar.sigfig", {
     sigfig <- getOption("pillar.sigfig", default = 3L)
     if (!is.numeric(sigfig) || length(sigfig) != 1 || sigfig < 1L) {

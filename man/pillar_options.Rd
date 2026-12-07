@@ -43,6 +43,12 @@ Default: \code{FALSE}, is also affected by the \code{subtle} option.
 \item \code{pillar.neg}: Highlight negative numbers? Default: \code{TRUE}.
 \item \code{pillar.sigfig}: The number of significant digits that will be printed and highlighted, default: \code{3}.
 Set the \code{subtle} option to \code{FALSE} to turn off highlighting of significant digits.
+In decimal notation, digits before the decimal point are always shown,
+digits after the decimal point are shown only as far as needed to reach this number of significant digits.
+A trailing decimal point indicates that the value was rounded and has a fractional part that is not shown:
+with the default, \code{100.5} is shown as \code{100.}, whereas \code{100} is shown as \code{100}.
+To see more digits, increase this option for all columns,
+or use \code{\link[tibble:num]{tibble::num()}} with the \code{sigfig} or \code{digits} argument for a single column.
 \item \code{pillar.min_title_chars}: The minimum number of characters for the column title,
 default: \code{20}.  Column titles may be truncated up to that width to save horizontal space.
 Set to \code{Inf} to turn off truncation of column titles.
@@ -82,5 +88,13 @@ df
 # Change back to the original value:
 options(old)
 df
+
+# A trailing decimal point indicates a fractional part that is not shown
+# with the default of three significant digits:
+tibble::tibble(x = c(100.5, 99.7, 99.9))
+
+# Show more digits for a single column:
+tibble::tibble(x = tibble::num(c(100.5, 99.7, 99.9), sigfig = 4))
+tibble::tibble(x = tibble::num(c(100.5, 99.7, 99.9), digits = 1))
 \dontshow{\}) # examplesIf}
 }
