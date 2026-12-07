@@ -46,7 +46,7 @@ test_that("`rescale.pillar_num()` snapshot test", {
 # Legacy tests ------------------------------------------------------------------------
 
 test_that("ggplot2 snapshot tests", {
-  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggplot2", "3.5.2.9000")
   skip_if_not_installed("vdiffr")
   skip_if_not_installed("tibble")
 

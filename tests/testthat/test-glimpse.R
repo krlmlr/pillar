@@ -177,9 +177,6 @@ test_that("output test for glimpse()", {
       glimpse(as_tbl(df_all))
     )
 
-    "non-tibble"
-    glimpse(5)
-
     trees2 <- as_unknown_rows(trees)
     glimpse(trees2, width = 70L)
 
@@ -191,6 +188,49 @@ test_that("output test for glimpse()", {
     data <- map(data, as_tbl)
     nested_mtcars_tbl <- tibble::tibble(cyl, data)
     glimpse(nested_mtcars_tbl, width = 70L)
+  })
+})
+
+test_that("output test for glimpse() with non-tibble", {
+  skip_if(getRversion() < "4.7.0", "str() output changed in R 4.7.0")
+
+  expect_snapshot({
+    glimpse(5)
+  })
+})
+
+test_that("format_glimpse_1() handles commas correctly", {
+  local_colors()
+
+  expect_snapshot({
+    "# Vector with commas"
+    format_glimpse_1(1:3)
+    format_glimpse_1(c("a", "b", "c"))
+    format_glimpse_1(c(1, NA, 3))
+
+    "# Empty and single-element vectors"
+    format_glimpse_1(integer())
+    format_glimpse_1(1)
+
+    "# Mixed content with commas"
+    format_glimpse_1(list(1:3, "a, b", NA))
+
+    # format_glimpse_1 with .inner = TRUE
+    "# Simple list elements"
+    format_glimpse_1(1:3, .inner = TRUE)
+    format_glimpse_1(letters[1:3], .inner = TRUE)
+
+    "# Nested lists"
+    format_glimpse_1(list(1:3), .inner = TRUE)
+    format_glimpse_1(list(list(1:3), list(4:6)), .inner = TRUE)
+
+    "# Mixed content"
+    format_glimpse_1(list(1:3, "a,b,c"), .inner = TRUE)
+    format_glimpse_1(list(list(1, 2, 3), letters[1:3]), .inner = TRUE)
+
+    "# Empty and NULL"
+    format_glimpse_1(list(), .inner = TRUE)
+    format_glimpse_1(NULL, .inner = TRUE)
   })
 })
 

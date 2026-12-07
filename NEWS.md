@@ -1,245 +1,450 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
-# pillar 1.9.0.9027
-
-## Continuous integration
-
-  - Use stable pak (#677).
-
-
-# pillar 1.9.0.9026
-
-## Continuous integration
-
-  - Trigger run (#676).
-    
-      - ci: Trigger run
-    
-      - ci: Latest changes
-
-
-# pillar 1.9.0.9025
-
-## Continuous integration
-
-  - Trigger run (#675).
-
-  - Use pkgdown branch (#674).
-    
-      - ci: Use pkgdown branch
-    
-      - ci: Updates from duckdb
-
-
-# pillar 1.9.0.9024
+# pillar 1.11.1.9035
 
 ## Chore
 
-  - Revdepcheck results.
+- Auto-update from GitHub Actions (#889).
 
 
-# pillar 1.9.0.9023
-
-## Continuous integration
-
-  - Install via R CMD INSTALL ., not pak (#672).
-    
-      - ci: Install via R CMD INSTALL ., not pak
-    
-      - ci: Bump version of upload-artifact action
-
-
-# pillar 1.9.0.9022
-
-## Continuous integration
-
-  - Install local package for pkgdown builds.
-
-  - Improve support for protected branches with fledge.
-
-  - Improve support for protected branches, without fledge.
-
-
-# pillar 1.9.0.9021
-
-## Continuous integration
-
-- Sync with latest developments.
-
-
-# pillar 1.9.0.9020
-
-## Continuous integration
-
-- Fix edge case of no suggested packages.
-
-- Use v2 instead of master.
-
-
-# pillar 1.9.0.9019
-
-## Continuous integration
-
-- Inline action.
-
-
-# pillar 1.9.0.9018
+# pillar 1.11.1.9034
 
 ## Chore
 
-- Auto-update from GitHub Actions.
-
-  Run: https://github.com/r-lib/pillar/actions/runs/10224241696
-
-## Continuous integration
-
-- Refactor dep-suggests-matrix, avoid killing base and recommended packages.
+- Auto-update from GitHub Actions (#884).
 
 
-# pillar 1.9.0.9017
+# pillar 1.11.1.9033
 
 ## Chore
 
-- Auto-update from GitHub Actions.
-
-  Run: https://github.com/r-lib/pillar/actions/runs/10200114378
+- Auto-update from GitHub Actions (#883).
 
 ## Continuous integration
 
-- Use dev roxygen2 and decor.
+- Run coverage checks after pkgdown push.
+
+## Uncategorized
+
+- Feat(ci): Render `README.md` and `index.md` in CI (cynkra/cynkratemplate#118).
 
 
-# pillar 1.9.0.9016
+# pillar 1.11.1.9032
 
 ## Documentation
 
-- Update \_pkgdown.yml to bring back search bar (@olivroy, #667).
+- Break lines at meaning boundaries (#873).
+
+- Point the coverage link at the default branch (#872).
+
+- Harmonize README and pkgdown front page rendering (#871).
+
+- Add a `pak::pak()` development install to the README (#866).
+
+## Uncategorized
+
+- Refactor(ci): Serve the revdep scripts with the actions instead of copying them (cynkra/cynkratemplate#149).
+
+- Feat(ci): Run R-hub checks on every `cran-*` push, through `rhub-setup` and `rhub-check` actions (cynkra/cynkratemplate#145).
+
+- Feat(ci): Report coverage on pull requests from this repository (cynkra/cynkratemplate#146).
+
+- Ci: Bound every job with `timeout-minutes` (cynkra/cynkratemplate#144).
+
+- Fix(revdep2): Let a slice with no packages check nothing instead of failing (cynkra/cynkratemplate#150).
+
+- Feat: Build a binary package in every check job and share it as an artifact (cynkra/cynkratemplate#141).
+
+- Fix(ci): Collect the fleet's workflow fixes after the move to central actions (cynkra/cynkratemplate#139).
 
 
-# pillar 1.9.0.9015
+# pillar 1.11.1.9031
+
+## Documentation
+
+- Add "Supported By Posit" badge to pillar website (@jeroenjanssens, #809).
+
+
+# pillar 1.11.1.9030
+
+## Chore
+
+- Remove Copilot setup steps.
+
+## Uncategorized
+
+- Refactor(ci): Serve the actions from this repository instead of copying them (cynkra/cynkratemplate#121).
+
+- Refactor(ci): Move every script out of the workflows and into a named action (cynkra/cynkratemplate#120).
+
+- Refactor(ci): Make an action of what the workflows say more than once.
+
+- Refactor(ci): Move every script that could change out of the workflows.
+
+- Refactor(ci): Extract the last three scripts, which only a named action can hold.
+
+- Fix(ci): Make a failing `rcc` run say what failed, and link to it (cynkra/cynkratemplate#115).
+
+- Fix(ci): Exempt deprecation warnings from the roxygenize warning gate (cynkra/cynkratemplate#114).
+
+
+# pillar 1.11.1.9029
+
+## Features
+
+### ci
+
+- Align the `revdep2`, `revdep4` and `revdepx` subsystems with `rigraph`.
 
 ## Testing
 
-- Remove empty snapshot tests (#664).
+- Skip the `Surv2` snapshot on the survival versions that render … (@krlmlr, #864).
+
+## Uncategorized
+
+- Fix(ci): Survive an archived CRAN package, and install it from where it still lives.
+
+- Ci: Fail the roxygenize step on roxygen2 warnings (#111).
 
 
-# pillar 1.9.0.9014
+# pillar 1.11.1.9028
+
+## Chore
+
+- Add parallel to Suggests, used in tests (@MichaelChirico, #858).
+
+
+# pillar 1.11.1.9027
+
+## Bug fixes
+
+### ci
+
+- Backport kit fixes from `rigraph`, `duckdb-r` and `dm`.
+
+
+# pillar 1.11.1.9026
+
+## Continuous integration
+
+- Wrap the commit status update into an action.
+
+- Route ccache through one-word compiler wrappers on Unix.
+
+- Name every step and restore the log entry `setup-pandoc` swallows.
+
+
+# pillar 1.11.1.9025
+
+## Continuous integration
+
+- Add sharded `revdep2` workflow.
+
+## Uncategorized
+
+- Ci: Harden `workflow_run` workflows against untrusted pull requests (#106).
+
+- Ci: Pin third-party actions to commits and let Renovate keep them pinned (#105).
+
+
+# pillar 1.11.1.9024
+
+## Chore
+
+- Auto-update from GitHub Actions (#854).
+
+## Continuous integration
+
+- Remove unused pr-commands workflow.
+
+## Uncategorized
+
+- Ci: Give every workflow and job an explicit `permissions` block (#103).
+
+- Ci: Pass workflow context through the environment, not into script text (#102).
+
+- Ci: Add a Windows arm64 (`windows-11-arm`) check on R-release (#99).
+
+
+# pillar 1.11.1.9023
+
+- Ci: Run all smoke-test checks even when one fails (#97).
+
+- Ci: Apply matrix `env` vars in the workflow, not in custom actions (#95).
+
+- Ci: Link the responsible workflow run in snapshot update PRs (#96).
+
+
+# pillar 1.11.1.9022
+
+## Continuous integration
+
+- Lock down `format-suggest` egress (audit → block).
+
+
+# pillar 1.11.1.9021
+
+## Bug fixes
+
+### ci
+
+- Emit empty package matrix when there are no (rev)deps.
+
+## Uncategorized
+
+- Ci: Harden `format-suggest` against `pull_request_target` pwn requests (#93).
+
+
+# pillar 1.11.1.9020
+
+## Continuous integration
+
+- Run on Ubuntu 26.04.
+
+- Align workflows with template.
+
+
+# pillar 1.11.1.9019
+
+## Chore
+
+- Auto-update from GitHub Actions (#848).
+
+
+# pillar 1.11.1.9018
+
+## Continuous integration
+
+- Update ccache-action reference.
+
+- Bump action version.
+
+
+# pillar 1.11.1.9017
+
+- Ci: Unify fledge.yaml across cynkratemplate and fledge (#86).
+
+
+# pillar 1.11.1.9016
+
+## Chore
+
+- Add ccache to `.gitignore` and `.Rbuildignore`.
+
+## Continuous integration
+
+- Create snapshot update PR against correct branch.
+
+- Add reference to `/apply-patch` workflow in commit message.
+
+- Clarify rationale for not deploying on schedule.
+
+
+# pillar 1.11.1.9015
+
+## Continuous integration
+
+- Only run fledge on pushes to main.
+
+
+# pillar 1.11.1.9014
+
+## Continuous integration
+
+- Tweak fledge workflow and ccache action.
+
+
+# pillar 1.11.1.9013
+
+## Continuous integration
+
+- Cosmetics.
+
+- Bump action versions.
+
+- Install clang-format-21.
+
+- Align fledge workflow.
+
+
+# pillar 1.11.1.9012
+
+## Chore
+
+- Auto-update from GitHub Actions (#837).
+
+
+# pillar 1.11.1.9011
+
+## Chore
+
+- Add Claude session hooks for automated dependency installation and testing (#835).
+
+
+# pillar 1.11.1.9010
+
+## Chore
+
+- Auto-update from GitHub Actions (#833).
+
+
+# pillar 1.11.1.9009
+
+## Chore
+
+- Auto-update from GitHub Actions (#831).
+
+
+# pillar 1.11.1.9008
+
+## Chore
+
+- Auto-update from GitHub Actions (#829).
+
+
+# pillar 1.11.1.9007
+
+## Chore
+
+- Auto-update from GitHub Actions (#827).
+
+
+# pillar 1.11.1.9006
+
+## Continuous integration
+
+- Fix comment (#824).
+
+- Tweaks (#823).
+
+- Test all R versions on branches that start with cran- (#822).
+
+
+# pillar 1.11.1.9005
+
+## Chore
+
+- Auto-update from GitHub Actions (#819).
+
+
+# pillar 1.11.1.9004
+
+## Continuous integration
+
+- Install binaries from r-universe for dev workflow (#817).
+
+
+# pillar 1.11.1.9003
+
+## Continuous integration
+
+- Fix reviewdog and add commenting workflow (#815).
+
+
+# pillar 1.11.1.9002
+
+## Continuous integration
+
+- Use workflows for fledge (#812).
+
+
+# pillar 1.11.1.9001
+
+## Continuous integration
+
+- Sync (#810).
+
+
+# pillar 1.11.1.9000
+
+## fledge
+
+- CRAN release v1.11.1 (#806).
+
+
+# pillar 1.11.1
 
 ## Features
+
+- `glimpse()` also works for stingy duckplyr data frames.
+
+
+# pillar 1.11.0
+
+## Bug fixes
+
+- Fix formatting of numbers of the form 9.99...995 (#785, tidyverse/tibble#1648).
+
+## Features
+
+- Checking `sigfig` argument to be 15 or less (#788).
+
+## Chore
+
+- Refactor and comment formatting routine (#786).
+
+## Testing
+
+- Fix dev ggplot2 compatibility.
+
+
+# pillar 1.10.2
+
+## Bug fixes
+
+- `print()` and `format()` pass on `...` to `tbl_format_setup()` again, as documented (@thothal, #726).
+
+- Show up to 20 rows by default for lazy tables again, regression introduced in pillar 1.10.0 (#727).
+
+## Features
+
+- Add color to commas for `tibble::glimpse()` (@TSchiefer, #658, #734).
+
+## Chore
+
+- Compatibility with upcoming ggplot2 (@teunbrand, tidyverse/ggplot2#6361, #729).
+
+## Documentation
+
+- Fix introductory example in `vignette("extending")` (#732, #736).
+
+
+# pillar 1.10.1
+
+## Documentation
+
+- Define `type_sum.accel()` only in help page to avoid silent errors when loading (#720, #721).
+
+
+# pillar 1.10.0
+
+## Features
+
+- `tbl_format_setup()` gains a `setup` argument that supports printing the header before the data for the body is available, e.g., for remote backends such as databases (#686).
+
+- New `tbl_nrow()` generic to support lazy data frames (#679).
 
 - Show missing values in red in `glimpse()` (@ryanzomorrodi, #662).
 
-## Chore
-
-- Auto-update from GitHub Actions.
-
-  Run: https://github.com/r-lib/pillar/actions/runs/9830060650
-
-
-# pillar 1.9.0.9013
-
-## Chore
-
-- Add Aviator configuration.
-
-- Auto-update from GitHub Actions.
-
-  Run: https://github.com/r-lib/pillar/actions/runs/9748527745
-
-- Drop `scale_name` ggplot2 arg and drop fansi dep (@olivroy, #663).
-
-## Continuous integration
-
-- Fix on Windows, tweak lock workflow.
-
-
-# pillar 1.9.0.9012
-
-## Chore
-
-- Auto-update from GitHub Actions.
-
-  Run: https://github.com/r-lib/pillar/actions/runs/9728438554
-
-
-# pillar 1.9.0.9011
-
-## Documentation
-
-- Only implement `type_sum.accel()` in pkgdown mode (#661).
-
-
-# pillar 1.9.0.9010
-
-## Chore
-
-- Auto-update from GitHub Actions.
-
-  Run: https://github.com/r-lib/pillar/actions/runs/9691618335
-
-## Continuous integration
-
-- Avoid checking bashisms on Windows.
-
-- Better commit message.
-
-- Bump versions, better default, consume custom matrix.
-
-- Recent updates.
-
-
-# pillar 1.9.0.9009
-
-## Features
-
 - Math operations on `num()` objects now pass additional arguments to the mathematical function (@gvelasq, #659, #660).
 
+## Breaking changes
 
-# pillar 1.9.0.9008
+- Breaking change: Hard-deprecate ellipsis for printing and formatting (#585, #637).
 
-- Internal changes only.
+## Bug fixes
 
+- Fix printing of infinite times (#645, #710).
 
-# pillar 1.9.0.9007
+- Fix tibble tests (#665, #709).
 
 ## Documentation
 
+- Describe `getOption("width")` (#671, #708).
+
+- Update `_pkgdown.yml` to bring back search bar (@olivroy, #667).
+
 - Avoid displaying deprecated argument in `@inheritDotParams` (@olivroy, #657).
-
-
-# pillar 1.9.0.9006
-
-- Internal changes only.
-
-
-# pillar 1.9.0.9005
-
-- Internal changes only.
-
-
-# pillar 1.9.0.9004
-
-- Internal changes only.
-
-
-# pillar 1.9.0.9003
-
-- Internal changes only.
-
-
-# pillar 1.9.0.9002
-
-- Merged cran-1.9.0 into main.
-
-
-# pillar 1.9.0.9001
-
-- Internal changes only.
-
-
-# pillar 1.9.0.9000
-
-- Internal changes only.
 
 
 # pillar 1.9.0
