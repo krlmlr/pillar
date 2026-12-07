@@ -23,9 +23,9 @@ pillar aims to:
   lay out the columns that fit, distribute them over several tiers if the width allows it,
   and summarise the remaining columns in the footer.
 - Give vector classes a say in how their column looks,
-  through `pillar_shaft()`, `type_sum()` and the `new_pillar_shaft_*()` helpers.
+  through [`pillar_shaft()`](https://pillar.r-lib.org/reference/pillar_shaft.html), [`type_sum()`](https://pillar.r-lib.org/reference/type_sum.html) and the `new_pillar_shaft_*()` helpers.
 - Give table classes a say in how the whole table looks,
-  through `tbl_sum()`, `tbl_format_setup()` and the `tbl_format_header()`, `tbl_format_body()` and `tbl_format_footer()` generics.
+  through [`tbl_sum()`](https://pillar.r-lib.org/reference/tbl_sum.html), [`tbl_format_setup()`](https://pillar.r-lib.org/reference/tbl_format_setup.html) and the [`tbl_format_header()`](https://pillar.r-lib.org/reference/tbl_format_header.html), [`tbl_format_body()`](https://pillar.r-lib.org/reference/tbl_format_body.html) and [`tbl_format_footer()`](https://pillar.r-lib.org/reference/tbl_format_footer.html) generics.
 - Format table-like objects that are not data frames:
   the default setup only needs `head(x)`, so a lazy table can be printed without materialising it.
 
@@ -33,10 +33,10 @@ It is explicitly not trying to:
 
 - Serve end-users:
   pillar is a developer-facing package,
-  and the entry point for most people is the `print()` method of the table class they are using.
+  and the entry point for most people is the [`print()`](https://rdrr.io/r/base/print.html) method of the table class they are using.
 - Define the classes it formats:
   columns are vctrs vectors and tables are `"tbl"` subclasses, both defined elsewhere;
-  `num()` and `char()` only attach formatting options to a vector that already exists.
+  [`num()`](https://pillar.r-lib.org/reference/num.html) and [`char()`](https://pillar.r-lib.org/reference/char.html) only attach formatting options to a vector that already exists.
 - Reorder or skip columns to pack more of them in:
   pillars are shown from left to right with no holes,
   so a first column that consumes all the available space pushes the others into the footer.
