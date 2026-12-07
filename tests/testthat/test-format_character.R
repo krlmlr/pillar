@@ -109,3 +109,30 @@ test_that("output test (not on Windows)", {
     })
   )
 })
+
+test_that("escape sequences are never cut when shortening", {
+  expect_snapshot({
+    pillar(" 1234\n", width = 8)
+    pillar(c(" 1\t234\n\"x", "abcdefghijkl", "a\001b\\\\\\", NA), width = 6)
+    pillar(char(c(" 1\t234\n\"x", "abcdefghijkl", "a\001b\\\\\\", NA), shorten = "front"), width = 6)
+    pillar(char(c(" 1\t234\n\"x", "abcdefghijkl", "a\001b\\\\\\", NA), shorten = "mid"), width = 6)
+    pillar(char(c(" 1\t234\n\"x", "abcdefghijkl", "a\001b\\\\\\", NA), shorten = "mid"), width = 9)
+  })
+})
+
+test_that("escape sequences are located and cut points moved", {
+  esc <- str_locate_escapes(c("a\\nb\\u00e4\\\\n", "abc", "\\U0001f600\\xff\\\""))
+  expect_equal(esc[[1]], list(start = c(2L, 5L, 11L), end = c(3L, 10L, 12L)))
+  expect_equal(esc[[2]], list(start = integer(), end = integer()))
+  expect_equal(esc[[3]], list(start = c(1L, 11L, 15L), end = c(10L, 14L, 16L)))
+
+  expect_equal(escape_cut_back(c(1, 2, 3, 9, 10, 11), esc[rep(1, 6)]), c(1, 1, 3, 4, 10, 10))
+  expect_equal(escape_cut_front(c(2, 3, 4, 6, 10, 12), esc[rep(1, 6)]), c(2, 4, 4, 11, 11, 13))
+  expect_equal(escape_cut_back(3, esc[2]), 3)
+  expect_equal(escape_cut_front(3, esc[2]), 3)
+})
+
+test_that("strings without escape handling are shortened as before", {
+  expect_equal(str_trunc("a\\nbc", 3), paste0("a\\", get_ellipsis()))
+  expect_equal(str_trunc("a\\nbc", 3, escapes = TRUE), paste0("a", get_ellipsis()))
+})

@@ -147,3 +147,51 @@
       numeric(0)
       
 
+# escape sequences are never cut when shortening
+
+    Code
+      pillar(" 1234\n", width = 8)
+    Output
+      <pillar>
+      <chr>  
+      " 1234~
+    Code
+      pillar(c(" 1\t234\n\"x", "abcdefghijkl", "a\001b\\\\\\", NA), width = 6)
+    Output
+      <pillar>
+      <chr> 
+      " 1\t~
+      "abcd~
+      "a~   
+       <NA> 
+    Code
+      pillar(char(c(" 1\t234\n\"x", "abcdefghijkl", "a\001b\\\\\\", NA), shorten = "front"),
+      width = 6)
+    Output
+      <pillar>
+      <char>
+      ~\"x" 
+      ~ijkl"
+      ~\\\\"
+       <NA> 
+    Code
+      pillar(char(c(" 1\t234\n\"x", "abcdefghijkl", "a\001b\\\\\\", NA), shorten = "mid"),
+      width = 6)
+    Output
+      <pillar>
+      <char>
+      " ~x" 
+      "a~kl"
+      "a~\\"
+       <NA> 
+    Code
+      pillar(char(c(" 1\t234\n\"x", "abcdefghijkl", "a\001b\\\\\\", NA), shorten = "mid"),
+      width = 9)
+    Output
+      <pillar>
+      <char>   
+      " 1~\"x" 
+      "abc~jkl"
+      "a~\\"   
+       <NA>    
+
