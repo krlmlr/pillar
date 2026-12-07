@@ -1,4 +1,7 @@
 test_that("tbl_format_header() results", {
+  local_unknown_rows()
+  local_foo_tbl()
+
   expect_snapshot({
     tbl_format_header(tbl_format_setup(as_tbl(mtcars), width = 80))
 
@@ -9,5 +12,8 @@ test_that("tbl_format_header() results", {
 
     "Custom tbl_sum()"
     tbl_format_header(tbl_format_setup(new_foo_tbl(), width = 30))
+
+    "Focus columns"
+    tbl_format_header(tbl_format_setup(new_tbl(trees, pillar_focus = "Volume"), width = 30))
   })
 })

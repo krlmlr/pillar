@@ -1,6 +1,7 @@
 # output test
 
     Code
+      options(width = 100)
       tbl_format_setup(x, width = 4)
     Output
       <pillar_tbl_format_setup>
@@ -13,14 +14,7 @@
       #   3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ...
-      #   with
-      #   3
-      #   more
-      #   variables:
-      #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      # i 3 more variables: column_zero_zero <dbl>, `col 01` <tbl[,3]>, `col 05` <ord>
     Code
       tbl_format_setup(x, width = 5)
     Output
@@ -34,14 +28,12 @@
       #   3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ...
-      #   with
-      #   3
+      # i 3
       #   more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 6)
     Output
@@ -55,14 +47,12 @@
       #   3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ...
-      #   with
-      #   3
+      # i 3
       #   more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 7)
     Output
@@ -76,14 +66,12 @@
       #   3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ...
-      #   with
-      #   3
+      # i 3
       #   more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 8)
     Output
@@ -96,14 +84,12 @@
       #   3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ...
-      #   with
-      #   3
+      # i 3
       #   more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 9)
     Output
@@ -115,14 +101,12 @@
       #   3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ...
-      #   with
-      #   3
+      # i 3
       #   more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 10)
     Output
@@ -133,14 +117,12 @@
       #   3 x 3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ...
-      #   with
-      #   3
+      # i 3
       #   more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 11)
     Output
@@ -151,12 +133,11 @@
       #   3 x 3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ... with
-      #   3 more
+      # i 3 more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 12)
     Output
@@ -167,12 +148,11 @@
       #   3 x 3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ... with
-      #   3 more
+      # i 3 more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 13)
     Output
@@ -183,12 +163,11 @@
       #   x 3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ... with 3
-      #   more
+      # i 3 more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 14)
     Output
@@ -199,12 +178,11 @@
       #   x 3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ... with 3
-      #   more
+      # i 3 more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 15)
     Output
@@ -215,12 +193,11 @@
       #   3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ... with 3
-      #   more
+      # i 3 more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 16)
     Output
@@ -230,12 +207,11 @@
       #   3 x 3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ... with 3
-      #   more
+      # i 3 more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 17)
     Output
@@ -245,12 +221,11 @@
       #   3 x 3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ... with 3
-      #   more
+      # i 3 more
       #   variables:
       #   column_zero_zero <dbl>,
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 18)
     Output
@@ -265,10 +240,10 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more
+      # i 2 more
       #   variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 19)
     Output
@@ -283,10 +258,10 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more
+      # i 2 more
       #   variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 20)
     Output
@@ -301,10 +276,10 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more
+      # i 2 more
       #   variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 21)
     Output
@@ -319,10 +294,10 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more
+      # i 2 more
       #   variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 22)
     Output
@@ -336,10 +311,9 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more
-      #   variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 23)
     Output
@@ -353,10 +327,9 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more
-      #   variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 24)
     Output
@@ -370,10 +343,9 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more
-      #   variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 25)
     Output
@@ -387,10 +359,9 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more
-      #   variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 26)
     Output
@@ -404,10 +375,9 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more
-      #   variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 27)
     Output
@@ -421,10 +391,9 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more
-      #   variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 28)
     Output
@@ -438,10 +407,9 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more
-      #   variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 29)
     Output
@@ -455,9 +423,9 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 30)
     Output
@@ -471,9 +439,9 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 31)
     Output
@@ -487,9 +455,9 @@
       2             2.23
       3             3.23
       <tbl_format_footer(setup)>
-      # ... with 2 more variables:
-      #   col_01 <tbl[,2]>,
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 32)
     Output
@@ -497,14 +465,15 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02
-                   <dbl> <chr>        
-      1             1.23 a            
-      2             2.23 b            
-      3             3.23 c            
+        column_zero_zero
+                   <dbl>
+      1             1.23
+      2             2.23
+      3             3.23
       <tbl_format_footer(setup)>
-      # ... with 1 more variable:
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 33)
     Output
@@ -512,14 +481,15 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02
-                   <dbl> <chr>        
-      1             1.23 a            
-      2             2.23 b            
-      3             3.23 c            
+        column_zero_zero
+                   <dbl>
+      1             1.23
+      2             2.23
+      3             3.23
       <tbl_format_footer(setup)>
-      # ... with 1 more variable:
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 34)
     Output
@@ -527,14 +497,15 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02
-                   <dbl> <chr>        
-      1             1.23 a            
-      2             2.23 b            
-      3             3.23 c            
+        column_zero_zero
+                   <dbl>
+      1             1.23
+      2             2.23
+      3             3.23
       <tbl_format_footer(setup)>
-      # ... with 1 more variable:
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 35)
     Output
@@ -542,14 +513,15 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02
-                   <dbl> <chr>        
-      1             1.23 a            
-      2             2.23 b            
-      3             3.23 c            
+        column_zero_zero
+                   <dbl>
+      1             1.23
+      2             2.23
+      3             3.23
       <tbl_format_footer(setup)>
-      # ... with 1 more variable:
-      #   col_04 <ord>
+      # i 2 more variables:
+      #   `col 01` <tbl[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 36)
     Output
@@ -557,14 +529,16 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02
-                   <dbl> <chr>        
-      1             1.23 a            
-      2             2.23 b            
-      3             3.23 c            
+        column_zero_zero `col 01`$`col 02`
+                   <dbl> <chr>            
+      1             1.23 a                
+      2             2.23 b                
+      3             3.23 c                
       <tbl_format_footer(setup)>
-      # ... with 1 more variable:
-      #   col_04 <ord>
+      # i 3 more variables:
+      #   `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 37)
     Output
@@ -572,14 +546,16 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02
-                   <dbl> <chr>        
-      1             1.23 a            
-      2             2.23 b            
-      3             3.23 c            
+        column_zero_zero `col 01`$`col 02`
+                   <dbl> <chr>            
+      1             1.23 a                
+      2             2.23 b                
+      3             3.23 c                
       <tbl_format_footer(setup)>
-      # ... with 1 more variable:
-      #   col_04 <ord>
+      # i 3 more variables:
+      #   `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 38)
     Output
@@ -587,14 +563,16 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02
-                   <dbl> <chr>        
-      1             1.23 a            
-      2             2.23 b            
-      3             3.23 c            
+        column_zero_zero `col 01`$`col 02`
+                   <dbl> <chr>            
+      1             1.23 a                
+      2             2.23 b                
+      3             3.23 c                
       <tbl_format_footer(setup)>
-      # ... with 1 more variable:
-      #   col_04 <ord>
+      # i 3 more variables:
+      #   `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 39)
     Output
@@ -602,12 +580,16 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02 col_04
-                   <dbl> <chr>         <ord> 
-      1             1.23 a             a     
-      2             2.23 b             b     
-      3             3.23 c             c     
+        column_zero_zero `col 01`$`col 02`
+                   <dbl> <chr>            
+      1             1.23 a                
+      2             2.23 b                
+      3             3.23 c                
       <tbl_format_footer(setup)>
+      # i 3 more variables:
+      #   `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>,
+      #   `col 05` <ord>
     Code
       tbl_format_setup(x, width = 40)
     Output
@@ -615,14 +597,15 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02 $col_03
-                   <dbl> <chr>         <fct>  
-      1             1.23 a             a      
-      2             2.23 b             b      
-      3             3.23 c             c      
+        column_zero_zero `col 01`$`col 02`
+                   <dbl> <chr>            
+      1             1.23 a                
+      2             2.23 b                
+      3             3.23 c                
       <tbl_format_footer(setup)>
-      # ... with 1 more variable:
-      #   col_04 <ord>
+      # i 3 more variables:
+      #   `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>, `col 05` <ord>
     Code
       tbl_format_setup(x, width = 41)
     Output
@@ -630,13 +613,15 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02 $col_03
-                   <dbl> <chr>         <fct>  
-      1             1.23 a             a      
-      2             2.23 b             b      
-      3             3.23 c             c      
+        column_zero_zero `col 01`$`col 02`
+                   <dbl> <chr>            
+      1             1.23 a                
+      2             2.23 b                
+      3             3.23 c                
       <tbl_format_footer(setup)>
-      # ... with 1 more variable: col_04 <ord>
+      # i 3 more variables:
+      #   `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>, `col 05` <ord>
     Code
       tbl_format_setup(x, width = 42)
     Output
@@ -644,13 +629,15 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02 $col_03
-                   <dbl> <chr>         <fct>  
-      1             1.23 a             a      
-      2             2.23 b             b      
-      3             3.23 c             c      
+        column_zero_zero `col 01`$`col 02`
+                   <dbl> <chr>            
+      1             1.23 a                
+      2             2.23 b                
+      3             3.23 c                
       <tbl_format_footer(setup)>
-      # ... with 1 more variable: col_04 <ord>
+      # i 3 more variables:
+      #   `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>, `col 05` <ord>
     Code
       tbl_format_setup(x, width = 43)
     Output
@@ -658,13 +645,15 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02 $col_03
-                   <dbl> <chr>         <fct>  
-      1             1.23 a             a      
-      2             2.23 b             b      
-      3             3.23 c             c      
+        column_zero_zero `col 01`$`col 02`
+                   <dbl> <chr>            
+      1             1.23 a                
+      2             2.23 b                
+      3             3.23 c                
       <tbl_format_footer(setup)>
-      # ... with 1 more variable: col_04 <ord>
+      # i 3 more variables:
+      #   `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>, `col 05` <ord>
     Code
       tbl_format_setup(x, width = 44)
     Output
@@ -672,13 +661,15 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02 $col_03
-                   <dbl> <chr>         <fct>  
-      1             1.23 a             a      
-      2             2.23 b             b      
-      3             3.23 c             c      
+        column_zero_zero `col 01`$`col 02`
+                   <dbl> <chr>            
+      1             1.23 a                
+      2             2.23 b                
+      3             3.23 c                
       <tbl_format_footer(setup)>
-      # ... with 1 more variable: col_04 <ord>
+      # i 3 more variables:
+      #   `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>, `col 05` <ord>
     Code
       tbl_format_setup(x, width = 45)
     Output
@@ -686,13 +677,15 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02 $col_03
-                   <dbl> <chr>         <fct>  
-      1             1.23 a             a      
-      2             2.23 b             b      
-      3             3.23 c             c      
+        column_zero_zero `col 01`$`col 02` `col 05`
+                   <dbl> <chr>             <ord>   
+      1             1.23 a                 a       
+      2             2.23 b                 b       
+      3             3.23 c                 c       
       <tbl_format_footer(setup)>
-      # ... with 1 more variable: col_04 <ord>
+      # i 2 more variables:
+      #   `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>
     Code
       tbl_format_setup(x, width = 46)
     Output
@@ -700,13 +693,15 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02 $col_03
-                   <dbl> <chr>         <fct>  
-      1             1.23 a             a      
-      2             2.23 b             b      
-      3             3.23 c             c      
+        column_zero_zero `col 01`$`col 02` `col 05`
+                   <dbl> <chr>             <ord>   
+      1             1.23 a                 a       
+      2             2.23 b                 b       
+      3             3.23 c                 c       
       <tbl_format_footer(setup)>
-      # ... with 1 more variable: col_04 <ord>
+      # i 2 more variables:
+      #   `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>
     Code
       tbl_format_setup(x, width = 47)
     Output
@@ -714,12 +709,14 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02 $col_03 col_04
-                   <dbl> <chr>         <fct>   <ord> 
-      1             1.23 a             a       a     
-      2             2.23 b             b       b     
-      3             3.23 c             c       c     
+        column_zero_zero `col 01`$`col 02` `col 05`
+                   <dbl> <chr>             <ord>   
+      1             1.23 a                 a       
+      2             2.23 b                 b       
+      3             3.23 c                 c       
       <tbl_format_footer(setup)>
+      # i 2 more variables: `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>
     Code
       tbl_format_setup(x, width = 48)
     Output
@@ -727,12 +724,14 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02 $col_03 col_04
-                   <dbl> <chr>         <fct>   <ord> 
-      1             1.23 a             a       a     
-      2             2.23 b             b       b     
-      3             3.23 c             c       c     
+        column_zero_zero `col 01`$`col 02` `col 05`
+                   <dbl> <chr>             <ord>   
+      1             1.23 a                 a       
+      2             2.23 b                 b       
+      3             3.23 c                 c       
       <tbl_format_footer(setup)>
+      # i 2 more variables: `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>
     Code
       tbl_format_setup(x, width = 49)
     Output
@@ -740,11 +739,575 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02 $col_03 col_04
-                   <dbl> <chr>         <fct>   <ord> 
-      1             1.23 a             a       a     
-      2             2.23 b             b       b     
-      3             3.23 c             c       c     
+        column_zero_zero `col 01`$`col 02` `col 05`
+                   <dbl> <chr>             <ord>   
+      1             1.23 a                 a       
+      2             2.23 b                 b       
+      3             3.23 c                 c       
+      <tbl_format_footer(setup)>
+      # i 2 more variables: `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 50)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` `col 05`
+                   <dbl> <chr>             <ord>   
+      1             1.23 a                 a       
+      2             2.23 b                 b       
+      3             3.23 c                 c       
+      <tbl_format_footer(setup)>
+      # i 2 more variables: `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 51)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` `col 05`
+                   <dbl> <chr>             <ord>   
+      1             1.23 a                 a       
+      2             2.23 b                 b       
+      3             3.23 c                 c       
+      <tbl_format_footer(setup)>
+      # i 2 more variables: `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 52)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` `col 05`
+                   <dbl> <chr>             <ord>   
+      1             1.23 a                 a       
+      2             2.23 b                 b       
+      3             3.23 c                 c       
+      <tbl_format_footer(setup)>
+      # i 2 more variables: `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 53)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` `col 05`
+                   <dbl> <chr>             <ord>   
+      1             1.23 a                 a       
+      2             2.23 b                 b       
+      3             3.23 c                 c       
+      <tbl_format_footer(setup)>
+      # i 2 more variables: `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 54)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` `col 05`
+                   <dbl> <chr>             <ord>   
+      1             1.23 a                 a       
+      2             2.23 b                 b       
+      3             3.23 c                 c       
+      <tbl_format_footer(setup)>
+      # i 2 more variables: `col 01`$`col 03` <chr>,
+      #   $`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 55)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 56)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 57)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 58)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 59)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 60)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 61)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 62)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 63)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 64)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 65)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 66)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 67)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 68)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 69)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 70)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` `col 05`
+                   <dbl> <chr>             <chr>     <ord>   
+      1             1.23 a                 A         a       
+      2             2.23 b                 B         b       
+      3             3.23 c                 C         c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04` <int[,3]>
+    Code
+      tbl_format_setup(x, width = 71)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] `col 05`
+                   <dbl> <chr>             <chr>               <int> <ord>   
+      1             1.23 a                 A                       1 a       
+      2             2.23 b                 B                       2 b       
+      3             3.23 c                 C                       3 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[2:3] <int>
+    Code
+      tbl_format_setup(x, width = 72)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] `col 05`
+                   <dbl> <chr>             <chr>               <int> <ord>   
+      1             1.23 a                 A                       1 a       
+      2             2.23 b                 B                       2 b       
+      3             3.23 c                 C                       3 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[2:3] <int>
+    Code
+      tbl_format_setup(x, width = 73)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] `col 05`
+                   <dbl> <chr>             <chr>               <int> <ord>   
+      1             1.23 a                 A                       1 a       
+      2             2.23 b                 B                       2 b       
+      3             3.23 c                 C                       3 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[2:3] <int>
+    Code
+      tbl_format_setup(x, width = 74)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] `col 05`
+                   <dbl> <chr>             <chr>               <int> <ord>   
+      1             1.23 a                 A                       1 a       
+      2             2.23 b                 B                       2 b       
+      3             3.23 c                 C                       3 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[2:3] <int>
+    Code
+      tbl_format_setup(x, width = 75)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] `col 05`
+                   <dbl> <chr>             <chr>               <int> <ord>   
+      1             1.23 a                 A                       1 a       
+      2             2.23 b                 B                       2 b       
+      3             3.23 c                 C                       3 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[2:3] <int>
+    Code
+      tbl_format_setup(x, width = 76)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] `col 05`
+                   <dbl> <chr>             <chr>               <int> <ord>   
+      1             1.23 a                 A                       1 a       
+      2             2.23 b                 B                       2 b       
+      3             3.23 c                 C                       3 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[2:3] <int>
+    Code
+      tbl_format_setup(x, width = 77)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] `col 05`
+                   <dbl> <chr>             <chr>               <int> <ord>   
+      1             1.23 a                 A                       1 a       
+      2             2.23 b                 B                       2 b       
+      3             3.23 c                 C                       3 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[2:3] <int>
+    Code
+      tbl_format_setup(x, width = 78)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] `col 05`
+                   <dbl> <chr>             <chr>               <int> <ord>   
+      1             1.23 a                 A                       1 a       
+      2             2.23 b                 B                       2 b       
+      3             3.23 c                 C                       3 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[2:3] <int>
+    Code
+      tbl_format_setup(x, width = 79)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] $[,"B"] `col 05`
+                   <dbl> <chr>             <chr>               <int>   <int> <ord>   
+      1             1.23 a                 A                       1       4 a       
+      2             2.23 b                 B                       2       5 b       
+      3             3.23 c                 C                       3       6 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[3] <int>
+    Code
+      tbl_format_setup(x, width = 80)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] $[,"B"] `col 05`
+                   <dbl> <chr>             <chr>               <int>   <int> <ord>   
+      1             1.23 a                 A                       1       4 a       
+      2             2.23 b                 B                       2       5 b       
+      3             3.23 c                 C                       3       6 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[3] <int>
+    Code
+      tbl_format_setup(x, width = 81)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] $[,"B"] `col 05`
+                   <dbl> <chr>             <chr>               <int>   <int> <ord>   
+      1             1.23 a                 A                       1       4 a       
+      2             2.23 b                 B                       2       5 b       
+      3             3.23 c                 C                       3       6 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[3] <int>
+    Code
+      tbl_format_setup(x, width = 82)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] $[,"B"] `col 05`
+                   <dbl> <chr>             <chr>               <int>   <int> <ord>   
+      1             1.23 a                 A                       1       4 a       
+      2             2.23 b                 B                       2       5 b       
+      3             3.23 c                 C                       3       6 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[3] <int>
+    Code
+      tbl_format_setup(x, width = 83)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] $[,"B"] `col 05`
+                   <dbl> <chr>             <chr>               <int>   <int> <ord>   
+      1             1.23 a                 A                       1       4 a       
+      2             2.23 b                 B                       2       5 b       
+      3             3.23 c                 C                       3       6 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[3] <int>
+    Code
+      tbl_format_setup(x, width = 84)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] $[,"B"] `col 05`
+                   <dbl> <chr>             <chr>               <int>   <int> <ord>   
+      1             1.23 a                 A                       1       4 a       
+      2             2.23 b                 B                       2       5 b       
+      3             3.23 c                 C                       3       6 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[3] <int>
+    Code
+      tbl_format_setup(x, width = 85)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] $[,"B"] `col 05`
+                   <dbl> <chr>             <chr>               <int>   <int> <ord>   
+      1             1.23 a                 A                       1       4 a       
+      2             2.23 b                 B                       2       5 b       
+      3             3.23 c                 C                       3       6 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[3] <int>
+    Code
+      tbl_format_setup(x, width = 86)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] $[,"B"] `col 05`
+                   <dbl> <chr>             <chr>               <int>   <int> <ord>   
+      1             1.23 a                 A                       1       4 a       
+      2             2.23 b                 B                       2       5 b       
+      3             3.23 c                 C                       3       6 c       
+      <tbl_format_footer(setup)>
+      # i 1 more variable: `col 01`$`col 04`[3] <int>
+    Code
+      tbl_format_setup(x, width = 87)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] $[,"B"] $[,"C"] `col 05`
+                   <dbl> <chr>             <chr>               <int>   <int>   <int> <ord>   
+      1             1.23 a                 A                       1       4       7 a       
+      2             2.23 b                 B                       2       5       8 b       
+      3             3.23 c                 C                       3       6       9 c       
+      <tbl_format_footer(setup)>
+    Code
+      tbl_format_setup(x, width = 88)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] $[,"B"] $[,"C"] `col 05`
+                   <dbl> <chr>             <chr>               <int>   <int>   <int> <ord>   
+      1             1.23 a                 A                       1       4       7 a       
+      2             2.23 b                 B                       2       5       8 b       
+      3             3.23 c                 C                       3       6       9 c       
+      <tbl_format_footer(setup)>
+    Code
+      tbl_format_setup(x, width = 89)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 3 x 3
+      <tbl_format_body(setup)>
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] $[,"B"] $[,"C"] `col 05`
+                   <dbl> <chr>             <chr>               <int>   <int>   <int> <ord>   
+      1             1.23 a                 A                       1       4       7 a       
+      2             2.23 b                 B                       2       5       8 b       
+      3             3.23 c                 C                       3       6       9 c       
       <tbl_format_footer(setup)>
     Code
       tbl_format_setup(x, width = Inf)
@@ -753,11 +1316,11 @@
       <tbl_format_header(setup)>
       # A data frame: 3 x 3
       <tbl_format_body(setup)>
-        column_zero_zero col_01$col_02 $col_03 col_04
-                   <dbl> <chr>         <fct>   <ord> 
-      1             1.23 a             a       a     
-      2             2.23 b             b       b     
-      3             3.23 c             c       c     
+        column_zero_zero `col 01`$`col 02` $`col 03` $`col 04`[,"A"] $[,"B"] $[,"C"] `col 05`
+                   <dbl> <chr>             <chr>               <int>   <int>   <int> <ord>   
+      1             1.23 a                 A                       1       4       7 a       
+      2             2.23 b                 B                       2       5       8 b       
+      3             3.23 c                 C                       3       6       9 c       
       <tbl_format_footer(setup)>
 
 # tbl_format_setup() results
@@ -782,7 +1345,7 @@
        9  22.8     4  141.    95  3.92  3.15  22.9     1     0     4     2
       10  19.2     6  168.   123  3.92  3.44  18.3     1     0     4     4
       <tbl_format_footer(setup)>
-      # ... with 22 more rows
+      # i 22 more rows
     Code
       tbl_format_setup(as_tbl(mtcars), width = 30, n = 8)
     Output
@@ -801,8 +1364,8 @@
       7  14.3     8  360    245
       8  24.4     4  147.    62
       <tbl_format_footer(setup)>
-      # ... with 24 more rows, and
-      #   7 more variables:
+      # i 24 more rows
+      # i 7 more variables:
       #   drat <dbl>, wt <dbl>,
       #   qsec <dbl>, vs <dbl>,
       #   am <dbl>, gear <dbl>,
@@ -854,10 +1417,10 @@
     Output
       <pillar_tbl_format_setup>
       <tbl_format_header(setup)>
-      # A data frame: ?? x 3
+      # Unknown rows: ?? x 3
       <tbl_format_body(setup)>
         Girth Height Volume
-      * <dbl>  <dbl>  <dbl>
+        <dbl>  <dbl>  <dbl>
       1   8.3     70   10.3
       2   8.6     65   10.3
       3   8.8     63   10.2
@@ -873,10 +1436,10 @@
     Output
       <pillar_tbl_format_setup>
       <tbl_format_header(setup)>
-      # A data frame: ?? x 3
+      # Unknown rows: ?? x 3
       <tbl_format_body(setup)>
          Girth Height Volume
-       * <dbl>  <dbl>  <dbl>
+         <dbl>  <dbl>  <dbl>
        1   8.3     70   10.3
        2   8.6     65   10.3
        3   8.8     63   10.2
@@ -893,10 +1456,10 @@
     Output
       <pillar_tbl_format_setup>
       <tbl_format_header(setup)>
-      # A data frame: ?? x 3
+      # Unknown rows: ?? x 3
       <tbl_format_body(setup)>
          Girth Height Volume
-       * <dbl>  <dbl>  <dbl>
+         <dbl>  <dbl>  <dbl>
        1   8.3     70   10.3
        2   8.6     65   10.3
        3   8.8     63   10.2
@@ -908,7 +1471,7 @@
        9  11.1     80   22.6
       10  11.2     75   19.9
       <tbl_format_footer(setup)>
-      # ... with more rows
+      # i more rows
     Code
       # No rows
       tbl_format_setup(new_tbl(list(a = character(), b = logical())), width = 30)
@@ -918,8 +1481,8 @@
       # A data frame: 0 x 2
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ... with 2 variables:
-      #   a <chr>, b <lgl>
+      # i 2 variables: a <chr>,
+      #   b <lgl>
     Code
       # No columns
       tbl_format_setup(as_tbl(trees[character()]), width = 30, n = 5L)
@@ -935,11 +1498,10 @@
     Output
       <pillar_tbl_format_setup>
       <tbl_format_header(setup)>
-      # A data frame: ?? x 3
+      # Unknown rows: ?? x 3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ... with 3 variables:
-      #   Girth <dbl>,
+      # i 3 variables: Girth <dbl>,
       #   Height <dbl>,
       #   Volume <dbl>
     Code
@@ -948,11 +1510,10 @@
     Output
       <pillar_tbl_format_setup>
       <tbl_format_header(setup)>
-      # A data frame: ?? x 0
+      # Unknown rows: ?? x 0
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
-      # ... with at least 5 rows
-      #   total
+      # i at least 5 rows total
     Code
       # Long table, unknown
       tbl_format_setup(as_unknown_rows(new_tbl(list(a = seq.int(10000)))), n = 5L,
@@ -960,7 +1521,7 @@
     Output
       <pillar_tbl_format_setup>
       <tbl_format_header(setup)>
-      # A data frame: ?? x 1
+      # Unknown rows: ?? x 1
       <tbl_format_body(setup)>
             a
         <int>
@@ -970,5 +1531,76 @@
       4     4
       5     5
       <tbl_format_footer(setup)>
-      # ... with more rows
+      # i more rows
+    Code
+      # Long table, unknown, default
+      tbl_format_setup(as_unknown_rows(new_tbl(list(a = seq.int(5)))), n = structure(
+        3, max = 6), width = 60L)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # Unknown rows: ?? x 1
+      <tbl_format_body(setup)>
+            a
+        <int>
+      1     1
+      2     2
+      3     3
+      4     4
+      5     5
+      <tbl_format_footer(setup)>
+
+# tbl_format_setup() for footnotes
+
+    Code
+      tbl_format_setup(width = 73, as_tbl(data_frame(xxxabc = 1, xxxdef = 1, xxxghi = 1,
+        xxxjkl = 1, xxxmno = 1, xxxpqr = 1, xxxstu = 1, xxxvwx = 1, xxxyza = 1,
+        xxxbcd = 1, xxxefg = 1, xxxhij = 1, xxxklm = 1, xxxnop = 1)))
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 1 x 14
+      <tbl_format_body(setup)>
+        xxxabc xxxdef xxxghi xxxjkl xxxmno xxxpqr xxxstu xxxvwx xxxyza xxxbcd
+         <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>
+      1      1      1      1      1      1      1      1      1      1      1
+      <tbl_format_footer(setup)>
+      # i 4 more variables: xxxefg <dbl>, xxxhij <dbl>, xxxklm <dbl>,
+      #   xxxnop <dbl>
+
+# tbl_format_setup() for footnotes with min_title_chars = 4
+
+    Code
+      tbl_format_setup(width = 73, as_tbl(data_frame(xxxabc = 1, xxxdef = 1, xxxghi = 1,
+        xxxjkl = 1, xxxmno = 1, xxxpqr = 1, xxxstu = 1, xxxvwx = 1, xxxyza = 1,
+        xxxbcd = 1, xxxefg = 1, xxxhij = 1, xxxklm = 1, xxxnop = 1)))
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 1 x 14
+      <tbl_format_body(setup)>
+        xxxabc xxxdef xxxghi xxxjkl xxxmno xxxpqr xxxstu xxxvwx xxxyza xxxbcd
+         <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>
+      1      1      1      1      1      1      1      1      1      1      1
+      <tbl_format_footer(setup)>
+      # i 4 more variables: xxxefg <dbl>, xxxhij <dbl>, xxxklm <dbl>,
+      #   xxxnop <dbl>
+
+# tbl_format_setup() for footnotes with UTF-8 output
+
+    Code
+      tbl_format_setup(width = 73, as_tbl(data_frame(xxxabc = 1, xxxdef = 1, xxxghi = 1,
+        xxxjkl = 1, xxxmno = 1, xxxpqr = 1, xxxstu = 1, xxxvwx = 1, xxxyza = 1,
+        xxxbcd = 1, xxxefg = 1, xxxhij = 1, xxxklm = 1, xxxnop = 1)))
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # A data frame: 1 × 14
+      <tbl_format_body(setup)>
+        xxxabc xxxdef xxxghi xxxjkl xxxmno xxxpqr xxxstu xxxvwx xxxyza xxxbcd
+         <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>  <dbl>
+      1      1      1      1      1      1      1      1      1      1      1
+      <tbl_format_footer(setup)>
+      # ℹ 4 more variables: xxxefg <dbl>, xxxhij <dbl>, xxxklm <dbl>,
+      #   xxxnop <dbl>
 

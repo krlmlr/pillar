@@ -23,9 +23,24 @@
       <int [3]>
       <NULL>   
     Code
-      pillar(list(iris), width = 10)
+      pillar(list(trees), width = 10)
     Output
       <pillar>
-      <list>    
-      <df[,5] [~
+      <list>
+      <df>  
+
+---
+
+    Code
+      pillar(list(data.frame()), width = 11)
+    Output
+      <pillar>
+      [3m[90m<list>[39m[23m
+      [90m<df>[39m  
+    Code
+      pillar(list(data.frame()), width = 12)
+    Output
+      <pillar>
+      [3m[90m<list>[39m[23m      
+      [90m<df [0 x 0]>[39m
 

@@ -9,7 +9,7 @@
 \alias{pillar_shaft.Date}
 \alias{pillar_shaft.POSIXt}
 \alias{pillar_shaft.character}
-\alias{pillar_shaft.pillar_vertical}
+\alias{pillar_shaft.glue}
 \alias{pillar_shaft.list}
 \alias{pillar_shaft.factor}
 \alias{pillar_shaft.AsIs}
@@ -32,7 +32,7 @@ pillar_shaft(x, ...)
 
 \method{pillar_shaft}{character}(x, ..., min_width = NULL)
 
-\method{pillar_shaft}{pillar_vertical}(x, ..., min_width = NULL, na_indent = 0L)
+\method{pillar_shaft}{glue}(x, ..., min_width = NULL, na_indent = 0L, shorten = NULL)
 
 \method{pillar_shaft}{list}(x, ...)
 
@@ -49,26 +49,30 @@ pillar_shaft(x, ...)
 
 \item{width}{Width for printing and formatting.}
 
-\item{sigfig}{Minimum number of significant figures to display, default: 3.
-Numbers larger than 1 will potentially show more significant figures than this.}
+\item{sigfig}{Deprecated, use \code{\link[=num]{num()}} or \code{\link[=set_num_opts]{set_num_opts()}} on the data instead.}
 
-\item{min_width}{Minimum number of characters to display,
-unless the string fits a shorter width.}
+\item{min_width}{Deprecated, use \code{\link[=char]{char()}} or \code{\link[=set_char_opts]{set_char_opts()}} on the data instead.}
 
 \item{na_indent}{Indentation of \code{NA} values.}
+
+\item{shorten}{How to abbreviate the data if necessary:
+\itemize{
+\item \code{"back"} (default): add an ellipsis at the end
+\item \code{"front"}: add an ellipsis at the front
+\item \code{"mid"}: add an ellipsis in the middle
+\item \code{"abbreviate"}: use \code{\link[=abbreviate]{abbreviate()}}
+}}
 }
 \description{
 Internal class for formatting the data for a column.
-\code{pillar_shaft()} is a coercion method that must be implemented
-for your data type to display it in a tibble.
+\code{pillar_shaft()} is a coercion method that must be implemented for your data type to display it in a tibble.
 
 This class comes with a default method for \code{\link[=print]{print()}} that calls \code{\link[=format]{format()}}.
-If \code{print()} is called without \code{width} argument, the natural width will be
-used when calling \code{format()}.
+If \code{print()} is called without \code{width} argument,
+the natural width will be used when calling \code{format()}.
 Usually there's no need to implement this method for your subclass.
 
-Your subclass must implement \code{format()}, the default implementation just
-raises an error.
+Your subclass must implement \code{format()}, the default implementation just raises an error.
 Your \code{format()} method can assume a valid value for the \code{width} argument.
 }
 \details{

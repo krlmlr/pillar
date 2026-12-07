@@ -35,28 +35,28 @@
       <pillar>
       <chr>
       ""   
-       <NA>
+      <NA> 
     Code
       pillar(add_special(c(" ")), width = 5)
     Output
       <pillar>
       <chr>
       " "  
-       <NA>
+      <NA> 
     Code
       pillar(add_special(c(" a")), width = 5)
     Output
       <pillar>
       <chr>
       " a" 
-       <NA>
+      <NA> 
     Code
       pillar(add_special(c("a ")), width = 5)
     Output
       <pillar>
       <chr>
       "a " 
-       <NA>
+      <NA> 
     Code
       pillar(add_special(c("a b")), width = 5)
     Output
@@ -68,16 +68,16 @@
       pillar(add_special(c("\t")), width = 10)
     Output
       <pillar>
-      <chr>     
-      "\t"      
-       <NA>     
+      <chr>
+      "\t" 
+      <NA> 
     Code
       pillar(add_special(c("a\nb")), width = 10)
     Output
       <pillar>
-      <chr>     
-      "a\nb"    
-       <NA>     
+      <chr> 
+      "a\nb"
+       <NA> 
     Code
       pillar(add_special(c("a\001b")), width = 10)
     Output
@@ -138,6 +138,12 @@
       15 "\""           Quote             
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
 

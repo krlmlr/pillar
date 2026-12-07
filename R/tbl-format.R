@@ -1,68 +1,111 @@
 #' Formatting of tbl objects
 #'
-#' @description
-#' These functions and methods are responsible for printing objects
-#' of the `"tbl"` class, which includes [tibble][tibble::tibble]s
-#' and dbplyr lazy tables.
-#' See [tibble::formatting] for user level documentation,
-#' and `vignette("customization")` for details.
-#'
-#' While it is possible to implement a custom [format()] or [print()] method
-#' for your tibble-like objects, it should never be necessary
-#' if your class inherits from `"tbl"`.
-#' In this case, the default methods offer many customization options
-#' at every level of detail.
-#' This means you only need to override or extend implementations for the parts
-#' that need change.
-#'
-#' The output uses color and highlighting according to the `"cli.num_colors"` option.
-#' Set it to `1` to suppress colored and highlighted output.
-#'
-#' @seealso
-#'
-#' - [tbl_format_setup()] for preparing an object for formatting
-#'
-#' @param x Object to format or print.
-#' @param ... Passed on to [tbl_format_setup()].
-#' @param n Number of rows to show. If `NULL`, the default, will print all rows
-#'   if less than option `tibble.print_max`. Otherwise, will print
-#'   `tibble.print_min` rows.
-#' @param width Width of text output to generate. This defaults to `NULL`, which
-#'   means use `getOption("tibble.width")` or (if also `NULL`)
-#'   `getOption("width")`; the latter displays only the columns that fit on one
-#'   screen. You can also set `options(tibble.width = Inf)` to override this
-#'   default and always print all columns.
-#' @param n_extra Number of extra columns to print abbreviated information for,
-#'   if the width is too small for the entire tibble. If `NULL`, the default,
-#'   the value of the [`tibble.max_extra_cols`][tibble::tibble-package] option is used.
+#' See [tibble::formatting] for details.
 #'
 #' @name format_tbl
 #' @export
-#' @examples
-#' print(vctrs::new_data_frame(list(a = 1), class = "tbl"))
-print.tbl <- function(x, width = NULL, ..., n = NULL, n_extra = NULL) {
-  writeLines(format(x, width = width, ..., n = n, n_extra = n_extra))
+#' @keywords internal
+print.tbl <- function(x, width = NULL, ..., n = NULL, max_extra_cols = NULL,
+                      max_footer_lines = NULL) {
+  print_tbl(
+    x, width, ...,
+    n = n, max_extra_cols = max_extra_cols, max_footer_lines = max_footer_lines
+  )
+}
+
+print_tbl <- function(x, width = NULL, ...,
+                      n_extra = NULL,
+                      n = NULL, max_extra_cols = NULL, max_footer_lines = NULL) {
+  if (!is.null(n_extra)) {
+    deprecate_stop("1.6.2", "pillar::print(n_extra = )", "pillar::print(max_extra_cols = )")
+  }
+
+  # Printing happens as a side effect thanks to `transform = writeLines` .
+  # For formatting, the default `transform = identity` returns the data instead.
+  format_tbl(
+    x,
+    width = width, ...,
+    n = n, max_extra_cols = max_extra_cols, max_footer_lines = max_footer_lines,
+    transform = writeLines
+  )
+
   invisible(x)
 }
 
 #' @export
 #' @rdname format_tbl
-format.tbl <- function(x, width = NULL, ..., n = NULL, n_extra = NULL) {
-  check_dots_empty(action = signal)
+format.tbl <- function(x, width = NULL, ...,
+                       n = NULL, max_extra_cols = NULL, max_footer_lines = NULL) {
+  format_tbl(
+    x, width, ...,
+    n = n, max_extra_cols = max_extra_cols, max_footer_lines = max_footer_lines
+  )
+}
+
+format_tbl <- function(
+  x,
+  width = NULL,
+  ...,
+  n_extra = NULL,
+  n = NULL,
+  max_extra_cols = NULL,
+  max_footer_lines = NULL,
+  transform = identity
+) {
+  # check_dots_used() gave revdepcheck errors
+
+  if (!is.null(n_extra)) {
+    deprecate_stop("1.6.2", "pillar::format(n_extra = )", "pillar::format(max_extra_cols = )")
+  }
 
   # Reset local cache for each new output
   force(x)
   num_colors(forget = TRUE)
 
-  setup <- tbl_format_setup(x,
-    width = width, ...,
+  # This is a bit of a hack to allow the setup function to be called twice
+  # if the implementer is prepared to handle that.
+  # We detect that by checking if the `setup` argument has been evaluated.
+  setup_used <- FALSE
+
+  # In either case, we expect a `setup` object that can be passed to `tbl_format_header()` as a return from this call.
+  setup <- tbl_format_setup(
+    x,
+    width = width,
+    ...,
+    setup = {
+      # This construct updates the `setup_used` variable in the parent scope
+      # when the `setup` argument is evaluated.
+      setup_used <- TRUE
+      NULL
+    },
     n = n,
-    max_extra_cols = n_extra
+    max_extra_cols = max_extra_cols,
+    max_footer_lines = max_footer_lines,
+    focus = attr(x, "pillar_focus")
   )
 
-  header <- tbl_format_header(x, setup)
-  body <- tbl_format_body(x, setup)
-  footer <- tbl_format_footer(x, setup)
+  header <- transform(tbl_format_header(x, setup))
+
+  # If the implementation did not request the `setup` argument in the first call,
+  # the default behavior before 1.9.1 is used: the first call already has returned the full setup object.
+  # Otherwise, we assume that a second call is required,
+  # and we pass it the setup object returned from the first call.
+  if (setup_used) {
+    setup <- tbl_format_setup(
+      x,
+      width = width,
+      ...,
+      setup = setup,
+      n = n,
+      max_extra_cols = max_extra_cols,
+      max_footer_lines = max_footer_lines,
+      focus = attr(x, "pillar_focus")
+    )
+  }
+
+  # In either case, the `setup` object is now complete and can be used to format the body and the footer.
+  body <- transform(tbl_format_body(x, setup))
+  footer <- transform(tbl_format_footer(x, setup))
   c(header, body, footer)
 }
 
@@ -79,7 +122,7 @@ NBSP <- "\U00A0"
 
 wrap <- function(..., indent = 0, prefix = "", width) {
   x <- paste0(..., collapse = "")
-  wrapped <- strwrap2(x, width - nchar(prefix, type = "width"), indent)
+  wrapped <- strwrap2(x, width - get_extent(prefix), indent)
   wrapped <- paste0(prefix, wrapped)
   wrapped <- gsub(NBSP, " ", wrapped)
 
@@ -87,5 +130,5 @@ wrap <- function(..., indent = 0, prefix = "", width) {
 }
 
 strwrap2 <- function(x, width, indent) {
-  fansi::strwrap_ctl(x, width = max(width, 0), indent = indent, exdent = indent + 2)
+  cli::ansi_strwrap(x, width = max(width, 0), indent = indent, exdent = indent + 2, simplify = FALSE)
 }

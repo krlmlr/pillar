@@ -15,10 +15,10 @@ new_pillar_1e <- function(capital, shaft, width = NULL) {
 
 #' @export
 format.pillar_1e <- function(x, width = NULL, ...) {
-  width <- pillar_get_width(x, width)
+  width <- pillar_get_width_1e(x, width)
   out <- pillar_format_parts(x, width)
 
-  new_vertical(unlist(unname(out)))
+  as_glue(unlist(unname(out)))
 }
 
 #' @export
@@ -27,7 +27,7 @@ print.pillar_1e <- function(x, ...) {
   print(format(x, ...))
 }
 
-pillar_get_width <- function(x, width) {
+pillar_get_width_1e <- function(x, width) {
   if (is.null(width)) {
     width <- get_width(x)
   }
@@ -46,7 +46,7 @@ pillar_get_width <- function(x, width) {
 pillar_format_parts <- function(x, width, ...) {
   capital_format <- format(x$capital, width = width, ...)
   shaft_format <- format(x$shaft, width = width, ...)
-  align <- attr(shaft_format, "align")
+  align <- attr(shaft_format, "align", exact = TRUE)
 
   capital_format <- align(capital_format, width = width, align = align)
   shaft_format <- align(shaft_format, width = width, align = align)
@@ -58,11 +58,17 @@ pillar_format_parts <- function(x, width, ...) {
 }
 
 format_abbrev <- function(x, title = NULL, space = " ") {
-  type_format <- fansi::strip_ctl(format_full_pillar_type(x))
+  type_format <- ansi_strip(format_full_pillar_type(x))
   if (is.null(title)) {
     type_format
   } else {
     title_format <- format_full_pillar_title(title)
     paste0(title_format, space, type_format)
   }
+}
+
+format_full_pillar_title <- function(title) {
+  # Backticks already added here
+  title <- format_title(title, Inf)
+  style_title(title)
 }

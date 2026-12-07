@@ -1,7 +1,7 @@
 #' Format dimensions
 #'
-#' Multi-dimensional objects are formatted as `a x b x ...`, for vectors the
-#' length is returned.
+#' Multi-dimensional objects are formatted as `a x b x ...`,
+#' for vectors the length is returned.
 #'
 #' @param x The object to format the dimensions for
 #'
@@ -18,11 +18,11 @@ dim_desc <- function(x) {
 
 # https://github.com/r-lib/vctrs/pull/467
 dim2 <- function(x) {
-  dim(x) %||% vctrs::vec_size(x)
+  dim(x) %||% vec_size(x)
 }
 
 mult_sign <- function() {
-  cli::symbol$times
+  symbol$times
 }
 
 spaces_around <- function(x) {

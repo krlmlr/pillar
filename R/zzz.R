@@ -1,20 +1,49 @@
 # nocov start - zzz.R
 
 #' @import rlang
-#' @import ellipsis
 #' @import lifecycle
+#' @importFrom glue as_glue
+#' @importFrom vctrs data_frame
+#' @importFrom vctrs new_data_frame
+#' @importFrom vctrs new_list_of
+#' @importFrom vctrs new_vctr
+#' @importFrom vctrs obj_print_footer
+#' @importFrom vctrs obj_print_header
+#' @importFrom vctrs obj_print_data
+#' @importFrom vctrs unspecified
+#' @importFrom vctrs vec_arith
+#' @importFrom vctrs vec_arith.numeric
+#' @importFrom vctrs vec_arith_base
+#' @importFrom vctrs vec_assert
+#' @importFrom vctrs vec_c
+#' @importFrom vctrs vec_cast
+#' @importFrom vctrs vec_cast.double
+#' @importFrom vctrs vec_cast.integer
+#' @importFrom vctrs vec_data
+#' @importFrom vctrs vec_is
+#' @importFrom vctrs vec_math
+#' @importFrom vctrs vec_math_base
+#' @importFrom vctrs vec_proxy
+#' @importFrom vctrs vec_proxy_compare
+#' @importFrom vctrs vec_proxy_order
+#' @importFrom vctrs vec_ptype_abbr
+#' @importFrom vctrs vec_ptype_full
+#' @importFrom vctrs vec_ptype2
+#' @importFrom vctrs vec_rbind
+#' @importFrom vctrs vec_restore
+#' @importFrom vctrs vec_size
+#' @importFrom vctrs vec_slice
+#' @importFrom cli symbol ansi_strwrap
 NULL
 
 # nolint start
 .onLoad <- function(libname, pkgname) {
-# nolint end
+  # nolint end
   # Can't use vctrs::s3_register() here with vctrs 0.1.0
   # https://github.com/r-lib/vctrs/pull/314
-  register_s3_method("knitr", "knit_print", "pillar_squeezed_colonnade")
-  register_s3_method("vctrs", "vec_ptype_abbr", "pillar_empty_col")
-  register_s3_method("bit64", "pillar_shaft", "integer64", gen_pkg = "pillar")
-  register_s3_method("survival", "pillar_shaft", "Surv", gen_pkg = "pillar")
-  register_s3_method("survival", "pillar_shaft", "Surv2", gen_pkg = "pillar")
+  s3_register("scales::rescale", "pillar_num")
+  s3_register("ggplot2::scale_type", "pillar_num")
+  s3_register("knitr::knit_print", "pillar_squeezed_colonnade")
 
   assign_crayon_styles()
 
@@ -25,38 +54,13 @@ NULL
   }
 
   # Necessary to re-parse environment variable
-  if (requireNamespace("debugme", quietly = TRUE)) {
+  if (Sys.getenv("DEBUGME") != "" && rlang::is_installed("debugme")) {
     # activate_debugme()
     debugme::debugme()
     debug_info()
   }
 
   invisible()
-}
-
-register_s3_method <- function(pkg, generic, class, fun = NULL, gen_pkg = pkg) {
-  stopifnot(is.character(pkg), length(pkg) == 1)
-  stopifnot(is.character(generic), length(generic) == 1)
-  stopifnot(is.character(class), length(class) == 1)
-  if (is.null(fun)) {
-    fun <- get(paste0(generic, ".", class), envir = parent.frame())
-  }
-  stopifnot(is.function(fun))
-
-  if (pkg %in% loadedNamespaces()) {
-    envir <- asNamespace(gen_pkg)
-    registerS3method(generic, class, fun, envir = envir)
-  }
-
-  # Always register hook in case package is later unloaded & reloaded
-  setHook(
-    packageEvent(pkg, "onLoad"),
-    function(...) {
-      envir <- asNamespace(gen_pkg)
-      # FIXME: Need to work around base R bug, as mentioned by Carson?
-      registerS3method(generic, class, fun, envir = envir)
-    }
-  )
 }
 
 activate_debugme <- function(level = 2) {
