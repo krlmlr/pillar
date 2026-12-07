@@ -16,8 +16,19 @@ test_that("integer64 output will use scientific if necessary", {
   })
 })
 
+test_that("integer64 output uses underlines correctly", {
+  skip_if_not_installed("bit64")
+
+  local_colors()
+
+  expect_snapshot({
+    pillar(bit64::as.integer64(c(1, 10000)))
+  })
+})
+
 test_that("nanotime works (#378)", {
   skip_if_not_installed("nanotime")
+  skip_if_not_installed("vctrs", "0.4.1.9000")
 
   # 0 tests for NA warning too
   x <- nanotime::nanotime('2011-12-05 08:30:00.000', format = "%Y-%m-%d %H:%M:%E9S", tz = "GMT")

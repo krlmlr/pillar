@@ -29,7 +29,13 @@
       [90m9[39m    [31mNA[39m    
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       with_options(pillar.subtle_num = TRUE, print(xf()))
@@ -48,7 +54,13 @@
       [90m9[39m    [31mNA[39m    
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       with_options(pillar.subtle = FALSE, print(xf()))
@@ -67,7 +79,13 @@
       9    [31mNA[39m    
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       with_options(pillar.neg = FALSE, print(xf()))
@@ -86,7 +104,13 @@
       [90m9[39m    [31mNA[39m    
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       with_options(pillar.subtle = FALSE, pillar.neg = FALSE, print(xf()))
@@ -105,7 +129,13 @@
       9    [31mNA[39m    
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       with_options(pillar.bold = TRUE, print(xf()))
@@ -124,7 +154,13 @@
       [90m9[39m    [31mNA[39m    
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
 
 ---
@@ -133,11 +169,251 @@
       ctl_colonnade(list(a_very_long_column_name = 0), width = 20)
     Output
       $body
-        a_very_long_colum…
-                     [3m[90m<dbl>[39m[23m
-      [90m1[39m                  0
       
       $extra_cols
-      named list()
+      $extra_cols$a_very_long_column_name
+      [1] 0
       
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
+      
+
+# focus columns
+
+    Code
+      tbl_format_setup(x, width = 30, focus = "b")
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data frame: 1 × 2[39m
+      [1m<tbl_format_body(setup)>[22m
+          a$x    $y b          
+        [3m[90m<dbl>[39m[23m [3m[90m<dbl>[39m[23m [4m[3m[90m<chr>[39m[23m[24m      
+      [90m1[39m     1     2 long enough
+      [1m<tbl_format_footer(setup)>[22m
+    Code
+      tbl_format_setup(x, width = 20, focus = "b")
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data frame: 1 ×
+      #   2[39m
+      [1m<tbl_format_body(setup)>[22m
+          a$x b          
+        [3m[90m<dbl>[39m[23m [4m[3m[90m<chr>[39m[23m[24m      
+      [90m1[39m     1 long enough
+      [1m<tbl_format_footer(setup)>[22m
+      [90m# ℹ 1 more[39m
+      [90m#   variable:[39m
+      [90m#   a$y <dbl>[39m
+    Code
+      tbl_format_setup(x, width = 15, focus = "b")
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data
+      #   frame: 1 ×
+      #   2[39m
+      [1m<tbl_format_body(setup)>[22m
+        b          
+        [4m[3m[90m<chr>[39m[23m[24m      
+      [90m1[39m long enough
+      [1m<tbl_format_footer(setup)>[22m
+      [90m# ℹ 1 more[39m
+      [90m#   variable:[39m
+      [90m#   a <tbl[,2]>[39m
+    Code
+      tbl_format_setup(x, width = 10, focus = "b")
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data
+      #   frame:
+      #   1 × 2[39m
+      [1m<tbl_format_body(setup)>[22m
+        b       
+        [4m[3m[90m<chr>[39m[23m[24m   
+      [90m1[39m long en…
+      [1m<tbl_format_footer(setup)>[22m
+      [90m# ℹ 1[39m
+      [90m#   more[39m
+      [90m#   variable:[39m
+      [90m#   a <tbl[,2]>[39m
+    Code
+      tbl_format_setup(x[2:1], width = 30, focus = "a")
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data frame: 1 × 2[39m
+      [1m<tbl_format_body(setup)>[22m
+        b             a$x    $y
+        [3m[90m<chr>[39m[23m       [4m[3m[90m<dbl>[39m[23m[24m [4m[3m[90m<dbl>[39m[23m[24m
+      [90m1[39m long enough     1     2
+      [1m<tbl_format_footer(setup)>[22m
+    Code
+      tbl_format_setup(x[2:1], width = 20, focus = "a")
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data frame: 1 ×
+      #   2[39m
+      [1m<tbl_format_body(setup)>[22m
+        b        a$x    $y
+        [3m[90m<chr>[39m[23m  [4m[3m[90m<dbl>[39m[23m[24m [4m[3m[90m<dbl>[39m[23m[24m
+      [90m1[39m long …     1     2
+      [1m<tbl_format_footer(setup)>[22m
+    Code
+      tbl_format_setup(x[2:1], width = 15, focus = "a")
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data
+      #   frame: 1 ×
+      #   2[39m
+      [1m<tbl_format_body(setup)>[22m
+          a$x    $y
+        [4m[3m[90m<dbl>[39m[23m[24m [4m[3m[90m<dbl>[39m[23m[24m
+      [90m1[39m     1     2
+      [1m<tbl_format_footer(setup)>[22m
+      [90m# ℹ 1 more[39m
+      [90m#   variable:[39m
+      [90m#   b <chr>[39m
+    Code
+      tbl_format_setup(x[2:1], width = 10, focus = "a")
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data
+      #   frame:
+      #   1 × 2[39m
+      [1m<tbl_format_body(setup)>[22m
+          a$x
+        [4m[3m[90m<dbl>[39m[23m[24m
+      [90m1[39m     1
+      [1m<tbl_format_footer(setup)>[22m
+      [90m# ℹ 2[39m
+      [90m#   more[39m
+      [90m#   variables:[39m
+      [90m#   a$y <dbl>,[39m
+      [90m#   b <chr>[39m
+    Code
+      tbl_format_setup(x, width = 30, focus = c("a", "b"))
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data frame: 1 × 2[39m
+      [1m<tbl_format_body(setup)>[22m
+          a$x    $y b          
+        [4m[3m[90m<dbl>[39m[23m[24m [4m[3m[90m<dbl>[39m[23m[24m [4m[3m[90m<chr>[39m[23m[24m      
+      [90m1[39m     1     2 long enough
+      [1m<tbl_format_footer(setup)>[22m
+    Code
+      tbl_format_setup(x, width = 20, focus = c("a", "b"))
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data frame: 1 ×
+      #   2[39m
+      [1m<tbl_format_body(setup)>[22m
+          a$x    $y b     
+        [4m[3m[90m<dbl>[39m[23m[24m [4m[3m[90m<dbl>[39m[23m[24m [4m[3m[90m<chr>[39m[23m[24m 
+      [90m1[39m     1     2 long …
+      [1m<tbl_format_footer(setup)>[22m
+    Code
+      tbl_format_setup(x, width = 15, focus = c("a", "b"))
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data
+      #   frame: 1 ×
+      #   2[39m
+      [1m<tbl_format_body(setup)>[22m
+          a$x b      
+        [4m[3m[90m<dbl>[39m[23m[24m [4m[3m[90m<chr>[39m[23m[24m  
+      [90m1[39m     1 long e…
+      [1m<tbl_format_footer(setup)>[22m
+      [90m# ℹ 1 more[39m
+      [90m#   variable:[39m
+      [90m#   a$y <dbl>[39m
+    Code
+      tbl_format_setup(x, width = 10, focus = c("a", "b"))
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data
+      #   frame:
+      #   1 × 2[39m
+      [1m<tbl_format_body(setup)>[22m
+          a$x
+        [4m[3m[90m<dbl>[39m[23m[24m
+      [90m1[39m     1
+      [1m<tbl_format_footer(setup)>[22m
+      [90m# ℹ 2[39m
+      [90m#   more[39m
+      [90m#   variables:[39m
+      [90m#   a$y <dbl>,[39m
+      [90m#   b <chr>[39m
+    Code
+      tbl_format_setup(x[2:1], width = 30, focus = c("a", "b"))
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data frame: 1 × 2[39m
+      [1m<tbl_format_body(setup)>[22m
+        b             a$x    $y
+        [4m[3m[90m<chr>[39m[23m[24m       [4m[3m[90m<dbl>[39m[23m[24m [4m[3m[90m<dbl>[39m[23m[24m
+      [90m1[39m long enough     1     2
+      [1m<tbl_format_footer(setup)>[22m
+    Code
+      tbl_format_setup(x[2:1], width = 20, focus = c("a", "b"))
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data frame: 1 ×
+      #   2[39m
+      [1m<tbl_format_body(setup)>[22m
+        b             a$x
+        [4m[3m[90m<chr>[39m[23m[24m       [4m[3m[90m<dbl>[39m[23m[24m
+      [90m1[39m long enough     1
+      [1m<tbl_format_footer(setup)>[22m
+      [90m# ℹ 1 more[39m
+      [90m#   variable:[39m
+      [90m#   a$y <dbl>[39m
+    Code
+      tbl_format_setup(x[2:1], width = 15, focus = c("a", "b"))
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data
+      #   frame: 1 ×
+      #   2[39m
+      [1m<tbl_format_body(setup)>[22m
+        b         a$x
+        [4m[3m[90m<chr>[39m[23m[24m   [4m[3m[90m<dbl>[39m[23m[24m
+      [90m1[39m long e…     1
+      [1m<tbl_format_footer(setup)>[22m
+      [90m# ℹ 1 more[39m
+      [90m#   variable:[39m
+      [90m#   a$y <dbl>[39m
+    Code
+      tbl_format_setup(x[2:1], width = 10, focus = c("a", "b"))
+    Output
+      [1m<pillar_tbl_format_setup>[22m
+      [1m<tbl_format_header(setup)>[22m
+      [90m# A data
+      #   frame:
+      #   1 × 2[39m
+      [1m<tbl_format_body(setup)>[22m
+        b       
+        [4m[3m[90m<chr>[39m[23m[24m   
+      [90m1[39m long en…
+      [1m<tbl_format_footer(setup)>[22m
+      [90m# ℹ 1[39m
+      [90m#   more[39m
+      [90m#   variable:[39m
+      [90m#   a <tbl[,2]>[39m
 

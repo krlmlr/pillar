@@ -57,16 +57,16 @@
       pillar(add_special((10^(0:-5)) * c(-1, 1)), width = 20)
     Output
       <pillar>
-                     <dbl>
-                  -1      
-                   0.1    
-                  -0.01   
-                   0.001  
-                  -0.0001 
-                   0.00001
-                  NA      
-                -Inf      
-                 Inf      
+           <dbl>
+        -1      
+         0.1    
+        -0.01   
+         0.001  
+        -0.0001 
+         0.00001
+        NA      
+      -Inf      
+       Inf      
 
 ---
 
@@ -74,17 +74,48 @@
       pillar(add_special((10^(4:-4)) + 1e-06), width = 20)
     Output
       <pillar>
-                     <dbl>
-              10000.      
-               1000.      
-                100.      
-                 10.0     
-                  1.00    
-                  0.100   
-                  0.0100  
-                  0.00100 
-                  0.000101
-                 NA       
-               -Inf       
-                Inf       
+             <dbl>
+      10000.      
+       1000.      
+        100.      
+         10.0     
+          1.00    
+          0.100   
+          0.0100  
+          0.00100 
+          0.000101
+         NA       
+       -Inf       
+        Inf       
+
+# 9.99...95 (tidyverse/tibble#1648)
+
+    Code
+      format(num(x[1], sigfig = 3))
+    Output
+      [1] "9.99"
+    Code
+      format(num(x[2], sigfig = 6))
+    Output
+      [1] "9.99999"
+    Code
+      format(num(x[3], sigfig = 7))
+    Output
+      [1] "9.999999"
+    Code
+      format(num(x[4], sigfig = 11))
+    Output
+      [1] "9.9999999999"
+    Code
+      format(num(x[5], sigfig = 14, notation = "dec"))
+    Output
+      [1] "9.9999999999999"
+
+# sigfig > 15 fails
+
+    Code
+      format(num(0, sigfig = 16))
+    Condition
+      Error in `check_sigfig()`:
+      ! `sigfig` cannot be larger than 15.
 

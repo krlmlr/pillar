@@ -6,3 +6,5 @@ inst/doc
 /.drake
 docs/
 CRAN-RELEASE
+CRAN-SUBMISSION
+.ccache/

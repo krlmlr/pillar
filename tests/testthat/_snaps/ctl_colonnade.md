@@ -18,7 +18,13 @@
       1 a b c d e f g h i j k l m n o p q r s t u v w x y z
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
 
 # tests from tibble
@@ -61,54 +67,84 @@
       [1] 4 4 1 1 2 1 4 2
       
       
-    Code
-      ctl_colonnade(iris[1:5, ], width = 30)
-    Output
-      $body
-        Sepal.Length Sepal.Width
-               <dbl>       <dbl>
-      1          5.1         3.5
-      2          4.9         3  
-      3          4.7         3.2
-      4          4.6         3.1
-      5          5           3.6
+      $abbrev_cols
+      character(0)
       
-      $extra_cols
-      $extra_cols$Petal.Length
-      [1] 1.4 1.4 1.3 1.5 1.4
-      
-      $extra_cols$Petal.Width
-      [1] 0.2 0.2 0.2 0.2 0.2
-      
-      $extra_cols$Species
-      [1] setosa setosa setosa setosa setosa
-      Levels: setosa versicolor virginica
-      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
-      ctl_colonnade(iris[1:3, ], width = 20)
+      ctl_colonnade(trees[1:5, ], width = 20)
     Output
       $body
-        Sepal.Length
-               <dbl>
-      1          5.1
-      2          4.9
-      3          4.7
+        Girth Height
+        <dbl>  <dbl>
+      1   8.3     70
+      2   8.6     65
+      3   8.8     63
+      4  10.5     72
+      5  10.7     81
       
       $extra_cols
-      $extra_cols$Sepal.Width
-      [1] 3.5 3.0 3.2
+      $extra_cols$Volume
+      [1] 10.3 10.3 10.2 16.4 18.8
       
-      $extra_cols$Petal.Length
-      [1] 1.4 1.4 1.3
       
-      $extra_cols$Petal.Width
-      [1] 0.2 0.2 0.2
+      $abbrev_cols
+      character(0)
       
-      $extra_cols$Species
-      [1] setosa setosa setosa
-      Levels: setosa versicolor virginica
+      $abbrev_col_idxs
+      numeric(0)
       
+    Code
+      ctl_colonnade(trees[1:5, ], width = 10)
+    Output
+      $body
+        Girth
+        <dbl>
+      1   8.3
+      2   8.6
+      3   8.8
+      4  10.5
+      5  10.7
+      
+      $extra_cols
+      $extra_cols$Height
+      [1] 70 65 63 72 81
+      
+      $extra_cols$Volume
+      [1] 10.3 10.3 10.2 16.4 18.8
+      
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
+      
+    Code
+      ctl_colonnade(trees[1:3, ], width = 10)
+    Output
+      $body
+        Girth
+        <dbl>
+      1   8.3
+      2   8.6
+      3   8.8
+      
+      $extra_cols
+      $extra_cols$Height
+      [1] 70 65 63
+      
+      $extra_cols$Volume
+      [1] 10.3 10.3 10.2
+      
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       ctl_colonnade(df_all, width = 30)
@@ -164,6 +200,12 @@
       
       
       
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
+      
     Code
       ctl_colonnade(df_all, width = 300)
     Output
@@ -180,7 +222,13 @@
       3 <list [1]>
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       options(width = 70)
@@ -199,7 +247,13 @@
       3 <int [1]> <list [1]>
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       options(width = 60)
@@ -218,7 +272,13 @@
       3 NA                  <int [1]> <list [1]>
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       options(width = 50)
@@ -237,7 +297,13 @@
       3 NA                  <int [1]> <list [1]>
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       options(width = 40)
@@ -261,7 +327,13 @@
       3 <int [1]> <list [1]>
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       options(width = 30)
@@ -290,7 +362,13 @@
       3 <int [1]> <list [1]>
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       options(width = 20)
@@ -351,9 +429,16 @@
       
       
       
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
+      
     Code
-      ctl_colonnade(list(`
-      ` = c("\n", "\""), `` = factor(c("\n", "\n"))), width = 30)
+      list_with_ctl <- list(c("\n", "\""), factor(c("\n", "\n")))
+      names(list_with_ctl) <- c("\n", "\r")
+      ctl_colonnade(list_with_ctl, width = 30)
     Output
       $body
         `\n`  `\r` 
@@ -362,7 +447,13 @@
       2 "\""  "\n" 
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       ctl_colonnade(list(a = c("", " ", "a ", " a")), width = 30)
@@ -376,7 +467,13 @@
       4 " a" 
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       ctl_colonnade(list(`mean(x)` = 5, `var(x)` = 3), width = 30)
@@ -387,7 +484,13 @@
       1         5        3
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
 
 # NA names
@@ -405,7 +508,13 @@
       3     3     6
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
 
 # sep argument
@@ -421,7 +530,13 @@
       3     3
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
     Code
       # dummy
@@ -439,7 +554,13 @@
       3     3     6     9
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
 
 # tibble columns (nested)
@@ -448,14 +569,20 @@
       ctl_colonnade(x, width = 40)
     Output
       $body
-            a   b$c    $d  $e$f   $$g
-        <int> <int> <int> <int> <int>
-      1     1     4     7    10    13
-      2     2     5     8    11    14
-      3     3     6     9    12    15
+            a   b$c    $d $e$f$g  $$$h
+        <int> <int> <int>  <int> <int>
+      1     1     4     7     10    13
+      2     2     5     8     11    14
+      3     3     6     9     12    15
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
 
 # tibble columns (empty)
@@ -471,7 +598,13 @@
       3     3     6     9             12
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
 
 # matrix columns (unnamed)
@@ -487,7 +620,13 @@
       3     3     6     9
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
 
 # matrix columns (named)
@@ -503,7 +642,13 @@
       3     3       6      9
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
 
 # matrix columns (empty)
@@ -519,7 +664,13 @@
       3     3               6
       
       $extra_cols
-      named list()
+      list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
 
 # filling unused width (#331)

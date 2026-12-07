@@ -6,22 +6,20 @@
 #' This makes it possible to see every column in a data frame.
 #' It's a little like [str()] applied to a data frame
 #' but it tries to show you as much data as possible.
-#' (And it always shows the underlying data, even when applied
-#' to a remote data source.)
+#' (And it always shows the underlying data, even when applied to a remote data source.)
 #'
 #' See [format_glimpse()] for details on the formatting.
 #'
 #' @section S3 methods:
-#' `glimpse` is an S3 generic with a customised method for `tbl`s and
-#' `data.frames`, and a default method that calls [str()].
+#' `glimpse` is an S3 generic with a customised method for `tbl`s and `data.frames`,
+#' and a default method that calls [str()].
 #'
 #' @param x An object to glimpse at.
-#' @param width Width of output: defaults to the setting of the
-#'   `width` [option][pillar_options] (if finite)
+#' @param width Width of output: defaults to the setting of the `width` [option][pillar_options] (if finite)
 #'   or the width of the console.
 #' @param ... Unused, for extensibility.
-#' @return x original x is (invisibly) returned, allowing `glimpse()` to be
-#'   used within a data pipe line.
+#' @return x original x is (invisibly) returned,
+#'   allowing `glimpse()` to be used within a data pipe line.
 #' @export
 #' @examples
 #' glimpse(mtcars)
@@ -40,12 +38,19 @@ glimpse.tbl <- function(x, width = NULL, ...) {
   }
   width <- get_width_glimpse(width)
 
-  cli::cat_line("Rows: ", big_mark(nrow(x)))
+  rows_total <- tbl_nrow(x)
+  cli::cat_line("Rows: ", big_mark(rows_total))
 
-  # this is an overestimate, but shouldn't be too expensive.
-  # every type needs at least three characters: "x, "
+  # Needed early because we don't have tbl_ncol() yet.
+  # This is an overestimate, but shouldn't be too expensive.
+  # Every type needs at least three characters: "x, "
   rows <- as.integer(width / 3)
-  df <- df_head(x, rows)
+  if (is.na(rows_total)) {
+    df <- as.data.frame(head(x, rows))
+  } else {
+    df <- df_head(x, rows)
+  }
+
   cli::cat_line("Columns: ", big_mark(ncol(df)))
 
   summary <- tbl_sum(x)
@@ -65,7 +70,7 @@ glimpse.tbl <- function(x, width = NULL, ...) {
 
   # for some reason the offset was -2 in tibble but is now -1
   # so that the desired width is obtained
-  data_width <- width - crayon::col_nchar(var_names) - 1
+  data_width <- width - get_extent(var_names) - 1
   formatted <- map_chr(df, format_glimpse_1)
   truncated <- str_trunc(formatted, data_width)
 
@@ -100,7 +105,7 @@ glimpse.default <- function(x, width = NULL, max.level = 3, ...) {
 #' Empty vectors are shown as `<>`.
 #'
 #' @return A character vector of the same length as `x`.
-#' @inheritParams ellipsis::dots_used
+#' @inheritParams rlang::args_dots_used
 #' @param x A vector.
 #' @export
 #' @examples
@@ -127,8 +132,12 @@ format_glimpse <- function(x, ...) {
 }
 
 # A variant with collapse and without checks, for format_glimpse.list()
-format_glimpse_1 <- function(x, ...) {
-  collapse(format_glimpse_(x, ...))
+format_glimpse_1 <- function(x, ..., .inner = NULL) {
+  if (!is_null(.inner) && .inner) {
+    collapse(format_glimpse_(x, ..., .inner = .inner))
+  } else {
+    paste0(format_glimpse_(x, ...), collapse = crayon_grey_0.6(", "))
+  }
 }
 
 format_glimpse_ <- function(x, ...) {
@@ -140,11 +149,12 @@ format_glimpse_ <- function(x, ...) {
 format_glimpse.default <- function(x, ...) {
   dims <- dim(x)
 
-  if (!is.null(dims)) {
+  if (is.null(dims)) {
+    out <- format(x, trim = TRUE, justify = "none")
+    style_na_if(out, if (is.atomic(x)) is.na(x) else FALSE)
+  } else {
     dims_out <- paste0(dims, collapse = " x ")
     paste0("<", class(x)[[1]], "[", dims_out, "]>")
-  } else {
-    format(x, trim = TRUE, justify = "none")
   }
 }
 
@@ -155,7 +165,6 @@ format_glimpse.list <- function(x, ..., .inner = FALSE) {
   }
 
   out <- map_chr(x, format_glimpse_1, .inner = TRUE)
-
   # Surround vectors by <>
   # Only surround inner lists by []
   list <- map_lgl(x, is.list)
@@ -169,14 +178,16 @@ format_glimpse.list <- function(x, ..., .inner = FALSE) {
 
 #' @export
 format_glimpse.character <- function(x, ...) {
-  encodeString(x, quote = '"')
+  out <- encodeString(as.character(x), quote = '"')
+  style_na_if(out, is.na(x))
 }
 
 #' @export
 format_glimpse.factor <- function(x, ...) {
   if (any(grepl(",", levels(x), fixed = TRUE))) {
-    encodeString(as.character(x), quote = '"')
+    out <- encodeString(as.character(x), quote = '"')
   } else {
-    format(x, trim = TRUE, justify = "none")
+    out <- format(x, trim = TRUE, justify = "none")
   }
+  style_na_if(out, is.na(x))
 }
