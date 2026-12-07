@@ -1,10 +1,8 @@
 #' Constructor for column data
 #'
 #' @description
-#' The `new_pillar_shaft()` constructor creates objects of the `"pillar_shaft"`
-#' class.
-#' This is a virtual or abstract class, you must specify the `class`
-#' argument.
+#' The `new_pillar_shaft()` constructor creates objects of the `"pillar_shaft"` class.
+#' This is a virtual or abstract class, you must specify the `class` argument.
 #' By convention, this should be a string that starts with `"pillar_shaft_"`.
 #' See `vignette("extending", package = "tibble")` for usage examples.
 #'
@@ -13,10 +11,12 @@
 #' - It has an attribute `"width"`
 #' - It can have an attribute `"min_width"`, if missing, `"width"` is used
 #' - It must implement a method `format(x, width, ...)` that can be called with any value between `min_width` and `width`
-#' - This method must return an object that inherits from `character` and has attributes `"align"` (with supported values `"left"`, `"right"`, and `"center"`) and `"width"`
+#' - This method must return an object that inherits from `character`
+#'   and has attributes `"align"` (with supported values `"left"`, `"right"`, and `"center"`) and `"width"`
 #'
 #' The function [new_pillar_shaft()] returns such an object, and also correctly formats `NA` values.
-#' In many cases, the implementation of `pillar_shaft.your_class_name()` will format the data as a character vector (using color for emphasis) and simply call `new_pillar_shaft()`.
+#' In many cases, the implementation of `pillar_shaft.your_class_name()` will format the data as a character vector
+#' (using color for emphasis) and simply call `new_pillar_shaft()`.
 #' See `pillar:::pillar_shaft.numeric` for a code that allows changing the display depending on the available width.
 #'
 #' @param x An object
@@ -26,8 +26,7 @@
 #' @param type_sum `r lifecycle::badge("experimental")`
 #'
 #'   Override the type summary displayed at the top of the data.
-#'   This argument, if given, takes precedence over the type summary provided by
-#'   [type_sum()].
+#'   This argument, if given, takes precedence over the type summary provided by [type_sum()].
 #' @param class The name of the subclass.
 #' @param subclass Deprecated, pass the `class` argument instead.
 #' @name new_pillar_shaft
@@ -35,7 +34,7 @@
 new_pillar_shaft <- function(x, ..., width = NULL, min_width = width,
                              type_sum = NULL, class = NULL, subclass = NULL) {
   if (!is.null(subclass)) {
-    deprecate_soft("1.4.0", "pillar::new_pillar_shaft(subclass = )", "new_pillar_shaft(class = )")
+    deprecate_stop("1.4.0", "pillar::new_pillar_shaft(subclass = )", "new_pillar_shaft(class = )")
     class <- subclass
   }
 
@@ -57,11 +56,10 @@ new_pillar_shaft <- function(x, ..., width = NULL, min_width = width,
 #' Column data
 #'
 #' Internal class for formatting the data for a column.
-#' `pillar_shaft()` is a coercion method that must be implemented
-#' for your data type to display it in a tibble.
+#' `pillar_shaft()` is a coercion method that must be implemented for your data type to display it in a tibble.
 #'
 #' @param x A vector to format
-#' @inheritParams ellipsis::dots_used
+#' @inheritParams rlang::args_dots_used
 #' @export
 #' @examples
 #' pillar_shaft(1:3)
@@ -89,8 +87,8 @@ pillar_shaft.pillar_empty_col <- function(x, ...) {
 print.pillar_shaft <- function(x, width = NULL, ...) {
   #' @description
   #' This class comes with a default method for [print()] that calls [format()].
-  #' If `print()` is called without `width` argument, the natural width will be
-  #' used when calling `format()`.
+  #' If `print()` is called without `width` argument,
+  #' the natural width will be used when calling `format()`.
   #' Usually there's no need to implement this method for your subclass.
   if (is.null(width)) width <- get_width(x)
   print(format(x, width = width, ...))
@@ -100,8 +98,7 @@ print.pillar_shaft <- function(x, width = NULL, ...) {
 #' @rdname pillar_shaft
 format.pillar_shaft <- function(x, width, ...) {
   #' @description
-  #' Your subclass must implement `format()`, the default implementation just
-  #' raises an error.
+  #' Your subclass must implement `format()`, the default implementation just raises an error.
   #' Your `format()` method can assume a valid value for the `width` argument.
   stop("Please implement a format() method for class ", class(x)[[1]], call. = FALSE)
 }
@@ -149,7 +146,14 @@ pillar_shaft_number_attr <- function(data, pillar_attr, sigfig = NULL) {
   )
 }
 
-pillar_shaft_number <- function(x, sigfig, digits, notation, fixed_exponent, extra_sigfig) {
+pillar_shaft_number <- function(
+  x,
+  sigfig = NULL,
+  digits = NULL,
+  notation = NULL,
+  fixed_exponent = NULL,
+  extra_sigfig = NULL
+) {
   if (!is.null(digits)) {
     if (!is.numeric(digits) || length(digits) != 1) {
       abort("`digits` must be a number.")
@@ -277,7 +281,13 @@ pillar_shaft.POSIXt <- function(x, ...) {
   date <- format(x, format = "%Y-%m-%d")
   time <- format(x, format = "%H:%M:%OS")
 
-  datetime <- paste0(date, " ", style_subtle(time))
+  # R < 4.3 don't support is.finite() for POSIXlt
+  time_styled <- paste0(" ", style_subtle(time))
+  if (inherits(x, "POSIXct")) {
+    time_styled[!is.finite(x)] <- ""
+  }
+
+  datetime <- paste0(date, time_styled)
   datetime[is.na(x)] <- NA
 
   new_pillar_shaft_simple(datetime, width = width, align = "left")
@@ -299,8 +309,10 @@ pillar_shaft.character <- function(x, ..., min_width = NULL) {
   # Add subtle quotes if necessary
   needs_quotes <- which(is_ambiguous_string(x))
   if (has_length(needs_quotes)) {
-    out[needs_quotes] <- gsub('"', '\\"', x[needs_quotes], fixed = TRUE)
-    out[!is.na(x)] <- paste0(style_subtle('"'), out[!is.na(x)], style_subtle('"'))
+    quoted <- gsub('"', '\\"', x[needs_quotes], fixed = TRUE)
+    out[needs_quotes] <- quoted
+    valid <- paste0(style_subtle('"'), out[!is.na(x)], style_subtle('"'))
+    out[!is.na(x)] <- valid
     na_indent <- 1
   } else {
     na_indent <- 0
@@ -309,6 +321,11 @@ pillar_shaft.character <- function(x, ..., min_width = NULL) {
   # determine width based on width of characters in the vector
   if (is.null(min_chars)) {
     min_chars <- get_pillar_option_min_chars()
+  }
+
+  if (isS4(out)) {
+    # Remove S4 bit:
+    out <- unclass(out)[seq_along(out)]
   }
 
   pillar_shaft(as_glue(out), ..., min_width = min_chars, na_indent = na_indent, shorten = pillar_attr$shorten)
@@ -320,12 +337,14 @@ pillar_shaft.character <- function(x, ..., min_width = NULL) {
 pillar_shaft.glue <- function(x, ..., min_width = NULL, na_indent = 0L, shorten = NULL) {
   min_width <- max(min_width, 3L)
   width <- get_max_extent(x)
+  na <- pillar_na(use_brackets_if_no_color = TRUE)
+  force(na_indent)
 
   new_pillar_shaft_simple(
     x,
     width = width, align = "left", min_width = min(width, min_width),
-    na = pillar_na(use_brackets_if_no_color = TRUE),
-    na_indent = na_indent,
+    na = na,
+    na_indent = if (width > get_extent(na)) na_indent else 0,
     shorten = shorten
   )
 }
@@ -350,7 +369,7 @@ pillar_shaft.list <- function(x, ...) {
     width = width,
     align = "left",
     min_width = min_width,
-    short_formatted = short_formatted
+    short_formatted = style_list(short_formatted)
   )
 }
 

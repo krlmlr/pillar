@@ -15,31 +15,34 @@ format_type_sum(x, width, ...)
 \arguments{
 \item{x}{A return value from \code{type_sum()}}
 
-\item{width}{The desired total width. If the returned string still is
-wider, it will be trimmed. Can be \code{NULL}.}
+\item{width}{The desired total width.
+If the returned string still is wider, it will be trimmed.
+Can be \code{NULL}.}
 
 \item{...}{Arguments passed to methods.}
 }
 \description{
-Called on values returned from \code{\link[=type_sum]{type_sum()}} for defining the description
-in the capital.
+Called on values returned from \code{\link[=type_sum]{type_sum()}} for defining the description in the capital.
 }
 \details{
 Two methods are implemented by default for this generic: the default method,
 and the method for the \code{"AsIs"} class.
-Return \code{I("type")} from your \code{\link[=type_sum]{type_sum()}} implementation to format the type
-without angle brackets.
+Return \code{I("type")} from your \code{\link[=type_sum]{type_sum()}} implementation to format the type without angle brackets.
 For even more control over the formatting, implement your own method.
 }
 \examples{
 # Default method: show the type with angle brackets
-format_type_sum(1, NULL)
+writeLines(format_type_sum("dbl", width = NULL))
 pillar(1)
 
 # AsIs method: show the type without angle brackets
-type_sum.accel <- function(x) {
+type_sum.accel <- function(x, ...) {
   I("kg m/s^2")
 }
+
+# Typically done through NAMESPACE
+# (perhaps with an @export directive in roxygen2)
+registerS3method("type_sum", "accel", type_sum.accel)
 
 accel <- structure(9.81, class = "accel")
 pillar(accel)

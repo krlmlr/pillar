@@ -7,15 +7,16 @@
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}}
 
-Formats tabular data in columns or rows
-using the full range of colours provided by modern terminals.
+Formats tabular data in columns or rows using the full range of colours provided by modern terminals.
 Provides various generics for making every aspect of the display customizable.
 }
 \examples{
+\dontshow{if (rlang::is_installed("tibble")) withAutoprint(\{ # examplesIf}
 pillar(1:3)
 pillar(c(1, 2, 3))
 pillar(factor(letters[1:3]), title = "letters")
 tbl_format_setup(tibble::as_tibble(mtcars), width = 60)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \itemize{
@@ -25,10 +26,11 @@ tbl_format_setup(tibble::as_tibble(mtcars), width = 60)
 }
 }
 \author{
-\strong{Maintainer}: Kirill Müller \email{krlmlr+r@mailbox.org}
+\strong{Maintainer}: Kirill Müller \email{kirill@cynkra.com} (\href{https://orcid.org/0000-0002-1416-3412}{ORCID})
 
 Authors:
 \itemize{
+  \item Kirill Müller \email{kirill@cynkra.com} (\href{https://orcid.org/0000-0002-1416-3412}{ORCID})
   \item Hadley Wickham
 }
 

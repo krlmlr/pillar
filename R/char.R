@@ -26,6 +26,13 @@ char <- function(x, ..., min_chars = NULL,
 }
 
 #' @export
+vec_ptype_full.pillar_char <- function(x, ...) {
+  # No longer inherited in vctrs > 0.4.1,
+  # https://github.com/r-lib/vctrs/pull/1571
+  format(attr(x, "pillar", exact = TRUE))
+}
+
+#' @export
 vec_ptype_abbr.pillar_char <- function(x, ...) {
   pillar_attr <- attr(x, "pillar", exact = TRUE)
 
@@ -144,5 +151,7 @@ vec_cast.character.pillar_char <- function(x, to, ...) {
 }
 #' @export
 vec_cast.pillar_char.character <- function(x, to, ...) {
-  vec_restore(vec_proxy(x), to)
+  out <- char(x)
+  attr(out, "pillar") <- attr(to, "pillar")
+  out
 }

@@ -1,9 +1,8 @@
 # nocov start - zzz.R
 
 #' @import rlang
-#' @import ellipsis
+#' @import lifecycle
 #' @importFrom glue as_glue
-#' @importFrom lifecycle deprecate_soft deprecate_stop
 #' @importFrom vctrs data_frame
 #' @importFrom vctrs new_data_frame
 #' @importFrom vctrs new_list_of
@@ -34,7 +33,7 @@
 #' @importFrom vctrs vec_restore
 #' @importFrom vctrs vec_size
 #' @importFrom vctrs vec_slice
-#' @importFrom crayon black
+#' @importFrom cli symbol ansi_strwrap
 NULL
 
 # nolint start
@@ -59,11 +58,6 @@ NULL
     # activate_debugme()
     debugme::debugme()
     debug_info()
-  }
-
-  # https://github.com/r-lib/pkgdown/issues/1540
-  if (Sys.getenv("IN_PKGDOWN") != "") {
-    s3_register("pillar::type_sum", "accel")
   }
 
   invisible()

@@ -59,6 +59,12 @@
       $extra_cols
       list()
       
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
+      
     Code
       ctl_colonnade(list(a = 1:3))
     Output
@@ -71,6 +77,12 @@
       
       $extra_cols
       list()
+      
+      $abbrev_cols
+      character(0)
+      
+      $abbrev_col_idxs
+      numeric(0)
       
 
 # body: output for wide characters

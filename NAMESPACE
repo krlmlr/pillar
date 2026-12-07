@@ -3,6 +3,7 @@
 S3method(as_tbl,data.frame)
 S3method(ctl_new_pillar,tbl)
 S3method(ctl_new_pillar_list,tbl)
+S3method(ctl_new_rowid_pillar,tbl)
 S3method(extra_cols,pillar_squeezed_colonnade)
 S3method(format,pillar)
 S3method(format,pillar_1e)
@@ -75,6 +76,8 @@ S3method(tbl_format_footer,tbl)
 S3method(tbl_format_header,pillar_tbl_format_setup)
 S3method(tbl_format_header,tbl)
 S3method(tbl_format_setup,tbl)
+S3method(tbl_nrow,data.frame)
+S3method(tbl_nrow,tbl)
 S3method(tbl_sum,default)
 S3method(tbl_sum,tbl)
 S3method(type_sum,Surv)
@@ -108,12 +111,15 @@ S3method(vec_ptype2,pillar_num.pillar_num)
 S3method(vec_ptype_abbr,pillar_char)
 S3method(vec_ptype_abbr,pillar_empty_col)
 S3method(vec_ptype_abbr,pillar_num)
+S3method(vec_ptype_full,pillar_char)
+S3method(vec_ptype_full,pillar_num)
 S3method(vec_ptype_full,pillar_vctr)
 export(align)
 export(char)
 export(colonnade)
 export(ctl_new_pillar)
 export(ctl_new_pillar_list)
+export(ctl_new_rowid_pillar)
 export(dim_desc)
 export(expect_known_display)
 export(extra_cols)
@@ -151,46 +157,52 @@ export(tbl_format_body)
 export(tbl_format_footer)
 export(tbl_format_header)
 export(tbl_format_setup)
+export(tbl_nrow)
 export(tbl_sum)
 export(type_sum)
-import(ellipsis)
+import(lifecycle)
 import(rlang)
-importFrom(crayon,black)
-importFrom(fansi,strip_sgr)
-importFrom(fansi,substr2_ctl)
+importFrom(cli,
+  ansi_strip,
+  ansi_strwrap,
+  ansi_substr,
+  symbol,
+  utf8_nchar
+)
 importFrom(glue,as_glue)
-importFrom(lifecycle,deprecate_soft)
-importFrom(lifecycle,deprecate_stop)
-importFrom(utf8,utf8_width)
-importFrom(utils,head)
-importFrom(utils,str)
-importFrom(vctrs,data_frame)
-importFrom(vctrs,new_data_frame)
-importFrom(vctrs,new_list_of)
-importFrom(vctrs,new_vctr)
-importFrom(vctrs,obj_print_data)
-importFrom(vctrs,obj_print_footer)
-importFrom(vctrs,obj_print_header)
-importFrom(vctrs,unspecified)
-importFrom(vctrs,vec_arith)
-importFrom(vctrs,vec_arith.numeric)
-importFrom(vctrs,vec_arith_base)
-importFrom(vctrs,vec_assert)
-importFrom(vctrs,vec_c)
-importFrom(vctrs,vec_cast)
-importFrom(vctrs,vec_cast.double)
-importFrom(vctrs,vec_cast.integer)
-importFrom(vctrs,vec_data)
-importFrom(vctrs,vec_is)
-importFrom(vctrs,vec_math)
-importFrom(vctrs,vec_math_base)
-importFrom(vctrs,vec_proxy)
-importFrom(vctrs,vec_proxy_compare)
-importFrom(vctrs,vec_proxy_order)
-importFrom(vctrs,vec_ptype2)
-importFrom(vctrs,vec_ptype_abbr)
-importFrom(vctrs,vec_ptype_full)
-importFrom(vctrs,vec_rbind)
-importFrom(vctrs,vec_restore)
-importFrom(vctrs,vec_size)
-importFrom(vctrs,vec_slice)
+importFrom(utils,
+  head,
+  str
+)
+importFrom(vctrs,
+  data_frame,
+  new_data_frame,
+  new_list_of,
+  new_vctr,
+  obj_print_data,
+  obj_print_footer,
+  obj_print_header,
+  unspecified,
+  vec_arith,
+  vec_arith.numeric,
+  vec_arith_base,
+  vec_assert,
+  vec_c,
+  vec_cast,
+  vec_cast.double,
+  vec_cast.integer,
+  vec_data,
+  vec_is,
+  vec_math,
+  vec_math_base,
+  vec_proxy,
+  vec_proxy_compare,
+  vec_proxy_order,
+  vec_ptype2,
+  vec_ptype_abbr,
+  vec_ptype_full,
+  vec_rbind,
+  vec_restore,
+  vec_size,
+  vec_slice
+)

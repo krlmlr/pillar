@@ -8,19 +8,17 @@
 #' The `pillar()` constructor uses `title`, `type`, and `data`.
 #'
 #' - `title` via [new_pillar_title()]
-#' - `type` via [new_pillar_type()], which calls [type_sum()]
-#'   internally
+#' - `type` via [new_pillar_type()], which calls [type_sum()] internally
 #' - `data` via [pillar_shaft()]
 #'
 #' All components are formatted via [format()] when displaying the pillar.
 #' A `width` argument is passed to each `format()` call.
 #'
-#' As of pillar 1.5.0, `pillar()` returns `NULL` if the width is insufficient
-#' to display the data.
+#' As of pillar 1.5.0, `pillar()` returns `NULL` if the width is insufficient to display the data.
 #'
 #' @param x A vector to format.
-#' @param title An optional title for the column. The title will be
-#'   used "as is", no quoting will be applied.
+#' @param title An optional title for the column.
+#'   The title will be used "as is", no quoting will be applied.
 #' @param width Default width, optional.
 #' @param ... Passed on to [pillar_shaft()].
 #' @export
@@ -83,8 +81,8 @@ pillar_from_shaft <- function(title, type, data, width) {
 
   data_component <- new_pillar_component(list(data), width = data_width, min_width = data_min_width)
 
-  # The type is taken either from the shaft (e.g. in the case of num() with
-  # common exponents) or from the type provided by the caller
+  # The type is taken either from the shaft (e.g. in the case of num() with common exponents)
+  # or from the type provided by the caller
   shaft_type <- attr(data, "type", exact = TRUE)
   if (!is.null(shaft_type)) {
     type <- shaft_type
@@ -92,8 +90,7 @@ pillar_from_shaft <- function(title, type, data, width) {
     force(type)
   }
 
-  # Delay querying width of type until it is decided if we take the type_sum
-  # from the data or from the argument provided
+  # Delay querying width of type until it is decided if we take the type_sum from the data or from the argument provided
   if (get_min_width(type) > my_width) {
     "!!!!!DEBUG Early exit, (`v(get_min_width(type))`) > (`v(my_width)`)"
     return(NULL)
@@ -107,21 +104,6 @@ pillar_from_shaft <- function(title, type, data, width) {
     ),
     width = width
   )
-}
-
-rowidformat2 <- function(data, names, has_star) {
-  empty_component <- pillar_component(set_width("", 0))
-  out <- map(set_names(names), function(.x) empty_component)
-
-  if ("type" %in% names) {
-    out$type <- pillar_component(rif_type(has_star))
-  }
-
-  if ("data" %in% names) {
-    out$data <- pillar_component(data)
-  }
-
-  new_pillar(out, width = get_width(data))
 }
 
 #' Construct a custom pillar object
@@ -138,12 +120,11 @@ rowidformat2 <- function(data, names, has_star) {
 #' If your tibble subclass needs more or different components in its pillars,
 #' override or extend [ctl_new_pillar()] and perhaps [ctl_new_pillar_list()].
 #'
-#' @inheritParams ellipsis::dots_empty
+#' @inheritParams rlang::args_dots_empty
 #' @inheritParams pillar
 #' @param components A named list of components constructed with [pillar_component()].
 #' @param class Name of subclass.
-#' @param extra For compound pillars, indicate the names or indices of the
-#'   sub-pillars that could not be shown due to width constraints.
+#' @param extra Deprecated.
 #'
 #' @export
 #' @examples
@@ -161,8 +142,13 @@ rowidformat2 <- function(data, names, has_star) {
 #'   lines = new_pillar_component(list(lines("=")), width = 1)
 #' ))
 new_pillar <- function(components, ..., width = NULL, class = NULL,
-                       extra = NULL) {
+                       extra = deprecated()) {
   "!!!!DEBUG new_pillar(`v(width)`, `v(class)`)"
+
+  if (is_present(extra)) {
+    # Signal the deprecation to the user
+    deprecate_warn("1.7.0", "pillar::new_pillar(extra = )")
+  }
 
   check_dots_empty()
   if (length(components) > 0 && !is_named(components)) {
@@ -172,8 +158,7 @@ new_pillar <- function(components, ..., width = NULL, class = NULL,
   structure(
     components,
     width = width,
-    class = c(class, "pillar"),
-    extra = extra
+    class = c(class, "pillar")
   )
 }
 
@@ -184,8 +169,7 @@ format.pillar <- function(x, width = NULL, ...) {
   }
 
   if (is.null(width)) {
-    widths <- pillar_get_widths(x)
-    width <- sum(widths) + length(widths) - 1L
+    width <- pillar_get_width(x)
   }
 
   as_glue(pillar_format_parts_2(x, width)$aligned)
