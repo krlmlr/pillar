@@ -4,13 +4,26 @@
 #'
 #' All options are available via the `pillar_options` list.
 #' The elements of this list are combined getter/setter functions,
-#' named like the option without the `pillar.` prefix.
-#' Calling a function without arguments returns the current value.
-#' Calling it with an argument sets the option and returns the old value, invisibly.
-#' Setting `local = TRUE` sets the option for the duration of the current stack frame via [rlang::local_options()].
+#' named like the option without the `pillar.` prefix,
+#' with the signature `function(value, local = FALSE, env = caller_env())`.
+#' Calling a function without arguments returns the current value,
+#' or the default if the option is unset.
+#' Calling it with `value` sets the option and invisibly returns its previous raw value,
+#' which is `NULL` if the option was unset, even if the getter reported a default.
+#' Passing `NULL` unsets the option,
+#' so passing the returned value back restores the previous state.
+#' With `local = TRUE`, the option is set via [rlang::local_options()]
+#' and restored when the caller's frame, or the frame given by `env`, exits.
+#' `local` cannot be given without `value`.
 #'
 #' These options can also be set via [options()] and queried via [getOption()].
-#' Example: for an option `pillar.foo`, `pillar_options$foo(value)` is equivalent to `options(pillar.foo = value)`.
+#' Example: for an option `pillar.foo`, `pillar_options$foo(value)` sets the same option as `options(pillar.foo = value)`,
+#' but returns the bare previous value instead of a list.
+#' Some accessors also validate the value when setting or getting:
+#' an invalid value is replaced by the default, with a message.
+#'
+#' `pillar_options` is not meant to be modified:
+#' assigning into it creates a copy and does not affect pillar.
 #'
 #' @format A named list of functions, one for each option.
 #' @export
@@ -34,7 +47,8 @@
 #' # Query the current value via the accessor:
 #' pillar_options$sigfig()
 #'
-#' # Set via the accessor, the old value is returned invisibly:
+#' # Set via the accessor, the previous value is returned invisibly,
+#' # `NULL` if the option was unset:
 #' old_sigfig <- pillar_options$sigfig(6)
 #' df
 #'

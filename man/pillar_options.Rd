@@ -15,13 +15,26 @@ Options that affect display of tibble-like output.
 \details{
 All options are available via the \code{pillar_options} list.
 The elements of this list are combined getter/setter functions,
-named like the option without the \code{pillar.} prefix.
-Calling a function without arguments returns the current value.
-Calling it with an argument sets the option and returns the old value, invisibly.
-Setting \code{local = TRUE} sets the option for the duration of the current stack frame via \code{\link[rlang:local_options]{rlang::local_options()}}.
+named like the option without the \code{pillar.} prefix,
+with the signature \verb{function(value, local = FALSE, env = caller_env())}.
+Calling a function without arguments returns the current value,
+or the default if the option is unset.
+Calling it with \code{value} sets the option and invisibly returns its previous raw value,
+which is \code{NULL} if the option was unset, even if the getter reported a default.
+Passing \code{NULL} unsets the option,
+so passing the returned value back restores the previous state.
+With \code{local = TRUE}, the option is set via \code{\link[rlang:local_options]{rlang::local_options()}}
+and restored when the caller's frame, or the frame given by \code{env}, exits.
+\code{local} cannot be given without \code{value}.
 
 These options can also be set via \code{\link[=options]{options()}} and queried via \code{\link[=getOption]{getOption()}}.
-Example: for an option \code{pillar.foo}, \code{pillar_options$foo(value)} is equivalent to \code{options(pillar.foo = value)}.
+Example: for an option \code{pillar.foo}, \code{pillar_options$foo(value)} sets the same option as \code{options(pillar.foo = value)},
+but returns the bare previous value instead of a list.
+Some accessors also validate the value when setting or getting:
+an invalid value is replaced by the default, with a message.
+
+\code{pillar_options} is not meant to be modified:
+assigning into it creates a copy and does not affect pillar.
 }
 \section{Options for the pillar package}{
 
@@ -100,7 +113,8 @@ df
 # Query the current value via the accessor:
 pillar_options$sigfig()
 
-# Set via the accessor, the old value is returned invisibly:
+# Set via the accessor, the previous value is returned invisibly,
+# `NULL` if the option was unset:
 old_sigfig <- pillar_options$sigfig(6)
 df
 
