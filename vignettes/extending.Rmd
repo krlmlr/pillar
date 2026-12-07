@@ -57,7 +57,7 @@ In a package, a method for one of pillar's generics only takes effect if it is r
 A method that is merely defined in the package is silently ignored, and the default output is printed.
 
 With roxygen2 and pillar listed in the `Imports` field of the `DESCRIPTION` file, import the generic and export the method.
-This generates the directives `importFrom(pillar, tbl_sum)` and `S3method(tbl_sum, my_subclass)`.
+After `devtools::document()`, the `NAMESPACE` file contains the directives `importFrom(pillar, tbl_sum)` and `S3method(tbl_sum, my_subclass)`.
 
 ```{r eval = FALSE}
 #' @importFrom pillar tbl_sum
@@ -68,7 +68,10 @@ tbl_sum.my_subclass <- function(x, ...) {
 ```
 
 Alternatively, use `@exportS3Method` to register the method without importing the generic.
-This generates the directive `S3method(pillar::tbl_sum, my_subclass)`.
+After `devtools::document()`, the `NAMESPACE` file contains the directive `S3method(pillar::tbl_sum, my_subclass)`.
+This fits a package that lists pillar in the `Suggests` field: the method is registered when pillar is loaded.
+With pillar in `Imports` and nothing else imported from it,
+`R CMD check` reports the note "Namespace in Imports field not imported from: 'pillar'".
 
 ```{r eval = FALSE}
 #' @exportS3Method pillar::tbl_sum
