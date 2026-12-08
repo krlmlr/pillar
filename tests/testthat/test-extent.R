@@ -4,8 +4,15 @@ test_that("`get_extent()` snapshot test", {
   expect_snapshot({
     get_extent(c("a", "abc", ""))
     get_extent(style_bold("abc"))
-    get_extent("\u6210\u4ea4")
     get_extent(NA_character_)
+  })
+})
+
+test_that("`get_extent()` snapshot test for wide characters", {
+  skip_if(!l10n_info()$`UTF-8`)
+
+  expect_snapshot({
+    get_extent("\u6210\u4ea4")
   })
 })
 

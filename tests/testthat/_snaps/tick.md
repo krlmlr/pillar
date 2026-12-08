@@ -5,10 +5,6 @@
     Output
       [1] "abc"
     Code
-      format_title("abcdef", 4)
-    Output
-      [1] "ab~˟"
-    Code
       format_title("abcdef", 4, footnote = FALSE)
     Output
       [1] "abc~"
@@ -20,6 +16,13 @@
       format_title(c("a", "abc"), Inf)
     Output
       [1] "a  " "abc"
+
+# `format_title()` snapshot test for the footnote mark
+
+    Code
+      format_title("abcdef", 4)
+    Output
+      [1] "ab~˟"
 
 # `tick_names_if_needed()` snapshot test
 

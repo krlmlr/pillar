@@ -122,6 +122,13 @@
     Output
       [1] "a <int>"
     Code
+      format_abbrev("x", title = "a b", space = "_")
+    Output
+      [1] "a b_<chr>"
+
+# `format_abbrev()` snapshot test for a non-breaking space
+
+    Code
       format_abbrev("x", title = "a b", space = " ")
     Output
       [1] "a b <chr>"

@@ -111,10 +111,6 @@
       str_add_ellipsis_untick("`a b`", 5L, 4)
     Output
       [1] "a b~"
-    Code
-      sub("˟$", "<footnote>", str_add_ellipsis_untick("abcdef", 6L, 4, footnote = TRUE))
-    Output
-      [1] "ab~<footnote>"
 
 ---
 
@@ -123,6 +119,13 @@
     Condition
       Error in `str_add_ellipsis_untick()`:
       ! str_width > width is not TRUE
+
+# `str_add_ellipsis_untick()` snapshot test for the footnote mark
+
+    Code
+      str_add_ellipsis_untick("abcdef", 6L, 4, footnote = TRUE)
+    Output
+      [1] "ab~˟"
 
 # `paste_with_space_if_needed()` snapshot test
 

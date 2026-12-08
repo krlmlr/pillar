@@ -9,13 +9,16 @@
     Output
       [1] 3
     Code
-      get_extent("成交")
-    Output
-      [1] 4
-    Code
       get_extent(NA_character_)
     Output
       [1] 2
+
+# `get_extent()` snapshot test for wide characters
+
+    Code
+      get_extent("成交")
+    Output
+      [1] 4
 
 # `get_max_extent()` snapshot test
 

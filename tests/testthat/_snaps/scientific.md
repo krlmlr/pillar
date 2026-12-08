@@ -1,13 +1,20 @@
 # `format_exp()` snapshot test
 
     Code
-      format_exp(c(3L, -6L, NA), si = TRUE)
+      format_exp(c(3L, 6L, NA), si = TRUE)
     Output
-      [1] "k" "µ" " "
+      [1] "k" "M" " "
     Code
       format_exp(c(3L, -6L, NA), si = FALSE)
     Output
       [1] "e+3" "e-6" "   "
+
+# `format_exp()` snapshot test for the micro prefix
+
+    Code
+      format_exp(c(3L, -6L, NA), si = TRUE)
+    Output
+      [1] "k" "µ" " "
 
 # `si()` snapshot test
 

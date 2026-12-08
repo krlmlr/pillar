@@ -2,8 +2,16 @@
 
 test_that("`format_exp()` snapshot test", {
   expect_snapshot({
-    format_exp(c(3L, -6L, NA), si = TRUE)
+    format_exp(c(3L, 6L, NA), si = TRUE)
     format_exp(c(3L, -6L, NA), si = FALSE)
+  })
+})
+
+test_that("`format_exp()` snapshot test for the micro prefix", {
+  skip_if(!l10n_info()$`UTF-8`)
+
+  expect_snapshot({
+    format_exp(c(3L, -6L, NA), si = TRUE)
   })
 })
 

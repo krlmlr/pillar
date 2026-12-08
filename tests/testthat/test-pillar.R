@@ -69,6 +69,14 @@ test_that("`format_abbrev()` snapshot test", {
   expect_snapshot({
     format_abbrev(1:3)
     format_abbrev(1:3, title = "a")
+    format_abbrev("x", title = "a b", space = "_")
+  })
+})
+
+test_that("`format_abbrev()` snapshot test for a non-breaking space", {
+  skip_if(!l10n_info()$`UTF-8`)
+
+  expect_snapshot({
     format_abbrev("x", title = "a b", space = "\u00a0")
   })
 })

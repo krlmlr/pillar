@@ -3,10 +3,17 @@
 test_that("`format_title()` snapshot test", {
   expect_snapshot({
     format_title("abc", Inf)
-    format_title("abcdef", 4)
     format_title("abcdef", 4, footnote = FALSE)
     format_title("`a b c d`", 5, footnote = FALSE)
     format_title(c("a", "abc"), Inf)
+  })
+})
+
+test_that("`format_title()` snapshot test for the footnote mark", {
+  skip_if(!l10n_info()$`UTF-8`)
+
+  expect_snapshot({
+    format_title("abcdef", 4)
   })
 })
 

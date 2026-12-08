@@ -64,10 +64,17 @@ test_that("`str_add_ellipsis_untick()` snapshot test", {
     str_add_ellipsis_untick("abcdef", 6L, 4)
     str_add_ellipsis_untick("`a b c`", 7L, 4)
     str_add_ellipsis_untick("`a b`", 5L, 4)
-    sub("\u02df$", "<footnote>", str_add_ellipsis_untick("abcdef", 6L, 4, footnote = TRUE))
   })
   expect_snapshot(error = TRUE, {
     str_add_ellipsis_untick("abc", 3L, 4)
+  })
+})
+
+test_that("`str_add_ellipsis_untick()` snapshot test for the footnote mark", {
+  skip_if(!l10n_info()$`UTF-8`)
+
+  expect_snapshot({
+    str_add_ellipsis_untick("abcdef", 6L, 4, footnote = TRUE)
   })
 })
 
