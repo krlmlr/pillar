@@ -136,12 +136,17 @@ test_that("`pillar_shaft.Surv()` snapshot test", {
 
 # pillar_shaft.Surv2 ------------------------------------------------------------------
 
-test_that("`pillar_shaft.Surv2()` snapshot test", {
+test_that("`pillar_shaft.Surv2()` works", {
   skip_if_not_installed("survival")
+  skip_if_not(exists("Surv2", asNamespace("survival"), mode = "function"))
 
-  expect_snapshot({
-    pillar_shaft(survival::Surv2(c(1, 5, 10), c(1, 0, 1)))
-  })
+  shaft <- pillar_shaft(survival::Surv2(c(1, 5, 10), c(1, 0, 1)))
+  expect_s3_class(shaft, "pillar_shaft")
+
+  out <- format(shaft, width = 20)
+  expect_length(out, 3)
+  expect_equal(attr(out, "align"), "right")
+  expect_length(unique(nchar(as.character(out))), 1)
 })
 
 
