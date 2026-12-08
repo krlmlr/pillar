@@ -36,7 +36,7 @@ writeLines(format_type_sum("dbl", width = NULL))
 pillar(1)
 
 # AsIs method: show the type without angle brackets
-type_sum.accel <- function(x) {
+type_sum.accel <- function(x, ...) {
   I("kg m/s^2")
 }
 
