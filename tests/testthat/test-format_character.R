@@ -164,22 +164,6 @@ test_that("escape sequences next to wide and combined characters are never cut",
     )
   )
 
-  # Emoji with modifier
-  x <- "\U0001f44d\U0001f3fd\nabc\t\U0001f44d\U0001f3fd"
-  thumb <- "\U0001f44d\U0001f3fd"
-  expect_equal(
-    shorten(x, "back", 1:5),
-    c("\u2026", "\"\u2026", paste0("\"", thumb, c("\u2026", "\u2026", "\\n\u2026")))
-  )
-  expect_equal(
-    shorten(x, "front", c(5, 7)),
-    paste0("\u2026", c("", "\\t"), thumb, "\"")
-  )
-  expect_equal(
-    shorten(x, "mid", c(5, 9)),
-    paste0("\"", thumb, c("\u2026", paste0("\\n\u2026", thumb, "\"")))
-  )
-
   # Wide character
   x <- "\u65e5\nabc\t\u65e5"
   expect_equal(
@@ -194,6 +178,87 @@ test_that("escape sequences next to wide and combined characters are never cut",
     shorten(x, "mid", c(5, 9)),
     c("\"\u65e5\u2026", "\"\u65e5\\n\u2026\u65e5\"")
   )
+})
+
+test_that("escape sequences next to emoji with modifiers are never cut", {
+  # On Windows, utf8::utf8_encode() escapes every code point above U+FFFF
+  # (the flag UTF8LITE_ESCAPE_EXTENDED in its src/utf8_encode.c).
+  # The emoji and its modifier are then two escape sequences of ten characters each,
+  # which do not fit in the widths below and are dropped as a whole.
+  # The block after this one covers that case.
+  skip_on_os("windows")
+
+  local_utf8()
+  shorten <- function(x, shorten, width) {
+    map_chr(width, function(width) {
+      shaft <- pillar_shaft(char(x, shorten = shorten))
+      trimws(format(format(shaft, width = width)), "right")
+    })
+  }
+
+  x <- "\U0001f44d\U0001f3fd\nabc\t\U0001f44d\U0001f3fd"
+  thumb <- "\U0001f44d\U0001f3fd"
+  expect_equal(
+    shorten(x, "back", 1:5),
+    c("\u2026", "\"\u2026", paste0("\"", thumb, c("\u2026", "\u2026", "\\n\u2026")))
+  )
+  expect_equal(
+    shorten(x, "front", c(5, 7)),
+    paste0("\u2026", c("", "\\t"), thumb, "\"")
+  )
+  expect_equal(
+    shorten(x, "mid", c(5, 9)),
+    paste0("\"", thumb, c("\u2026", paste0("\\n\u2026", thumb, "\"")))
+  )
+})
+
+test_that("shortened strings keep whole escape sequences on all platforms", {
+  local_utf8()
+  shorten <- function(x, shorten, width) {
+    map_chr(width, function(width) {
+      shaft <- pillar_shaft(char(x, shorten = shorten))
+      trimws(format(format(shaft, width = width)), "right")
+    })
+  }
+
+  # Splits at the ellipsis and compares both parts with the full string,
+  # cut only between its tokens: an escape sequence or a single character.
+  # This holds no matter which characters the platform escapes.
+  expect_escapes_intact <- function(x, mode) {
+    full <- shorten(x, mode, 100)
+    token <- "\\\\(?:u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|x[0-9a-fA-F]{2}|.)|."
+    tokens <- regmatches(full, gregexpr(token, full, perl = TRUE))[[1]]
+    expect_equal(paste(tokens, collapse = ""), full)
+    heads <- c("", Reduce(paste0, tokens, accumulate = TRUE))
+    tails <- c("", Reduce(paste0, tokens, accumulate = TRUE, right = TRUE))
+
+    width <- seq_len(get_extent(full) + 1L)
+    out <- shorten(x, mode, width)
+    # Cut positions count characters, not columns, with or without escape handling,
+    # so only a result without wide characters is known to fit.
+    if (!grepl("[^ -~]", full)) {
+      expect_true(all(get_extent(out) <= width))
+    }
+    expect_equal(out[get_extent(full) + 0:1], c(full, full))
+
+    short <- out[out != full]
+    at <- regexpr("\u2026", short, fixed = TRUE)
+    expect_true(all(at > 0))
+    expect_true(all(substr(short, 1, at - 1) %in% heads))
+    expect_true(all(substr(short, at + 1, nchar(short)) %in% tails))
+  }
+
+  invalid <- rawToChar(as.raw(c(0x61, 0xff, 0x62)))
+  Encoding(invalid) <- "UTF-8"
+
+  for (mode in c("back", "front", "mid")) {
+    # Emoji with modifier, escaped on Windows only
+    expect_escapes_intact("\U0001f44d\U0001f3fd\nabc\t\U0001f44d\U0001f3fd", mode)
+    expect_escapes_intact("e\u0301\nabc\te\u0301", mode)
+    expect_escapes_intact("\u65e5\nabc\t\u65e5", mode)
+    expect_escapes_intact("a\U0010ffff\u0001b", mode)
+    expect_escapes_intact(invalid, mode)
+  }
 })
 
 test_that("long escape sequences are never cut", {
@@ -229,8 +294,11 @@ test_that("long escape sequences are never cut", {
   )
   expect_equal(shorten(x, "mid", 20), "\"a\\U0010ffff\\u0001b\"")
 
-  # Invalid UTF-8 is shown as bytes
-  x <- "a\xffb"
+  # Invalid UTF-8 is shown as bytes.
+  # The mark is needed on Windows, where utf8 translates a string in the native encoding
+  # with the system's conversion, which replaces the invalid byte by U+FFFD.
+  x <- rawToChar(as.raw(c(0x61, 0xff, 0x62)))
+  Encoding(x) <- "UTF-8"
   expect_equal(shorten(x, "back", 8), "\"a\\xffb\"")
   expect_equal(shorten(x, "back", 3:7), paste0("\"a", c("", "", "", "", "\\xff"), "\u2026"))
   expect_equal(shorten(x, "front", 3:7), paste0("\u2026", c("", "", "", "", "\\xff"), "b\""))

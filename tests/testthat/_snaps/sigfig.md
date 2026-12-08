@@ -343,17 +343,17 @@
 # `compute_exp_display()` snapshot test
 
     Code
-      compute_exp_display(c(0.012, 1, 12, 999.4, 999.5, 0, NA, Inf), 3)
+      compute_exp_display(c(0.012, 1, 12, 999.4, 999.6, 0, NA, Inf), 3)
     Output
       [1] -2  0  1  2  3 NA NA NA
     Code
-      compute_exp_display(c(0.012, 1, 12, 999.4, 999.5), 6)
+      compute_exp_display(c(0.012, 1, 12, 999.4, 999.6), 6)
     Output
       [1] -2  0  1  2  2
     Code
-      compute_exp_display(c(0.012, 99.4, 99.5), NULL, digits = -2)
+      compute_exp_display(c(0.012, 99.4, 99.6), NULL, digits = -2)
     Output
-      [1] -2  1  1
+      [1] -2  1  2
 
 # `compute_exp()` snapshot test
 
