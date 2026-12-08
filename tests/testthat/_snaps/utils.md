@@ -97,6 +97,54 @@
     Output
       character(0)
 
+# `str_locate_escapes()` snapshot test
+
+    Code
+      str_locate_escapes(c("a\\nb", "abc", "\\u00e4\\t"))
+    Output
+      $ascii
+      [1] 1 3
+      
+      $idx
+      [1] 1 3 3
+      
+      $start
+      [1] 2 1 7
+      
+      $end
+      [1] 3 6 8
+      
+    Code
+      str_locate_escapes(c("abc", NA))
+    Output
+      NULL
+    Code
+      str_locate_escapes(character())
+    Output
+      NULL
+
+# `escape_cut_back()` snapshot test
+
+    Code
+      escape_cut_back(c(1, 2, 3, 6), esc)
+    Output
+      [1] 1 1 3 4
+    Code
+      escape_cut_back(c(1, 2, 3, 6), NULL)
+    Output
+      [1] 1 2 3 6
+
+# `escape_cut_front()` snapshot test
+
+    Code
+      escape_cut_front(c(2, 3, 4, 6), esc)
+    Output
+      [1]  2  4  4 11
+    Code
+      escape_cut_front(c(2, 3, 4, 6), NULL)
+    Output
+      [1] 2 3 4 6
+
 # `str_add_ellipsis_untick()` snapshot test
 
     Code

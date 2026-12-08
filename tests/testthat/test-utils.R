@@ -57,6 +57,41 @@ test_that("`str_add_ellipsis()` snapshot test", {
 })
 
 
+# str_locate_escapes ------------------------------------------------------------------
+
+test_that("`str_locate_escapes()` snapshot test", {
+  expect_snapshot({
+    str_locate_escapes(c("a\\nb", "abc", "\\u00e4\\t"))
+    str_locate_escapes(c("abc", NA))
+    str_locate_escapes(character())
+  })
+})
+
+
+# escape_cut_back ---------------------------------------------------------------------
+
+test_that("`escape_cut_back()` snapshot test", {
+  esc <- str_locate_escapes(rep("a\\nb\\u00e4", 4))
+
+  expect_snapshot({
+    escape_cut_back(c(1, 2, 3, 6), esc)
+    escape_cut_back(c(1, 2, 3, 6), NULL)
+  })
+})
+
+
+# escape_cut_front --------------------------------------------------------------------
+
+test_that("`escape_cut_front()` snapshot test", {
+  esc <- str_locate_escapes(rep("a\\nb\\u00e4", 4))
+
+  expect_snapshot({
+    escape_cut_front(c(2, 3, 4, 6), esc)
+    escape_cut_front(c(2, 3, 4, 6), NULL)
+  })
+})
+
+
 # str_add_ellipsis_untick -------------------------------------------------------------
 
 test_that("`str_add_ellipsis_untick()` snapshot test", {
