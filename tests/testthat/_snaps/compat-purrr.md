@@ -27,15 +27,6 @@
           a     b 
       FALSE  TRUE 
 
----
-
-    Code
-      map_mold(1:2, function(x) x > 1, character(1))
-    Condition
-      Error in `vapply()`:
-      ! values must be type 'character',
-       but FUN(X[[1]]) result is type 'logical'
-
 # `map_lgl()` snapshot test
 
     Code
@@ -199,14 +190,15 @@
       [[2]]
       [1] "a" "a" "a"
       
-
----
-
     Code
-      args_recycle(list(1:3, 1:2))
-    Condition
-      Error in `args_recycle()`:
-      ! all(lengths == 1L | lengths == n) is not TRUE
+      args_recycle(list(a = 1:2, b = 3:4))
+    Output
+      $a
+      [1] 1 2
+      
+      $b
+      [1] 3 4
+      
 
 # `pmap()` snapshot test
 
@@ -240,14 +232,11 @@
       probe(1:3, c(TRUE, FALSE, TRUE))
     Output
       [1]  TRUE FALSE  TRUE
-
----
-
     Code
-      probe(1:3, TRUE)
-    Condition
-      Error in `probe()`:
-      ! length(.p) == length(.x) is not TRUE
+      probe(list(a = 1, b = "x"), is.numeric)
+    Output
+          a     b 
+       TRUE FALSE 
 
 # `keep()` snapshot test
 

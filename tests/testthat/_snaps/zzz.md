@@ -5,13 +5,20 @@
     Message
       DEBUGME=foo,!!pillar
     Code
+      Sys.getenv("DEBUGME")
+    Output
+      [1] "foo,!!pillar"
+
+---
+
+    Code
       activate_debugme(level = 4)
     Message
-      DEBUGME=foo,,!!!!pillar
+      DEBUGME=!!!!pillar
     Code
       Sys.getenv("DEBUGME")
     Output
-      [1] "foo,,!!!!pillar"
+      [1] "!!!!pillar"
 
 # `deactivate_debugme()` snapshot test
 

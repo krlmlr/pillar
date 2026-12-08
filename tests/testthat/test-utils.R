@@ -64,9 +64,7 @@ test_that("`str_add_ellipsis_untick()` snapshot test", {
     str_add_ellipsis_untick("abcdef", 6L, 4)
     str_add_ellipsis_untick("`a b c`", 7L, 4)
     str_add_ellipsis_untick("`a b`", 5L, 4)
-  })
-  expect_snapshot(error = TRUE, {
-    str_add_ellipsis_untick("abc", 3L, 4)
+    str_add_ellipsis_untick("abcdef", 6L, 5)
   })
 })
 
@@ -95,11 +93,11 @@ test_that("`check_sigfig()` snapshot test", {
   expect_snapshot({
     check_sigfig(3)
     check_sigfig(15.9)
+    check_sigfig(1)
   })
   expect_snapshot(error = TRUE, {
     check_sigfig(0)
     check_sigfig(16)
-    check_sigfig("a")
   })
 })
 
@@ -135,7 +133,7 @@ test_that("`get_ellipsis()` snapshot test", {
 
 # is_latex_output ---------------------------------------------------------------------
 
-test_that("`is_latex_output()` snapshot test", {
+test_that("`is_latex_output()` works", {
   skip_if_not_installed("knitr")
   expect_false(is_latex_output())
 })

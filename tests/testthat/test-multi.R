@@ -155,7 +155,7 @@ test_that("`print.pillar_squeezed_colonnade()` snapshot test", {
 
 # knit_print.pillar_squeezed_colonnade ------------------------------------------------
 
-test_that("`knit_print.pillar_squeezed_colonnade()` snapshot test", {
+test_that("`knit_print.pillar_squeezed_colonnade()` works", {
   skip_if_not_installed("knitr")
   local_options(width = 80)
   x <- squeeze_impl(new_test_colonnade(list()))
@@ -166,7 +166,7 @@ test_that("`knit_print.pillar_squeezed_colonnade()` snapshot test", {
 
 # knit_print_squeezed_colonnade_tier --------------------------------------------------
 
-test_that("`knit_print_squeezed_colonnade_tier()` snapshot test", {
+test_that("`knit_print_squeezed_colonnade_tier()` works", {
   skip_if_not_installed("knitr")
 
   out <- knit_print_squeezed_colonnade_tier(list())

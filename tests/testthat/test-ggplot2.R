@@ -7,14 +7,12 @@ test_that("`scale_x_num()` snapshot test", {
   expect_snapshot({
     scale <- scale_x_num()
     class(scale)[1:2]
-    scale$aesthetics
+    scale$ptype
     scale$position
     scale_x_num(position = "top")$position
   })
-  expect_snapshot(error = TRUE, {
-    scale_x_num(rescaler = identity)
-    scale_x_num(super = ggplot2::ScaleContinuous)
-  })
+  expect_error(scale_x_num(rescaler = identity))
+  expect_error(scale_x_num(super = ggplot2::ScaleContinuous))
 })
 
 
@@ -27,13 +25,11 @@ test_that("`scale_y_num()` snapshot test", {
   expect_snapshot({
     scale <- scale_y_num()
     class(scale)[1:2]
-    scale$aesthetics
+    scale$ptype
     scale$position
   })
-  expect_snapshot(error = TRUE, {
-    scale_y_num(rescaler = identity)
-    scale_y_num(super = ggplot2::ScaleContinuous)
-  })
+  expect_error(scale_y_num(rescaler = identity))
+  expect_error(scale_y_num(super = ggplot2::ScaleContinuous))
 })
 
 

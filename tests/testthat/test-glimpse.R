@@ -35,7 +35,7 @@ test_that("`glimpse.data.frame()` snapshot test", {
 
 # glimpse.default ---------------------------------------------------------------------
 
-test_that("`glimpse.default()` snapshot test", {
+test_that("`glimpse.default()` works", {
   # The output of `str()` differs between R versions, compare with it instead of a snapshot
   x <- list(a = 1, b = list(c = "x"))
   expect_equal(

@@ -441,14 +441,21 @@
       
       attr(,"simple")
       [1] TRUE
-
----
-
     Code
-      new_single_pillar_list(pillar(1:3, "a"), 3)
-    Condition
-      Error in `new_single_pillar_list()`:
-      ! !is.null(new_width) is not TRUE
+      new_single_pillar_list(pillar(1:3, "a"), 5)
+    Output
+      [[1]]
+      <pillar>
+          a
+      <int>
+          1
+          2
+          3
+      
+      attr(,"remaining_width")
+      [1] 0
+      attr(,"simple")
+      [1] TRUE
 
 # `new_pillar_list()` snapshot test
 

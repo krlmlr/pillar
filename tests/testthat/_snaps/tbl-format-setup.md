@@ -84,14 +84,6 @@
       # i 27 more rows
       # i 1 more ...
 
----
-
-    Code
-      tbl_format_setup_dispatch(1:3, 20, n = 3, max_extra_cols = 1, max_footer_lines = 2)
-    Condition
-      Error in `UseMethod()`:
-      ! no applicable method for 'tbl_format_setup' applied to an object of class "c('integer', 'numeric')"
-
 # `tbl_format_setup.tbl()` snapshot test
 
     Code
@@ -184,14 +176,6 @@
       tbl_nrow(trees)
     Output
       [1] 31
-
----
-
-    Code
-      tbl_nrow(1:3)
-    Condition
-      Error in `UseMethod()`:
-      ! no applicable method for 'tbl_nrow' applied to an object of class "c('integer', 'numeric')"
 
 # `tbl_nrow.tbl()` snapshot test
 

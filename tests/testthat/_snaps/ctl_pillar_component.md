@@ -25,24 +25,6 @@
       attr(,"class")
       [1] "pillar_component"
 
----
-
-    Code
-      new_pillar_component("a", width = 1)
-    Condition
-      Error in `new_pillar_component()`:
-      ! rlang::is_bare_list(x) is not TRUE
-    Code
-      new_pillar_component(list("a", "b"), width = 1)
-    Condition
-      Error in `new_pillar_component()`:
-      ! length(x) == 1 is not TRUE
-    Code
-      new_pillar_component(list("a"), width = 1.5)
-    Condition
-      Error in `new_pillar_component()`:
-      ! is_integerish(width) is not TRUE
-
 # `pillar_component()` snapshot test
 
     Code

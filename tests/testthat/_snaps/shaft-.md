@@ -44,16 +44,6 @@
 ---
 
     Code
-      new_pillar_shaft(list(), width = 5)
-    Condition
-      Error in `new_pillar_shaft()`:
-      ! is.character(class) is not TRUE
-    Code
-      new_pillar_shaft(list(), width = "a", class = "my_shaft")
-    Condition
-      Error in `new_pillar_shaft()`:
-      ! is_bare_numeric(width, 1) is not TRUE
-    Code
       new_pillar_shaft(list(), width = 5, subclass = "my_shaft")
     Condition
       Error:

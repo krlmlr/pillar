@@ -16,9 +16,7 @@ test_that("`as_tbl()` snapshot test", {
   expect_snapshot({
     class(as_tbl(data.frame(a = 1)))
   })
-  expect_snapshot(error = TRUE, {
-    as_tbl(1)
-  })
+  expect_error(as_tbl(1))
 })
 
 

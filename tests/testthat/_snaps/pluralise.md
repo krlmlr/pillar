@@ -31,12 +31,8 @@
       pluralise_n("keeps (this text) and [that text]", 1)
     Output
       [1] "keeps (this text) and [that text]"
-
----
-
     Code
-      pluralise_n("row(s)", -1)
-    Condition
-      Error in `pluralise_n()`:
-      ! n >= 0 is not TRUE
+      pluralise_n("[One](Several) row(s)", 3)
+    Output
+      [1] "Several rows"
 

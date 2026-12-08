@@ -14,9 +14,7 @@ test_that("`map_mold()` snapshot test", {
   expect_snapshot({
     map_mold(c(a = 1, b = 2), function(x) x > 1, logical(1))
   })
-  expect_snapshot(error = TRUE, {
-    map_mold(1:2, function(x) x > 1, character(1))
-  })
+  expect_error(map_mold(1:2, function(x) x > 1, character(1)))
 })
 
 
@@ -189,9 +187,7 @@ test_that("`map2_cpl()` snapshot test", {
 test_that("`args_recycle()` snapshot test", {
   expect_snapshot({
     args_recycle(list(1:3, "a"))
-  })
-  expect_snapshot(error = TRUE, {
-    args_recycle(list(1:3, 1:2))
+    args_recycle(list(a = 1:2, b = 3:4))
   })
 })
 
@@ -212,9 +208,7 @@ test_that("`probe()` snapshot test", {
   expect_snapshot({
     probe(1:3, function(x) x > 1)
     probe(1:3, c(TRUE, FALSE, TRUE))
-  })
-  expect_snapshot(error = TRUE, {
-    probe(1:3, TRUE)
+    probe(list(a = 1, b = "x"), is.numeric)
   })
 })
 

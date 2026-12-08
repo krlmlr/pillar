@@ -49,12 +49,8 @@
       supernum(NA_integer_)
     Output
       [1] ""
-
----
-
     Code
-      supernum(1)
-    Condition
-      Error in `supernum()`:
-      ! is.integer(x) is not TRUE
+      supernum(c(-12L, 3L))
+    Output
+      [1] "e-12" "e+ 3"
 

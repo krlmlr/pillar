@@ -13,9 +13,9 @@
     Output
       [1] "4 x 2 x 2 x 2"
     Code
-      dim_desc(matrix(0, 1000, 10000))
+      dim_desc(matrix(integer(), 0, 1e+06))
     Output
-      [1] "1,000 x 10,000"
+      [1] "0 x 1,000,000"
 
 # `dim2()` snapshot test
 

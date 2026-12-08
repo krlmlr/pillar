@@ -5,11 +5,9 @@ test_that("`new_pillar_component()` snapshot test", {
     new_pillar_component(list("a"), width = 1)
     new_pillar_component(list("abc"), width = 3, min_width = 2)
   })
-  expect_snapshot(error = TRUE, {
-    new_pillar_component("a", width = 1)
-    new_pillar_component(list("a", "b"), width = 1)
-    new_pillar_component(list("a"), width = 1.5)
-  })
+  expect_error(new_pillar_component("a", width = 1))
+  expect_error(new_pillar_component(list("a", "b"), width = 1))
+  expect_error(new_pillar_component(list("a"), width = 1.5))
 })
 
 

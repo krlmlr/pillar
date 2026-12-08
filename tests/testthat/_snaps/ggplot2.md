@@ -6,10 +6,9 @@
     Output
       [1] "ScaleContinuousPositionNum" "ScaleContinuousPosition"   
     Code
-      scale$aesthetics
+      scale$ptype
     Output
-       [1] "x"          "xmin"       "xmax"       "xend"       "xintercept"
-       [6] "xmin_final" "xmax_final" "xlower"     "xmiddle"    "xupper"    
+      NULL
     Code
       scale$position
     Output
@@ -19,19 +18,6 @@
     Output
       [1] "top"
 
----
-
-    Code
-      scale_x_num(rescaler = identity)
-    Condition
-      Error in `scale_x_num()`:
-      ! is.null(rescaler) is not TRUE
-    Code
-      scale_x_num(super = ggplot2::ScaleContinuous)
-    Condition
-      Error in `scale_x_num()`:
-      ! is.null(super) is not TRUE
-
 # `scale_y_num()` snapshot test
 
     Code
@@ -40,27 +26,13 @@
     Output
       [1] "ScaleContinuousPositionNum" "ScaleContinuousPosition"   
     Code
-      scale$aesthetics
+      scale$ptype
     Output
-       [1] "y"          "ymin"       "ymax"       "yend"       "yintercept"
-       [6] "ymin_final" "ymax_final" "lower"      "middle"     "upper"     
+      NULL
     Code
       scale$position
     Output
       [1] "left"
-
----
-
-    Code
-      scale_y_num(rescaler = identity)
-    Condition
-      Error in `scale_y_num()`:
-      ! is.null(rescaler) is not TRUE
-    Code
-      scale_y_num(super = ggplot2::ScaleContinuous)
-    Condition
-      Error in `scale_y_num()`:
-      ! is.null(super) is not TRUE
 
 # `MakeScaleContinuousPositionNum()` snapshot test
 

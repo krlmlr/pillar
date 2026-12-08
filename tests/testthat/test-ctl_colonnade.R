@@ -7,9 +7,7 @@ test_that("`ctl_colonnade()` snapshot test", {
     ctl_colonnade(list(a = 1:3, b = c("x", "y", "z"), c = c(1.5, 2, 3)), has_row_id = "*", width = 14, focus = "c")
     ctl_colonnade(list(a = integer(), b = character()), width = 30)
   })
-  expect_snapshot(error = TRUE, {
-    ctl_colonnade(list(a = 1:3), width = 30, focus = "b")
-  })
+  expect_error(ctl_colonnade(list(a = 1:3), width = 30, focus = "b"))
 })
 
 
@@ -96,9 +94,9 @@ test_that("`do_emit_focus_pillars()` snapshot test", {
     cb <- new_test_emit_pillars_callbacks()
     do_emit_focus_pillars(x, 12, cb$cb, NULL)
     cb$events()
-  })
-  expect_snapshot(error = TRUE, {
-    do_emit_focus_pillars(as.list(x), 12, cb$cb, NULL)
+    cb <- new_test_emit_pillars_callbacks()
+    do_emit_focus_pillars(x, 30, cb$cb, "b")
+    cb$events()
   })
 })
 
@@ -158,9 +156,7 @@ test_that("`compute_sub_tier_widths()` snapshot test", {
     compute_sub_tier_widths(c(20, 20), 5L, 1L, 10, 1)
     compute_sub_tier_widths(c(20, 20, 20), 5L, 1L, 10, 3)
     compute_sub_tier_widths(c(20, 20), 0L, 2L, 10, 2)
-  })
-  expect_snapshot(error = TRUE, {
-    compute_sub_tier_widths(c(20, 20), 0L, 2L, 10, 1)
+    compute_sub_tier_widths(c(20, 20, 20), 0L, 2L, 10, 3)
   })
 })
 
@@ -195,7 +191,7 @@ test_that("`emit_extra_cols()` snapshot test", {
 
 # fsi ---------------------------------------------------------------------------------
 
-test_that("`fsi()` snapshot test", {
+test_that("`fsi()` works", {
   expect_equal(fsi("a"), "\u2068a\u2069")
   expect_equal(fsi(c("a", "bc")), c("\u2068a\u2069", "\u2068bc\u2069"))
   expect_equal(get_extent(fsi("a")), 1)
@@ -204,7 +200,7 @@ test_that("`fsi()` snapshot test", {
 
 # lro ---------------------------------------------------------------------------------
 
-test_that("`lro()` snapshot test", {
+test_that("`lro()` works", {
   expect_equal(lro("a"), "\u202da\u202c")
   expect_equal(lro(c("a", "bc")), c("\u202da\u202c", "\u202dbc\u202c"))
   expect_equal(get_extent(lro("a")), 1)

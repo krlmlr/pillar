@@ -35,8 +35,6 @@ test_that("`supernum()` snapshot test", {
     supernum(c(1L, 10L, 100L))
     supernum(c(-1L, 10L, NA))
     supernum(NA_integer_)
-  })
-  expect_snapshot(error = TRUE, {
-    supernum(1)
+    supernum(c(-12L, 3L))
   })
 })

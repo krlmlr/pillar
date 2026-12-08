@@ -1,6 +1,6 @@
 # .onLoad -----------------------------------------------------------------------------
 
-test_that("`.onLoad()` snapshot test", {
+test_that("`.onLoad()` works", {
   # Not called directly: it changes the namespace, which is locked after loading.
   # Check its effects instead.
   ns <- ns_env("pillar")
@@ -31,6 +31,12 @@ test_that("`activate_debugme()` snapshot test", {
 
   expect_snapshot({
     activate_debugme()
+    Sys.getenv("DEBUGME")
+  })
+
+  withr::local_envvar(DEBUGME = "")
+
+  expect_snapshot({
     activate_debugme(level = 4)
     Sys.getenv("DEBUGME")
   })

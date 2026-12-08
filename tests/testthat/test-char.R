@@ -6,8 +6,8 @@ test_that("`char()` snapshot test", {
     char(c("abc", "defghi"), min_chars = 5, shorten = "mid")
     class(char("a"))
   })
+  expect_error(char(1))
   expect_snapshot(error = TRUE, {
-    char(1)
     char("a", shorten = "middle")
   })
 })

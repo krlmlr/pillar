@@ -18,11 +18,6 @@
 ---
 
     Code
-      char(1)
-    Condition
-      Error in `char()`:
-      ! is.character(x) is not TRUE
-    Code
       char("a", shorten = "middle")
     Condition
       Error in `set_char_opts()`:

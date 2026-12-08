@@ -1,16 +1,3 @@
-# `s3_register()` snapshot test
-
-    Code
-      s3_register("type_sum", "pillar_test_s3_register", method)
-    Condition
-      Error in `s3_register()`:
-      ! length(pieces) == 2 is not TRUE
-    Code
-      s3_register("pillar::type_sum", c("a", "b"), method)
-    Condition
-      Error in `s3_register()`:
-      ! length(class) == 1 is not TRUE
-
 # `.rlang_s3_register_compat()` snapshot test
 
     Code

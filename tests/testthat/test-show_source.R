@@ -1,6 +1,6 @@
 # set_show_source_hooks ---------------------------------------------------------------
 
-test_that("`set_show_source_hooks()` snapshot test", {
+test_that("`set_show_source_hooks()` works", {
   skip_if_not_installed("knitr")
   old_opts_hooks <- knitr::opts_hooks$get()
   old_knit_hooks <- knitr::knit_hooks$get()
@@ -17,7 +17,7 @@ test_that("`set_show_source_hooks()` snapshot test", {
 
 # set_show_source_opts_hook -----------------------------------------------------------
 
-test_that("`set_show_source_opts_hook()` snapshot test", {
+test_that("`set_show_source_opts_hook()` works", {
   skip_if_not_installed("knitr")
   old_opts_hooks <- knitr::opts_hooks$get()
   withr::defer(knitr::opts_hooks$restore(old_opts_hooks))
@@ -33,7 +33,7 @@ test_that("`set_show_source_opts_hook()` snapshot test", {
 
 # set_show_source_source_hook ---------------------------------------------------------
 
-test_that("`set_show_source_source_hook()` snapshot test", {
+test_that("`set_show_source_source_hook()` works", {
   skip_if_not_installed("knitr")
   old_knit_hooks <- knitr::knit_hooks$get()
   withr::defer(knitr::knit_hooks$restore(old_knit_hooks))

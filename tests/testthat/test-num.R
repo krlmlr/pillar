@@ -6,9 +6,9 @@ test_that("`num()` snapshot test", {
     num(1:3, sigfig = 2, label = "lbl")
     class(num(1))
   })
+  expect_error(num("a"))
+  expect_error(num(1, digits = 1.5))
   expect_snapshot(error = TRUE, {
-    num("a")
-    num(1, digits = 1.5)
     num(1, notation = "decimal")
   })
 })
@@ -108,8 +108,8 @@ test_that("`set_num_opts()` snapshot test", {
     attributes(set_num_opts(1, sigfig = 3, notation = "sci"))
     attributes(set_num_opts(1))
   })
+  expect_error(set_num_opts(1, notation = "dec", fixed_exponent = 3), "fixed_exponent")
   expect_snapshot(error = TRUE, {
-    set_num_opts(1, notation = "dec", fixed_exponent = 3)
     set_num_opts(1, scale = 100)
     set_num_opts(1, digits = 2, extra_sigfig = TRUE)
     set_num_opts(1, notation = "decimal")

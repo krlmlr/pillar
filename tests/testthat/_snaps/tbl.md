@@ -29,14 +29,6 @@
     Output
       [1] "tbl"        "data.frame"
 
----
-
-    Code
-      as_tbl(1)
-    Condition
-      Error in `UseMethod()`:
-      ! no applicable method for 'as_tbl' applied to an object of class "c('double', 'numeric')"
-
 # `as_tbl.data.frame()` snapshot test
 
     Code

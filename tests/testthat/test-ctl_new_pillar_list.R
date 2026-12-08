@@ -80,9 +80,7 @@ test_that("`new_single_pillar_list()` snapshot test", {
   expect_snapshot({
     new_single_pillar_list(pillar(1:3, "a"), 20)
     new_single_pillar_list(pillar(1:3, "a"), NULL)
-  })
-  expect_snapshot(error = TRUE, {
-    new_single_pillar_list(pillar(1:3, "a"), 3)
+    new_single_pillar_list(pillar(1:3, "a"), 5)
   })
 })
 

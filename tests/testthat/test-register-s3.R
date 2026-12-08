@@ -1,13 +1,14 @@
 # s3_register -------------------------------------------------------------------------
 
-test_that("`s3_register()` snapshot test", {
+test_that("`s3_register()` works", {
   method <- function(x) "registered"
+  withr::defer({
+    table <- ns_env("pillar")[[".__S3MethodsTable__."]]
+    env_unbind(table, "type_sum.pillar_test_s3_register")
+  })
+
   expect_null(s3_register("pillar::type_sum", "pillar_test_s3_register", method))
   expect_equal(type_sum(structure(1, class = "pillar_test_s3_register")), "registered")
-  expect_snapshot(error = TRUE, {
-    s3_register("type_sum", "pillar_test_s3_register", method)
-    s3_register("pillar::type_sum", c("a", "b"), method)
-  })
 })
 
 

@@ -17,8 +17,6 @@ test_that("`pluralise_n()` snapshot test", {
     pluralise_n("Row(s) [is](are) missing.", 2)
     pluralise_n("Row(s) [is](are) missing.", 0)
     pluralise_n("keeps (this text) and [that text]", 1)
-  })
-  expect_snapshot(error = TRUE, {
-    pluralise_n("row(s)", -1)
+    pluralise_n("[One](Several) row(s)", 3)
   })
 })

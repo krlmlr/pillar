@@ -8,9 +8,9 @@ test_that("`new_pillar_shaft()` snapshot test", {
     get_min_width(shaft)
     attributes(new_pillar_shaft(list(), width = 5, min_width = 3, type_sum = "lbl", extra = "attr", class = "my_shaft"))
   })
+  expect_error(new_pillar_shaft(list(), width = 5))
+  expect_error(new_pillar_shaft(list(), width = "a", class = "my_shaft"))
   expect_snapshot(error = TRUE, {
-    new_pillar_shaft(list(), width = 5)
-    new_pillar_shaft(list(), width = "a", class = "my_shaft")
     new_pillar_shaft(list(), width = 5, subclass = "my_shaft")
   })
 })

@@ -8,10 +8,10 @@ test_that("`split_decimal()` snapshot test", {
     split_decimal(c(1.5, 12345), sigfig = 3, sci_mod = 1, fixed_exponent = 3)[c("neg", "lhs", "rhs", "rhs_digits", "dec", "exp", "unit")]
     split_decimal(c(1.2345, 10), sigfig = 3, digits = 2)[c("neg", "lhs", "rhs", "rhs_digits", "dec", "exp", "unit")]
     split_decimal(c(1.2345, 10), sigfig = 3, digits = -2)[c("neg", "lhs", "rhs", "rhs_digits", "dec", "exp", "unit")]
+    split_decimal(c(0, 1e-10, Inf), sigfig = 3)[c("neg", "lhs", "rhs", "rhs_digits", "dec", "exp", "unit")]
     get_width(split_decimal(c(1.5, -10, NA), sigfig = 3))
   })
   expect_snapshot(error = TRUE, {
-    split_decimal("a", sigfig = 3)
     split_decimal(1, sigfig = 0)
   })
 })

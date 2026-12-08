@@ -111,14 +111,10 @@
       str_add_ellipsis_untick("`a b`", 5L, 4)
     Output
       [1] "a b~"
-
----
-
     Code
-      str_add_ellipsis_untick("abc", 3L, 4)
-    Condition
-      Error in `str_add_ellipsis_untick()`:
-      ! str_width > width is not TRUE
+      str_add_ellipsis_untick("abcdef", 6L, 5)
+    Output
+      [1] "abcd~"
 
 # `str_add_ellipsis_untick()` snapshot test for the footnote mark
 
@@ -148,6 +144,10 @@
       check_sigfig(15.9)
     Output
       [1] 15
+    Code
+      check_sigfig(1)
+    Output
+      [1] 1
 
 ---
 
@@ -161,11 +161,6 @@
     Condition
       Error in `check_sigfig()`:
       ! `sigfig` cannot be larger than 15.
-    Code
-      check_sigfig("a")
-    Condition
-      Error in `check_sigfig()`:
-      ! is.numeric(x) is not TRUE
 
 # `slice()` snapshot test
 

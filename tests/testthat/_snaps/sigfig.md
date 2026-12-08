@@ -151,17 +151,37 @@
       NULL
       
     Code
+      split_decimal(c(0, 1e-10, Inf), sigfig = 3)[c("neg", "lhs", "rhs", "rhs_digits",
+        "dec", "exp", "unit")]
+    Output
+      $neg
+      [1] FALSE FALSE FALSE
+      
+      $lhs
+      [1] "0"   "0"   "Inf"
+      
+      $rhs
+      [1] 0e+00 1e-10   NaN
+      
+      $rhs_digits
+      [1]  0 10  0
+      
+      $dec
+      [1] FALSE  TRUE FALSE
+      
+      $exp
+      [1] NA NA NA
+      
+      $unit
+      NULL
+      
+    Code
       get_width(split_decimal(c(1.5, -10, NA), sigfig = 3))
     Output
       [1] 5
 
 ---
 
-    Code
-      split_decimal("a", sigfig = 3)
-    Condition
-      Error in `split_decimal()`:
-      ! is.numeric(x) is not TRUE
     Code
       split_decimal(1, sigfig = 0)
     Condition

@@ -22,9 +22,7 @@ test_that("`tbl_format_setup_dispatch()` snapshot test", {
       n = 3, max_extra_cols = 1, max_footer_lines = 2, focus = NULL
     )
   })
-  expect_snapshot(error = TRUE, {
-    tbl_format_setup_dispatch(1:3, 20, n = 3, max_extra_cols = 1, max_footer_lines = 2)
-  })
+  expect_error(tbl_format_setup_dispatch(1:3, 20, n = 3, max_extra_cols = 1, max_footer_lines = 2))
 })
 
 
@@ -57,9 +55,7 @@ test_that("`tbl_nrow()` snapshot test", {
     tbl_nrow(new_tbl(list(a = 1:3)))
     tbl_nrow(trees)
   })
-  expect_snapshot(error = TRUE, {
-    tbl_nrow(1:3)
-  })
+  expect_error(tbl_nrow(1:3))
   expect_error(tbl_nrow(trees, 1), class = "rlib_error_dots_nonempty")
 })
 

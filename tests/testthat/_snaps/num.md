@@ -18,16 +18,6 @@
 ---
 
     Code
-      num("a")
-    Condition
-      Error in `num()`:
-      ! is.numeric(x) is not TRUE
-    Code
-      num(1, digits = 1.5)
-    Condition
-      Error in `num()`:
-      ! is.null(digits) || is_integerish(digits) is not TRUE
-    Code
       num(1, notation = "decimal")
     Condition
       Error in `set_num_opts()`:
@@ -178,11 +168,6 @@
 
 ---
 
-    Code
-      set_num_opts(1, notation = "dec", fixed_exponent = 3)
-    Condition
-      Error in `set_num_opts()`:
-      ! Incomatible arguments: `notation = "dec"` and `fixed_exponent` given
     Code
       set_num_opts(1, scale = 100)
     Condition

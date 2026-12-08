@@ -5,7 +5,7 @@ test_that("`dim_desc()` snapshot test", {
     dim_desc(1:10)
     dim_desc(trees)
     dim_desc(Titanic)
-    dim_desc(matrix(0, 1e3, 1e4))
+    dim_desc(matrix(integer(), 0, 1e6))
   })
 })
 

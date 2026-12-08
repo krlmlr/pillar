@@ -83,7 +83,7 @@ test_that("`style_list()` snapshot test", {
 
 # has_color ---------------------------------------------------------------------------
 
-test_that("`has_color()` snapshot test", {
+test_that("`has_color()` works", {
   num_colors(forget = TRUE)
   expect_false(has_color())
   local({
@@ -193,7 +193,7 @@ test_that("`crayon_grey_0.8()` snapshot test", {
 
 # assign_crayon_styles ----------------------------------------------------------------
 
-test_that("`assign_crayon_styles()` snapshot test", {
+test_that("`assign_crayon_styles()` works", {
   # Called from `.onLoad()`, it assigns in the namespace, which is locked after loading.
   # Check its effect: the placeholders are replaced with functions that paste their input.
   styles <- list(

@@ -83,14 +83,6 @@
       numeric(0)
       
 
----
-
-    Code
-      ctl_colonnade(list(a = 1:3), width = 30, focus = "b")
-    Condition
-      Error in `ctl_colonnade()`:
-      ! all(focus %in% names(x)) is not TRUE
-
 # `new_emit_tiers_callbacks()` snapshot test
 
     Code
@@ -216,14 +208,14 @@
       [1] "pillar: a | <int> | 1 | 2" "top_level_pillar"         
       [3] "pillar: b | <chr> | x | y" "top_level_pillar"         
       [5] "extra_cols: c"            
-
----
-
     Code
-      do_emit_focus_pillars(as.list(x), 12, cb$cb, NULL)
-    Condition
-      Error in `do_emit_focus_pillars()`:
-      ! is.data.frame(x) is not TRUE
+      cb <- new_test_emit_pillars_callbacks()
+      do_emit_focus_pillars(x, 30, cb$cb, "b")
+      cb$events()
+    Output
+      [1] "pillar: a | <int> | 1 | 2"   "top_level_pillar"           
+      [3] "pillar: b | <chr> | x | y"   "pillar: c | <dbl> | 1.5 | 2"
+      [5] "top_level_pillar"           
 
 # `advance_emit_pillars()` snapshot test
 
@@ -376,14 +368,10 @@
       compute_sub_tier_widths(c(20, 20), 0L, 2L, 10, 2)
     Output
       [1] 10
-
----
-
     Code
-      compute_sub_tier_widths(c(20, 20), 0L, 2L, 10, 1)
-    Condition
-      Error in `compute_sub_tier_widths()`:
-      ! tier_pos <= tier_target is not TRUE
+      compute_sub_tier_widths(c(20, 20, 20), 0L, 2L, 10, 3)
+    Output
+      [1] 20 10
 
 # `advance_pos()` snapshot test
 
