@@ -7,7 +7,7 @@ test_that("`scale_x_num()` snapshot test", {
   expect_snapshot({
     scale <- scale_x_num()
     class(scale)[1:2]
-    scale$ptype
+    !identical(scale$train, ggplot2::ScaleContinuousPosition$train)
     scale$position
     scale_x_num(position = "top")$position
   })
@@ -25,7 +25,7 @@ test_that("`scale_y_num()` snapshot test", {
   expect_snapshot({
     scale <- scale_y_num()
     class(scale)[1:2]
-    scale$ptype
+    !identical(scale$train, ggplot2::ScaleContinuousPosition$train)
     scale$position
   })
   expect_error(scale_y_num(rescaler = identity))
@@ -70,7 +70,11 @@ test_that("`rescale.pillar_num()` snapshot test", {
 
   expect_snapshot({
     scales::rescale(num(c(1, 2, 5), digits = 2))
-    scales::rescale(num(c(1, 2, 5), digits = 2), to = c(0, 100), from = c(0, 10))
+    scales::rescale(
+      num(c(1, 2, 5), digits = 2),
+      to = c(0, 100),
+      from = c(0, 10)
+    )
   })
 })
 

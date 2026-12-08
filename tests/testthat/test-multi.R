@@ -12,7 +12,11 @@ test_that("`colonnade()` snapshot test", {
 test_that("`flatten_colonnade()` snapshot test", {
   expect_snapshot({
     flatten_colonnade(list(a = 1:3, `b c` = c("x", "y", "z")))
-    flatten_colonnade(list(a = 1:3, df = data.frame(b = 4:6, c = 7:9), m = matrix(1:6, nrow = 3)))
+    flatten_colonnade(list(
+      a = 1:3,
+      df = data.frame(b = 4:6, c = 7:9),
+      m = matrix(1:6, nrow = 3)
+    ))
     flatten_colonnade(list(1:3))
     flatten_colonnade(list())
   })
@@ -47,7 +51,10 @@ test_that("`flatten_df_column()` snapshot test", {
 test_that("`flatten_matrix_column()` snapshot test", {
   expect_snapshot({
     flatten_matrix_column(matrix(1:6, nrow = 3), "m")
-    flatten_matrix_column(matrix(1:6, nrow = 3, dimnames = list(NULL, c("x", "y"))), "m")
+    flatten_matrix_column(
+      matrix(1:6, nrow = 3, dimnames = list(NULL, c("x", "y"))),
+      "m"
+    )
     flatten_matrix_column(matrix(integer(), nrow = 3, ncol = 0), "m")
   })
 })
@@ -78,8 +85,18 @@ test_that("`squeeze_impl()` snapshot test", {
 
   expect_snapshot({
     squeeze_impl(new_test_colonnade(list(a = 1:3, b = c("x", "y", "z"))))
-    squeeze_impl(new_test_colonnade(list(a = 1:3, b = c("x", "y", "z"), c = c(1.5, 2, 3)), has_row_id = FALSE), width = 12)
-    squeeze_impl(new_test_colonnade(list(a = 1:3, b = c("x", "y", "z")), has_row_id = "*", width = 30))
+    squeeze_impl(
+      new_test_colonnade(
+        list(a = 1:3, b = c("x", "y", "z"), c = c(1.5, 2, 3)),
+        has_row_id = FALSE
+      ),
+      width = 12
+    )
+    squeeze_impl(new_test_colonnade(
+      list(a = 1:3, b = c("x", "y", "z")),
+      has_row_id = "*",
+      width = 30
+    ))
     squeeze_impl(new_test_colonnade(list(a = integer())))
     squeeze_impl(new_test_colonnade(list()))
   })
@@ -92,7 +109,10 @@ test_that("`get_rowid_from_colonnade()` snapshot test", {
   expect_snapshot({
     get_rowid_from_colonnade(new_test_colonnade(list(a = 1:3)))
     get_rowid_from_colonnade(new_test_colonnade(list(1:3), has_row_id = "*"))
-    get_rowid_from_colonnade(new_test_colonnade(list(a = 1:3), has_row_id = FALSE))
+    get_rowid_from_colonnade(new_test_colonnade(
+      list(a = 1:3),
+      has_row_id = FALSE
+    ))
     get_rowid_from_colonnade(new_test_colonnade(list()))
   })
 })
@@ -105,7 +125,10 @@ test_that("`new_colonnade_squeezed()` snapshot test", {
     colonnade <- new_test_colonnade(list(a = 1:3, b = c("x", "y", "z")))
     tier <- list(
       pillar_format_parts(rowidformat(3, has_title_row = TRUE), 1),
-      pillar_format_parts(new_pillar_1e(pillar_capital(1:3, "a"), pillar_shaft(1:3)), 5)
+      pillar_format_parts(
+        new_pillar_1e(pillar_capital(1:3, "a"), pillar_shaft(1:3)),
+        5
+      )
     )
     x <- new_colonnade_squeezed(list(tier), colonnade, 2L)
     x
@@ -121,8 +144,17 @@ test_that("`format_colonnade_tier()` snapshot test", {
   expect_snapshot({
     format_colonnade_tier(list(
       pillar_format_parts(rowidformat(3, has_title_row = TRUE), 1),
-      pillar_format_parts(new_pillar_1e(pillar_capital(1:3, "a"), pillar_shaft(1:3)), 5),
-      pillar_format_parts(new_pillar_1e(pillar_capital(c("x", "y", "z"), "b"), pillar_shaft(c("x", "y", "z"))), 5)
+      pillar_format_parts(
+        new_pillar_1e(pillar_capital(1:3, "a"), pillar_shaft(1:3)),
+        5
+      ),
+      pillar_format_parts(
+        new_pillar_1e(
+          pillar_capital(c("x", "y", "z"), "b"),
+          pillar_shaft(c("x", "y", "z"))
+        ),
+        5
+      )
     ))
     format_colonnade_tier(list())
   })
@@ -135,7 +167,10 @@ test_that("`format.pillar_squeezed_colonnade()` snapshot test", {
   local_options(width = 80)
 
   expect_snapshot({
-    format(squeeze_impl(new_test_colonnade(list(a = 1:3, b = c("x", "y", "z")))))
+    format(squeeze_impl(new_test_colonnade(list(
+      a = 1:3,
+      b = c("x", "y", "z")
+    ))))
     format(squeeze_impl(new_test_colonnade(list(a = integer()))))
   })
 })
@@ -147,7 +182,10 @@ test_that("`print.pillar_squeezed_colonnade()` snapshot test", {
   local_options(width = 80)
 
   expect_snapshot({
-    out <- print(squeeze_impl(new_test_colonnade(list(a = 1:3, b = c("x", "y", "z")))))
+    out <- print(squeeze_impl(new_test_colonnade(list(
+      a = 1:3,
+      b = c("x", "y", "z")
+    ))))
     class(out)
   })
 })
@@ -155,6 +193,8 @@ test_that("`print.pillar_squeezed_colonnade()` snapshot test", {
 
 # knit_print.pillar_squeezed_colonnade ------------------------------------------------
 
+# FIXME: `knitr::knit_print(squeeze_impl(new_test_colonnade(list(a = 1:3))))` fails with "subscript out of bounds",
+# so this block covers the empty input only.
 test_that("`knit_print.pillar_squeezed_colonnade()` works", {
   skip_if_not_installed("knitr")
   local_options(width = 80)
@@ -166,6 +206,8 @@ test_that("`knit_print.pillar_squeezed_colonnade()` works", {
 
 # knit_print_squeezed_colonnade_tier --------------------------------------------------
 
+# FIXME: `knitr::knit_print(squeeze_impl(new_test_colonnade(list(a = 1:3))))` fails with "subscript out of bounds"
+# for non-empty input, so this block covers the empty input only.
 test_that("`knit_print_squeezed_colonnade_tier()` works", {
   skip_if_not_installed("knitr")
 
@@ -188,7 +230,10 @@ test_that("`extra_cols()` snapshot test", {
 
 test_that("`extra_cols.pillar_squeezed_colonnade()` snapshot test", {
   local_options(width = 80)
-  x <- squeeze_impl(new_test_colonnade(list(a = 1:3, b = c("x", "y", "z"), c = c(1.5, 2, 3))), width = 8)
+  x <- squeeze_impl(
+    new_test_colonnade(list(a = 1:3, b = c("x", "y", "z"), c = c(1.5, 2, 3))),
+    width = 8
+  )
 
   expect_snapshot({
     gsub(NBSP, "_", extra_cols.pillar_squeezed_colonnade(x))
@@ -201,7 +246,10 @@ test_that("`extra_cols.pillar_squeezed_colonnade()` snapshot test", {
 
 test_that("`extra_cols_impl()` snapshot test", {
   local_options(width = 80)
-  x <- squeeze_impl(new_test_colonnade(list(a = 1:3, b = c("x", "y", "z"), c = c(1.5, 2, 3))), width = 8)
+  x <- squeeze_impl(
+    new_test_colonnade(list(a = 1:3, b = c("x", "y", "z"), c = c(1.5, 2, 3))),
+    width = 8
+  )
 
   expect_snapshot({
     gsub(NBSP, "_", extra_cols_impl(x))
@@ -230,7 +278,11 @@ test_that("`print.pillar_colonnade()` snapshot test", {
 
   expect_snapshot({
     print(new_test_colonnade(list(a = 1:3, b = c("x", "y", "z"))))
-    print(new_test_colonnade(list(a = 1:3, b = c("x", "y", "z")), has_row_id = FALSE, width = 8))
+    print(new_test_colonnade(
+      list(a = 1:3, b = c("x", "y", "z")),
+      has_row_id = FALSE,
+      width = 8
+    ))
   })
 })
 
@@ -271,7 +323,10 @@ test_that("`colonnade_compute_tiered_col_widths()` snapshot test", {
   expect_snapshot({
     pillars <- list(
       new_pillar_1e(pillar_capital(1:3, "a"), pillar_shaft(1:3)),
-      new_pillar_1e(pillar_capital("x", "a_long_title"), pillar_shaft("abcdefghijklmnopqrstuvwxyz"))
+      new_pillar_1e(
+        pillar_capital("x", "a_long_title"),
+        pillar_shaft("abcdefghijklmnopqrstuvwxyz")
+      )
     )
     out <- colonnade_compute_tiered_col_widths(pillars, 40)
     out[names(out) != "pillar"]
@@ -346,10 +401,21 @@ test_that("`all_pillars_fit()` snapshot test", {
 
 test_that("`colonnade_distribute_space_df()` snapshot test", {
   expect_snapshot({
-    col_widths_df <- colonnade_compute_tiered_col_widths_df(c(5, 10, 15), c(5, 5, 5), 26)
+    col_widths_df <- colonnade_compute_tiered_col_widths_df(
+      c(5, 10, 15),
+      c(5, 5, 5),
+      26
+    )
     col_widths_df
     colonnade_distribute_space_df(col_widths_df, 26)
-    colonnade_distribute_space_df(colonnade_compute_tiered_col_widths_df(c(5, 10, 15), c(5, 5, 5), c(20, 20)), c(20, 20))
+    colonnade_distribute_space_df(
+      colonnade_compute_tiered_col_widths_df(
+        c(5, 10, 15),
+        c(5, 5, 5),
+        c(20, 20)
+      ),
+      c(20, 20)
+    )
   })
 })
 

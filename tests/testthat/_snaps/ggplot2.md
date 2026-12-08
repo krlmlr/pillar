@@ -6,9 +6,9 @@
     Output
       [1] "ScaleContinuousPositionNum" "ScaleContinuousPosition"   
     Code
-      scale$ptype
+      !identical(scale$train, ggplot2::ScaleContinuousPosition$train)
     Output
-      NULL
+      [1] TRUE
     Code
       scale$position
     Output
@@ -26,9 +26,9 @@
     Output
       [1] "ScaleContinuousPositionNum" "ScaleContinuousPosition"   
     Code
-      scale$ptype
+      !identical(scale$train, ggplot2::ScaleContinuousPosition$train)
     Output
-      NULL
+      [1] TRUE
     Code
       scale$position
     Output
