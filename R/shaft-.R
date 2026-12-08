@@ -328,7 +328,20 @@ pillar_shaft.character <- function(x, ..., min_width = NULL) {
     out <- unclass(out)[seq_along(out)]
   }
 
-  pillar_shaft(as_glue(out), ..., min_width = min_chars, na_indent = na_indent, shorten = pillar_attr$shorten)
+  shaft <- pillar_shaft(
+    as_glue(out),
+    ...,
+    min_width = min_chars,
+    na_indent = na_indent,
+    shorten = pillar_attr$shorten
+  )
+
+  # Quoted strings can contain escape sequences, which must not be cut
+  if (has_length(needs_quotes)) {
+    attr(shaft, "escapes") <- TRUE
+  }
+
+  shaft
 }
 
 #' @export
