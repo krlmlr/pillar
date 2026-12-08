@@ -264,9 +264,9 @@
       pillar_shaft(survival::Surv2(c(1, 5, 10), c(1, 0, 1)))
     Output
       <pillar_ornament>
-       1 
-       5+
-      10 
+       1:1
+       5+ 
+      10:1
 
 # `type_sum.Surv()` snapshot test
 
