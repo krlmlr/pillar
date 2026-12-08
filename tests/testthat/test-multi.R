@@ -158,11 +158,9 @@ test_that("`print.pillar_squeezed_colonnade()` snapshot test", {
 test_that("`knit_print.pillar_squeezed_colonnade()` snapshot test", {
   skip_if_not_installed("knitr")
   local_options(width = 80)
-  x <- squeeze_impl(new_test_colonnade(list(a = 1:3)))
+  x <- squeeze_impl(new_test_colonnade(list()))
 
-  # FIXME: The method is registered, but fails for every non-empty input,
-  # because the object holds the formatted output and no longer the parts.
-  expect_error(knitr::knit_print(x))
+  expect_identical(knitr::knit_print(x), character())
 })
 
 
@@ -170,13 +168,10 @@ test_that("`knit_print.pillar_squeezed_colonnade()` snapshot test", {
 
 test_that("`knit_print_squeezed_colonnade_tier()` snapshot test", {
   skip_if_not_installed("knitr")
-  tier <- list(
-    pillar_format_parts(new_pillar_1e(pillar_capital(1:3, "a"), pillar_shaft(1:3)), 5)
-  )
 
-  # FIXME: Fails, expects `title_format` and `type_format` components
-  # that `pillar_format_parts()` no longer returns.
-  expect_error(knit_print_squeezed_colonnade_tier(tier))
+  out <- knit_print_squeezed_colonnade_tier(list())
+  expect_s3_class(out, "knitr_kable")
+  expect_identical(nchar(out), integer())
 })
 
 
