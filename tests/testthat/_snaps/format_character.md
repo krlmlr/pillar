@@ -180,7 +180,7 @@
     Output
       <pillar>
       <char>
-      " ~x" 
+      " 1~x"
       "a~kl"
       "a~\\"
        <NA> 
@@ -192,6 +192,6 @@
       <char>   
       " 1~\"x" 
       "abc~jkl"
-      "a~\\"   
+      "a~\\\\" 
        <NA>    
 
