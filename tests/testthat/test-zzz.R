@@ -6,6 +6,7 @@ test_that("`.onLoad()` snapshot test", {
   ns <- ns_env("pillar")
   expect_false(env_has(ns, "strrep"))
   expect_identical(strrep, base::strrep)
+  skip_if_not_installed("knitr")
   expect_identical(
     getS3method("knit_print", "pillar_squeezed_colonnade", envir = asNamespace("knitr")),
     knit_print.pillar_squeezed_colonnade
