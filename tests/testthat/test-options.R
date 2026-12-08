@@ -413,3 +413,33 @@ test_that("print.tbl uses tibble.width option", {
     fixed = TRUE
   )
 })
+
+test_that("pillar_options is exported and gets, sets and resets an option", {
+  expect_true("pillar_options" %in% getNamespaceExports("pillar"))
+  exported <- getExportedValue("pillar", "pillar_options")
+  expect_named(exported)
+  expect_true(all(vapply(exported, is.function, logical(1))))
+
+  withr::local_options(pillar.sigfig = NULL)
+
+  # Get
+  expect_identical(exported$sigfig(), 3L)
+
+  # Set, the old value is returned invisibly
+  old <- expect_invisible(exported$sigfig(6L))
+  expect_null(old)
+  expect_identical(exported$sigfig(), 6L)
+  expect_identical(getOption("pillar.sigfig"), 6L)
+
+  # Local scope
+  local({
+    expect_identical(expect_invisible(exported$sigfig(4L, local = TRUE)), 6L)
+    expect_identical(exported$sigfig(), 4L)
+  })
+  expect_identical(exported$sigfig(), 6L)
+
+  # Reset
+  expect_identical(expect_invisible(exported$sigfig(old)), 6L)
+  expect_null(getOption("pillar.sigfig"))
+  expect_identical(exported$sigfig(), 3L)
+})
