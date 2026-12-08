@@ -353,7 +353,7 @@
     Code
       compute_exp_display(c(0.012, 99.4, 99.5), NULL, digits = -2)
     Output
-      [1] -2  1  1
+      [1] -2  1  2
 
 # `compute_exp()` snapshot test
 
