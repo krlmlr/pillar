@@ -1,0 +1,21 @@
+# Checks that a commit is ready for a CRAN release, with a reusable workflow of krlmlr/r-release-actions.
+# Dispatch it by hand on the release branch:
+# `gh workflow run release-gate.yaml --repo r-lib/pillar --ref <branch>`.
+# Only on r-lib/pillar: in a fork, the job is skipped.
+on:
+  workflow_dispatch:
+
+name: release-gate
+
+permissions: {}
+
+jobs:
+  gate:
+    if: github.repository == 'r-lib/pillar'
+    uses: krlmlr/r-release-actions/.github/workflows/release-gate.yaml@main
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    with:
+      sha: ${{ github.sha }}
