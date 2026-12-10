@@ -19,7 +19,7 @@ Pass \code{"*"} to mark the row ID column with a star.}
 \item{...}{These dots are for future extensions and must be empty.}
 }
 \description{
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#soft-deprecated}{\figure{lifecycle-soft-deprecated.svg}{options: alt='[Soft-deprecated]'}}}{\strong{[Soft-deprecated]}}
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
 
 The vectors are formatted to fit horizontally into a user-supplied number of characters per row.
 
