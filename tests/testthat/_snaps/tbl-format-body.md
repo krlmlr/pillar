@@ -1,3 +1,53 @@
+# `tbl_format_body()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:3, b = c("x", "y", "z")))
+      tbl_format_body(x, tbl_format_setup(x, width = 30))
+    Output
+            a b    
+        <int> <chr>
+      1     1 x    
+      2     2 y    
+      3     3 z    
+    Code
+      tbl_format_body(x, tbl_format_setup(x, width = 30, n = 2))
+    Output
+            a b    
+        <int> <chr>
+      1     1 x    
+      2     2 y    
+
+# `tbl_format_body.tbl()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:3, b = c("x", "y", "z")))
+      tbl_format_body(x, list(body = "body"))
+    Output
+      [1] "body"
+    Code
+      tbl_format_body(x, tbl_format_setup(x, width = 10))
+    Output
+            a
+        <int>
+      1     1
+      2     2
+      3     3
+    Code
+      tbl_format_body(new_tbl(), tbl_format_setup(new_tbl()))
+
+# `tbl_format_body.pillar_tbl_format_setup()` snapshot test
+
+    Code
+      tbl_format_body(tbl_format_setup(new_tbl(list(a = 1:3, b = c("x", "y", "z"))),
+      width = 30))
+    Output
+      <tbl_format_body(setup)>
+            a b    
+        <int> <chr>
+      1     1 x    
+      2     2 y    
+      3     3 z    
+
 # tbl_format_body() results
 
     Code
