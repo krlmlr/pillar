@@ -477,14 +477,14 @@
 - CRAN release v1.11.1 (#806).
 
 
-# pillar 1.11.1
+# pillar 1.11.1 (2025-09-17)
 
 ## Features
 
 - `glimpse()` also works for stingy duckplyr data frames.
 
 
-# pillar 1.11.0
+# pillar 1.11.0 (2025-07-04)
 
 ## Bug fixes
 
@@ -503,7 +503,7 @@
 - Fix dev ggplot2 compatibility.
 
 
-# pillar 1.10.2
+# pillar 1.10.2 (2025-04-05)
 
 ## Bug fixes
 
@@ -524,14 +524,14 @@
 - Fix introductory example in `vignette("extending")` (#732, #736).
 
 
-# pillar 1.10.1
+# pillar 1.10.1 (2025-01-07)
 
 ## Documentation
 
 - Define `type_sum.accel()` only in help page to avoid silent errors when loading (#720, #721).
 
 
-# pillar 1.10.0
+# pillar 1.10.0 (2024-12-17)
 
 ## Features
 
@@ -562,7 +562,7 @@
 - Avoid displaying deprecated argument in `@inheritDotParams` (@olivroy, #657).
 
 
-# pillar 1.9.0
+# pillar 1.9.0 (2023-03-22)
 
 ## Features
 
@@ -601,14 +601,14 @@
 - Require vctrs >= 0.5.0
 
 
-# pillar 1.8.1
+# pillar 1.8.1 (2022-08-19)
 
 ## Features
 
 - New `pillar.advice` option to turn off advice in the footer, see `?pillar_options`. Now off by default in non-interactive mode (#577).
 
 
-# pillar 1.8.0
+# pillar 1.8.0 (2022-07-18)
 
 ## Display
 
@@ -656,7 +656,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Require rlang 1.0.1 (#512).
 
 
-# pillar 1.7.0
+# pillar 1.7.0 (2022-02-01)
 
 ## Breaking changes
 
@@ -677,7 +677,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Single pillars constructed with `pillar()` use only as much width as required when printing (#484).
 
 
-# pillar 1.6.5
+# pillar 1.6.5 (2022-01-25)
 
 ## Breaking changes
 
@@ -713,7 +713,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Replace internal `"pillar_vertical"` class with `glue::as_glue()` (#279).
 
 
-# pillar 1.6.4
+# pillar 1.6.4 (2021-10-18)
 
 ## Bug fixes
 
@@ -729,12 +729,12 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Link to tibble vignettes and documentation pages.
 
 
-# pillar 1.6.3
+# pillar 1.6.3 (2021-09-26)
 
 - Avoid blanket import for lifecycle package for compatibility with upcoming rlang (#368, @romainfrancois).
 
 
-# pillar 1.6.2
+# pillar 1.6.2 (2021-07-29)
 
 ## Options
 
@@ -772,13 +772,13 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Fix internal logic around `vec_proxy()` and `vec_restore()` (#316).
 
 
-# pillar 1.6.1
+# pillar 1.6.1 (2021-05-16)
 
 - Bump required versions of ellipsis and vctrs to avoid warning during package load.
 - `obj_sum()` no longer includes shape twice (#315).
 
 
-# pillar 1.6.0
+# pillar 1.6.0 (2021-04-13)
 
 ## Features
 
@@ -804,7 +804,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - `format.pillar_shaft_simple()` requires `"na"` attribute and no longer defaults to `pillar_na()` (#273).
 
 
-# pillar 1.5.1
+# pillar 1.5.1 (2021-03-05)
 
 ## Features
 
@@ -820,7 +820,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Fix lifecycle badges everywhere.
 
 
-# pillar 1.5.0
+# pillar 1.5.0 (2021-02-22)
 
 ## Breaking changes
 
@@ -871,17 +871,17 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Change internal storage format for `colonnade()` and `extra_cols()` (#204).
 
 
-# pillar 1.4.7
+# pillar 1.4.7 (2020-11-20)
 
 - Adapt to changed environment on CRAN's Solaris machine.
 
 
-# pillar 1.4.6
+# pillar 1.4.6 (2020-07-10)
 
 - Restore compatibility with R 3.2.
 
 
-# pillar 1.4.5
+# pillar 1.4.5 (2020-07-09)
 
 ## Features
 
@@ -904,7 +904,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Remove compatibility code for R < 3.3.
 
 
-# pillar 1.4.4
+# pillar 1.4.4 (2020-05-05)
 
 - `obj_sum()` uses `vctrs::vec_size()` internally.
 
@@ -913,7 +913,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Rely on vctrs for type abbreviations.
 
 
-# pillar 1.4.3
+# pillar 1.4.3 (2019-12-20)
 
 - `new_pillar_shaft_simple()` gains `na` argument to control appearance of `NA` values.
 
@@ -928,14 +928,14 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Remove compatibility with testthat < 2.0.0.
 
 
-# pillar 1.4.2
+# pillar 1.4.2 (2019-06-29)
 
 - List columns are shown with their perceived dimensions, which may be different from those stored in the `"dim"` attribute. Regression introduced in 1.4.0 (#167).
 
 - Add ellipsis to `vec_ptype_abbr()` method.
 
 
-# pillar 1.4.1
+# pillar 1.4.1 (2019-05-28)
 
 - More careful specification of minimum package versions for the dependencies (#165).
 - Fix `type_sum.vctrs_vctr()` that also led to a NOTE in `R CMD check`.
@@ -943,7 +943,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Implement methods for vctrs objects.
 
 
-# pillar 1.4.0
+# pillar 1.4.0 (2019-05-11)
 
 ## Breaking changes
 
@@ -966,7 +966,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Only check native output on Windows, due to subtle differences when running on Linux in a latin1 locale.
 
 
-# pillar 1.3.1
+# pillar 1.3.1 (2018-12-15)
 
 ## Bug fixes
 
@@ -983,7 +983,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Tests work again in a 256-color terminal (#129).
 
 
-# pillar 1.3.0
+# pillar 1.3.0 (2018-07-14)
 
 ## Visible changes
 
@@ -1016,7 +1016,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Use `fansi::substr_ctl()` in favor of `crayon::col_substr()`.
 
 
-# pillar 1.2.3
+# pillar 1.2.3 (2018-05-25)
 
 - Eliminate CRAN check warning about undeclared withr dependency.
 - More defensive test to address CRAN check failures on Solaris.
@@ -1024,7 +1024,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - `pillar_shaft.character()` gains `min_width` argument.
 
 
-# pillar 1.2.2
+# pillar 1.2.2 (2018-04-26)
 
 - Whole numbers are printed without a decimal dot again. Numbers that are the result of a whole number divided by a power of 10 (subject to a tolerance to account for floating-point imprecision) are shown without trailing decimal zeros, even if these zeros are significant according to the `pillar.sigfig` option (#105).
 - New `new_pillar_title()` and `new_pillar_type()` to support consistent output in `glimpse()` (#31).
@@ -1032,7 +1032,7 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - The `digits.secs` option is respected when computing the width for date-time values (#102).
 
 
-# pillar 1.2.1
+# pillar 1.2.1 (2018-02-27)
 
 ## Display
 
@@ -1056,7 +1056,10 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - New styling helper `style_subtle_num()`, formatting depends on the `pillar.subtle_num` option.
 
 
-# pillar 1.1.0
+# pillar 1.2.0 (2018-02-26)
+
+
+# pillar 1.1.0 (2018-01-14)
 
 - `NA` values are now shown in plain red, without changing the background color (#70).
 - New options to control the output, with defaults that match the current behavior unless stated otherwise:
@@ -1070,12 +1073,12 @@ after the extra columns (#548). If a column name in the header is abbreviated, a
 - Very wide tibbles now print faster (#85).
 
 
-# pillar 1.0.1
+# pillar 1.0.1 (2017-11-27)
 
 - Work around failing CRAN tests on Windows.
 
 
-# pillar 1.0.0
+# pillar 1.0.0 (2017-11-20)
 
 Initial release.
 
