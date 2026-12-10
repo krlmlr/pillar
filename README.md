@@ -73,10 +73,10 @@ x <- 123456789 * (10^c(-3, -5, NA, -8, -10))
 pillar(x)
 #> <pillar>
 #>       <dbl>
-#> 123457.    
-#>   1235.    
-#>     NA     
-#>      1.23  
+#> 123457.   …
+#> 1235.     …
+#> NA        …
+#> 1.23      …
 #>      0.0123
 
 tbl_format_setup(tibble::tibble(x))
@@ -84,13 +84,13 @@ tbl_format_setup(tibble::tibble(x))
 #> <tbl_format_header(setup)>
 #> # A tibble: 5 × 1
 #> <tbl_format_body(setup)>
-#>             x
-#>         <dbl>
-#> 1 123457.    
-#> 2   1235.    
-#> 3     NA     
-#> 4      1.23  
-#> 5      0.0123
+#>                                x
+#>                            <dbl>
+#> 1 123457.                       
+#> 2   1235.                       
+#> 3     NA                        
+#> 4      1.23                     
+#> 5                         0.0123
 #> <tbl_format_footer(setup)>
 ```
 

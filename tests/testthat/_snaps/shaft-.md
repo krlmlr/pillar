@@ -309,8 +309,8 @@
       pillar_shaft(c("a", "bcd", NA))
     Output
       <pillar_ornament>
-      a  
-      bcd
+      a   
+      bcd 
       <NA>
     Code
       pillar_shaft(c("a", " b", NA))
@@ -323,7 +323,7 @@
       pillar_shaft(c("a", "b\"c"))
     Output
       <pillar_ornament>
-      "a"   
+      "a"    
       "b\"c"
     Code
       get_min_width(pillar_shaft(c("a", "bcdefghijklmnopqrstuvwxyz")))
@@ -340,8 +340,8 @@
       pillar_shaft(as_glue(c("a", "bcd", NA)))
     Output
       <pillar_ornament>
-      a  
-      bcd
+      a   
+      bcd 
       <NA>
     Code
       get_min_width(pillar_shaft(as_glue("abcdefghij"), min_width = 5))
@@ -381,8 +381,8 @@
       pillar_shaft(factor(c("a", "bcd", NA)))
     Output
       <pillar_ornament>
-      a  
-      bcd
+      a   
+      bcd 
       <NA>
 
 # `pillar_shaft.AsIs()` snapshot test

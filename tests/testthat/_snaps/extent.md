@@ -52,7 +52,7 @@
     Code
       align(c("a", "abcdef"), width = 3)
     Output
-      [1] "a  "    "abcdef"
+      [1] "a     " "abcdef"
 
 # `align_impl()` snapshot test
 

@@ -6,6 +6,7 @@
 #' @export
 #' @importFrom cli ansi_strip
 #' @importFrom cli utf8_nchar
+#' @importFrom utf8 utf8_format
 #' @examples
 #' get_extent(c("abc", "de"))
 #' get_extent("\u904b\u6c23")
@@ -50,6 +51,11 @@ align <- function(x, width = NULL, align = c("left", "right"), space = " ") {
   "!!!!!DEBUG align(`v(x)`, `v(class(x))`)"
 
   align <- match.arg(align)
+  if (space == " ") {
+    attributes(x) <- NULL
+    return(utf8_format(x, justify = align, width = width))
+  }
+
   extent <- get_extent(x)
   if (is.null(width)) {
     width <- max(extent)
