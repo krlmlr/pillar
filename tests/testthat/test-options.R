@@ -1,3 +1,97 @@
+# tibble_opt --------------------------------------------------------------------------
+
+test_that("`tibble_opt()` snapshot test", {
+  expect_snapshot({
+    tibble_opt("pillar_test_opt", "default")
+    withr::with_options(list(dplyr.pillar_test_opt = "dplyr"), tibble_opt("pillar_test_opt", "default"))
+    withr::with_options(
+      list(tibble.pillar_test_opt = "tibble", dplyr.pillar_test_opt = "dplyr"),
+      tibble_opt("pillar_test_opt", "default")
+    )
+  })
+})
+
+
+# get_width_print ---------------------------------------------------------------------
+
+test_that("`get_width_print()` snapshot test", {
+  local_options(pillar.width = NULL, tibble.width = NULL, dplyr.width = NULL, width = 80)
+
+  expect_snapshot({
+    get_width_print(40)
+    get_width_print(NULL)
+    withr::with_options(list(pillar.width = 60), get_width_print(NULL))
+    withr::with_options(list(pillar.width = Inf), get_width_print(NULL))
+  })
+})
+
+
+# get_width_glimpse -------------------------------------------------------------------
+
+test_that("`get_width_glimpse()` snapshot test", {
+  local_options(pillar.width = NULL, tibble.width = NULL, dplyr.width = NULL, width = 80)
+
+  expect_snapshot({
+    get_width_glimpse(40)
+    get_width_glimpse(NULL)
+    get_width_glimpse(Inf)
+    withr::with_options(list(pillar.width = Inf, width = 70), get_width_glimpse(NULL))
+  })
+})
+
+
+# get_n_print -------------------------------------------------------------------------
+
+test_that("`get_n_print()` snapshot test", {
+  local_options(
+    pillar.print_min = NULL, pillar.print_max = NULL,
+    tibble.print_min = NULL, tibble.print_max = NULL,
+    dplyr.print_min = NULL, dplyr.print_max = NULL
+  )
+
+  expect_snapshot({
+    get_n_print(5, 100)
+    get_n_print(NULL, 15)
+    get_n_print(NULL, 100)
+    get_n_print(-1, 100)
+    get_n_print(NULL, NA)
+    withr::with_options(list(pillar.print_min = 3, pillar.print_max = 6), get_n_print(NULL, 7))
+  })
+})
+
+
+# get_max_extra_cols ------------------------------------------------------------------
+
+test_that("`get_max_extra_cols()` snapshot test", {
+  local_options(pillar.max_extra_cols = NULL, tibble.max_extra_cols = NULL, dplyr.max_extra_cols = NULL)
+
+  expect_snapshot({
+    get_max_extra_cols(5)
+    get_max_extra_cols(0)
+    get_max_extra_cols(NULL)
+    get_max_extra_cols(-1)
+    withr::with_options(list(pillar.max_extra_cols = 3), get_max_extra_cols(NULL))
+  })
+})
+
+
+# get_max_footer_lines ----------------------------------------------------------------
+
+test_that("`get_max_footer_lines()` snapshot test", {
+  local_options(pillar.max_footer_lines = NULL)
+
+  expect_snapshot({
+    get_max_footer_lines(5)
+    get_max_footer_lines(0)
+    get_max_footer_lines(NULL)
+    get_max_footer_lines(-1)
+    withr::with_options(list(pillar.max_footer_lines = 3), get_max_footer_lines(NULL))
+  })
+})
+
+
+# Legacy tests ------------------------------------------------------------------------
+
 test_that("print_max", {
   value <- 15L
 
@@ -318,4 +412,34 @@ test_that("print.tbl uses tibble.width option", {
     capture_output(print(mtcars2, width = 60)),
     fixed = TRUE
   )
+})
+
+test_that("pillar_options is exported and gets, sets and resets an option", {
+  expect_true("pillar_options" %in% getNamespaceExports("pillar"))
+  exported <- getExportedValue("pillar", "pillar_options")
+  expect_named(exported)
+  expect_true(all(vapply(exported, is.function, logical(1))))
+
+  withr::local_options(pillar.sigfig = NULL)
+
+  # Get
+  expect_identical(exported$sigfig(), 3L)
+
+  # Set, the old value is returned invisibly
+  old <- expect_invisible(exported$sigfig(6L))
+  expect_null(old)
+  expect_identical(exported$sigfig(), 6L)
+  expect_identical(getOption("pillar.sigfig"), 6L)
+
+  # Local scope
+  local({
+    expect_identical(expect_invisible(exported$sigfig(4L, local = TRUE)), 6L)
+    expect_identical(exported$sigfig(), 4L)
+  })
+  expect_identical(exported$sigfig(), 6L)
+
+  # Reset
+  expect_identical(expect_invisible(exported$sigfig(old)), 6L)
+  expect_null(getOption("pillar.sigfig"))
+  expect_identical(exported$sigfig(), 3L)
 })
