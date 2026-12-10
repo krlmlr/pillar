@@ -1,3 +1,141 @@
+# glimpse -----------------------------------------------------------------------------
+
+test_that("`glimpse()` snapshot test", {
+  expect_snapshot({
+    glimpse(new_tbl(list(a = 1:3, b = letters[1:3])), width = 40)
+    glimpse(data.frame(a = 1:3, b = letters[1:3]), width = 40)
+  })
+})
+
+
+# glimpse.tbl -------------------------------------------------------------------------
+
+test_that("`glimpse.tbl()` snapshot test", {
+  expect_snapshot({
+    glimpse(new_tbl(list(a = c(1.5, NA), `b c` = c("x", NA), d = list(1, 2:3))), width = 40)
+    glimpse(new_tbl(list(a = 1:100)), width = 30)
+    glimpse(new_tbl(), width = 40)
+  })
+  expect_snapshot(error = TRUE, {
+    glimpse(new_tbl(list(a = 1)), width = Inf)
+  })
+})
+
+
+# glimpse.data.frame ------------------------------------------------------------------
+
+test_that("`glimpse.data.frame()` snapshot test", {
+  expect_snapshot({
+    glimpse(data.frame(a = c(1.5, NA), b = c("x", NA)), width = 40)
+    glimpse(trees, width = 40)
+  })
+  expect_identical(glimpse.data.frame, glimpse.tbl)
+})
+
+
+# glimpse.default ---------------------------------------------------------------------
+
+test_that("`glimpse.default()` works", {
+  # The output of `str()` differs between R versions, compare with it instead of a snapshot
+  x <- list(a = 1, b = list(c = "x"))
+  expect_equal(
+    capture.output(out <- glimpse(x, width = 40)),
+    capture.output(str(x, width = 40, max.level = 3))
+  )
+  expect_identical(out, x)
+  capture.output(expect_invisible(glimpse(x, width = 40)))
+  expect_equal(
+    capture.output(glimpse(x, width = 40, max.level = 1)),
+    capture.output(str(x, width = 40, max.level = 1))
+  )
+  local_options(pillar.width = Inf, width = 30)
+  expect_equal(
+    capture.output(glimpse(letters)),
+    capture.output(str(letters, width = 30))
+  )
+})
+
+
+# format_glimpse ----------------------------------------------------------------------
+
+test_that("`format_glimpse()` snapshot test", {
+  expect_snapshot({
+    format_glimpse(1:3)
+    format_glimpse(c(1.5, NA))
+  })
+  expect_error(format_glimpse(1:3, unused = 1), class = "rlib_error_dots_unused")
+})
+
+
+# format_glimpse_1 --------------------------------------------------------------------
+
+test_that("`format_glimpse_1()` snapshot test", {
+  expect_snapshot({
+    format_glimpse_1(1:3)
+    format_glimpse_1(c("a", "b"))
+    format_glimpse_1(1:3, .inner = TRUE)
+    format_glimpse_1(list(1, 2:3))
+  })
+})
+
+
+# format_glimpse_ ---------------------------------------------------------------------
+
+test_that("`format_glimpse_()` snapshot test", {
+  expect_snapshot({
+    format_glimpse_(1:3)
+    format_glimpse_(c("a", NA))
+    format_glimpse_(list(1, 2:3))
+  })
+})
+
+
+# format_glimpse.default --------------------------------------------------------------
+
+test_that("`format_glimpse.default()` snapshot test", {
+  expect_snapshot({
+    format_glimpse(c(1.5, NA, 10))
+    format_glimpse(c(TRUE, NA))
+    format_glimpse(as.Date("2020-01-01") + 0:1)
+    format_glimpse(matrix(1:6, nrow = 2))
+    format_glimpse(Titanic)
+  })
+})
+
+
+# format_glimpse.list -----------------------------------------------------------------
+
+test_that("`format_glimpse.list()` snapshot test", {
+  expect_snapshot({
+    format_glimpse(list())
+    format_glimpse(list(1, 2:3, "a"))
+    format_glimpse(list(1, list(2, 3:4), list()))
+    format_glimpse(list(a = 1, b = letters[1:2]))
+  })
+})
+
+
+# format_glimpse.character ------------------------------------------------------------
+
+test_that("`format_glimpse.character()` snapshot test", {
+  expect_snapshot({
+    format_glimpse(c("a", "b c", NA, "d\"e", ""))
+  })
+})
+
+
+# format_glimpse.factor ---------------------------------------------------------------
+
+test_that("`format_glimpse.factor()` snapshot test", {
+  expect_snapshot({
+    format_glimpse(factor(c("a", "b c", NA)))
+    format_glimpse(factor(c("a", "b, c", NA)))
+  })
+})
+
+
+# Legacy tests ------------------------------------------------------------------------
+
 test_that("format_glimpse() output test", {
   expect_snapshot({
     "# Atomic numbers"
