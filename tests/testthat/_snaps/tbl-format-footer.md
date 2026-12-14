@@ -1,3 +1,341 @@
+# `tbl_format_footer()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+      tbl_format_footer(x, tbl_format_setup(x, width = 30, n = 3))
+    Output
+      [1] "# i 27 more rows"
+    Code
+      tbl_format_footer(x, tbl_format_setup(x, width = 30, n = 30))
+    Output
+      character(0)
+
+# `tbl_format_footer.pillar_tbl_format_setup()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+      tbl_format_footer(tbl_format_setup(x, width = 30, n = 3))
+    Output
+      <tbl_format_footer(setup)>
+      # i 27 more rows
+
+# `tbl_format_footer.tbl()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30, d = 1:30))
+      tbl_format_footer(x, tbl_format_setup(x, width = 20, n = 3))
+    Output
+      [1] "# i 27 more rows" "# i 2 more"       "#   variables:"   "#   c <int>,"    
+      [5] "#   d <int>"     
+    Code
+      tbl_format_footer(x, tbl_format_setup(x, width = 20, n = 3, max_footer_lines = 1))
+    Output
+      [1] "# i 27 more ..."
+    Code
+      tbl_format_footer(x, tbl_format_setup(x, width = 20, n = 3, max_extra_cols = 1))
+    Output
+      [1] "# i 27 more rows" "# i 2 more"       "#   variables:"   "#   c <int>, ..."
+    Code
+      tbl_format_footer(x, tbl_format_setup(x, width = 80, n = 30))
+    Output
+      character(0)
+    Code
+      withr::with_options(list(pillar.advice = TRUE), tbl_format_footer(x,
+        tbl_format_setup(x, width = 40, n = 3, max_extra_cols = 0)))
+    Output
+      [1] "# i 27 more rows"                         
+      [2] "# i Use `print(n = ...)` to see more rows"
+
+# `format_footer()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30, d = 1:30))
+      format_footer(x, tbl_format_setup(x, width = 20, n = 3))
+    Output
+      [[1]]
+      [1] "27"   "more" "rows"
+      
+      [[2]]
+      [1] "2"          "more"       "variables:" "c <int>,"   "d <int>"   
+      
+    Code
+      format_footer(x, tbl_format_setup(x, width = 80, n = 30))
+    Output
+      list()
+
+# `format_footer_extra_rows()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:3000))
+      format_footer_extra_rows(x, tbl_format_setup(x, n = 3))
+    Output
+      [1] "2,997" "more"  "rows" 
+    Code
+      format_footer_extra_rows(x, tbl_format_setup(x, n = 2999))
+    Output
+      [1] "1"    "more" "row" 
+    Code
+      format_footer_extra_rows(x, tbl_format_setup(x, n = 3000))
+      format_footer_extra_rows(x, new_tbl_format_setup(80, "x", df = x, rows_missing = NA))
+    Output
+      [1] "more" "rows"
+    Code
+      format_footer_extra_rows(x, new_tbl_format_setup(80, "x", df = new_tbl(n = 5L),
+      rows_total = NA))
+    Output
+      [1] "at"    "least" "5"     "rows"  "total"
+    Code
+      format_footer_extra_rows(x, new_tbl_format_setup(80, "x", df = new_tbl(n = 5L),
+      rows_total = 5L))
+
+# `format_footer_abbrev_cols()` snapshot test
+
+    Code
+      format_footer_abbrev_cols(NULL, list(abbrev_cols = character()))
+    Output
+      NULL
+    Code
+      format_footer_abbrev_cols(NULL, list(abbrev_cols = "a_long_name"))
+    Output
+      [1] "abbreviated"    "name:"          "1: a_long_name"
+    Code
+      format_footer_abbrev_cols(NULL, list(abbrev_cols = c("a_long_name",
+        "`another name`", "c")))
+    Output
+      [1] "abbreviated"        "names:"             "1: a_long_name,"   
+      [4] "2: `another name`," "3: c"              
+
+# `format_footer_extra_cols()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:3, b = c("x", "y", "z")))
+      format_footer_extra_cols(x, tbl_format_setup(x, width = 30))
+    Output
+      NULL
+    Code
+      format_footer_extra_cols(x, tbl_format_setup(x, width = 8))
+    Output
+      [1] "1"         "more"      "variable:" "b <chr>"  
+    Code
+      format_footer_extra_cols(x, tbl_format_setup(x, width = 2))
+    Output
+      [1] "2"          "more"       "variables:" "a <int>,"   "b <chr>"   
+    Code
+      format_footer_extra_cols(x, tbl_format_setup(x, width = 2, max_extra_cols = 1))
+    Output
+      [1] "2"          "more"       "variables:" "a <int>,"   "..."       
+    Code
+      format_footer_extra_cols(x[0, ], tbl_format_setup(x[0, ], width = 30))
+    Output
+      [1] "2"          "variables:" "a <int>,"   "b <chr>"   
+
+# `format_extra_vars()` snapshot test
+
+    Code
+      format_extra_vars(list(a = 1:3, `b c` = c("x", "y", "z")), 2)
+    Output
+      [1] "a <int>,"  "b c <chr>"
+    Code
+      format_extra_vars(list(a = 1:3, `b c` = c("x", "y", "z")), 5)
+    Output
+      [1] "a <int>,"   "b c <chr>," "..."       
+    Code
+      format_extra_vars(list(a = 1:3), 1)
+    Output
+      [1] "a <int>"
+
+# `format_footer_advice()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b = 1:30, c = 1:30))
+      format_footer_advice(x, tbl_format_setup(x, width = 30))
+    Output
+      [1] "Use `print(n = ...)` to see more rows"
+    Code
+      format_footer_advice(x, tbl_format_setup(x, width = 30, n = 30))
+    Output
+      NULL
+    Code
+      format_footer_advice(x, tbl_format_setup(x, width = 8, n = 30, max_extra_cols = 1))
+    Output
+      [1] "Use `colnames()` to see all variable names"
+    Code
+      format_footer_advice(x, tbl_format_setup(x, width = 8, max_extra_cols = 1))
+    Output
+      [1] "Use `print(n = ...)` to see more rows, and `colnames()` to see all variable names"
+    Code
+      withr::with_options(list(pillar.advice = FALSE), format_footer_advice(x,
+        tbl_format_setup(x, width = 30)))
+    Output
+      NULL
+
+# `wrap_footer_bullet()` snapshot test
+
+    Code
+      footers <- list(c("27", "more", "rows"), c("2", "more", "variables:",
+        "b_long_name <int>,", "c <int>"))
+      wrap_footer_bullet(footers, list(width = 30, max_footer_lines = 7))
+    Output
+                             1                        1                        2 
+            "# i 27 more rows"  "# i 2 more variables:" "#   b_long_name <int>," 
+                             3 
+                 "#   c <int>" 
+    Code
+      wrap_footer_bullet(footers, list(width = 30, max_footer_lines = 2))
+    Output
+                                1                           1 
+               "# i 27 more rows" "# i 2 more variables: ..." 
+    Code
+      wrap_footer_bullet(footers, list(width = 30, max_footer_lines = 0))
+    Output
+      character(0)
+    Code
+      wrap_footer_bullet(footers, list(width = 30), lines = 3, ellipsis = FALSE,
+      bullet = "*")
+    Output
+                             1                        1                        2 
+            "# * 27 more rows"  "# * 2 more variables:" "#   b_long_name <int>," 
+    Code
+      wrap_footer_bullet(list(), list(width = 30, max_footer_lines = 7))
+    Output
+      character(0)
+
+# `wrap_footer_bullet_one()` snapshot test
+
+    Code
+      footer <- c("2", "more", "variables:", "b_long_name <int>,", "c <int>")
+      wrap_footer_bullet_one(footer, list(width = 80), 7, TRUE, "i")
+    Output
+                                                       1 
+      "# i 2 more variables: b_long_name <int>, c <int>" 
+    Code
+      wrap_footer_bullet_one(footer, list(width = 30), 7, TRUE, "i")
+    Output
+                             1                        2                        3 
+       "# i 2 more variables:" "#   b_long_name <int>,"            "#   c <int>" 
+    Code
+      wrap_footer_bullet_one(footer, list(width = 30), 1, TRUE, "i")
+    Output
+                                1 
+      "# i 2 more variables: ..." 
+    Code
+      wrap_footer_bullet_one(footer, list(width = 30), 1, FALSE, "i")
+    Output
+                            1 
+      "# i 2 more variables:" 
+    Code
+      wrap_footer_bullet_one("a_word_that_is_much_wider_than_the_width", list(width = 20),
+      7, TRUE, "i")
+    Output
+                                                   1 
+      "# i a_word_that_is_much_wider_than_the_width" 
+
+# `get_footer_tier_widths_bullets()` snapshot test
+
+    Code
+      get_footer_tier_widths_bullets(c("a", "b", "c"), 79, 7)
+    Output
+      [1] 75 75 71
+    Code
+      get_footer_tier_widths_bullets(c("a", "b", "c"), 79, 2)
+    Output
+      [1] 75 71
+    Code
+      get_footer_tier_widths_bullets(c("a", "b", "c"), 79, 2, ellipsis = FALSE)
+    Output
+      [1] 75 75
+    Code
+      get_footer_tier_widths_bullets("a", 79, 7)
+    Output
+      [1] 71
+
+# `pre_dots()` snapshot test
+
+    Code
+      pre_dots("and 3 more")
+    Output
+      [1] "... and 3 more"
+    Code
+      pre_dots(c("a", "b"))
+    Output
+      [1] "... a" "... b"
+    Code
+      pre_dots(character())
+    Output
+      character(0)
+
+# `collapse()` snapshot test
+
+    Code
+      collapse(c("a", "b", "c"))
+    Output
+      [1] "a, b, c"
+    Code
+      collapse("a")
+    Output
+      [1] "a"
+    Code
+      collapse(character())
+    Output
+      [1] ""
+
+# `split_lines()` snapshot test
+
+    Code
+      split_lines("a\nb")
+    Output
+      [1] "a" "b"
+    Code
+      split_lines(c("a\nb", "c"))
+    Output
+      [1] "a" "b" "c"
+    Code
+      split_lines(character())
+    Output
+      character(0)
+    Code
+      split_lines(NULL)
+    Output
+      character(0)
+
+# `enum_collapse()` snapshot test
+
+    Code
+      enum_collapse(c("a", "b", "c"))
+    Output
+      [[1]]
+      [1] "a,"
+      
+      [[2]]
+      [1] "b,"
+      
+      [[3]]
+      [1] "and"
+      
+      [[4]]
+      [1] "c"
+      
+    Code
+      enum_collapse(c("a", "b"))
+    Output
+      [[1]]
+      [1] "a,"
+      
+      [[2]]
+      [1] "and"
+      
+      [[3]]
+      [1] "b"
+      
+    Code
+      enum_collapse("a")
+    Output
+      [1] "a"
+    Code
+      enum_collapse(character())
+    Output
+      character(0)
+
 # tbl_format_footer() results
 
     Code
