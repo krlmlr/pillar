@@ -17,7 +17,7 @@ cat_line <- function(...) {
 }
 
 #' @importFrom cli ansi_substr
-str_trunc <- function(x, width, shorten = NULL) {
+str_trunc <- function(x, width, shorten = NULL, escapes = FALSE) {
   if (all(is.infinite(width))) {
     return(x)
   }
@@ -26,34 +26,58 @@ str_trunc <- function(x, width, shorten = NULL) {
 
   too_wide <- which(!is.na(x) & str_width > width)
   if (any(too_wide)) {
-    x[too_wide] <- str_add_ellipsis(x[too_wide], str_width[too_wide], width, shorten)
+    x[too_wide] <- str_add_ellipsis(
+      x[too_wide],
+      str_width[too_wide],
+      width,
+      shorten,
+      escapes
+    )
   }
 
   x
 }
 
-str_add_ellipsis <- function(x, str_width, width, shorten) {
+str_add_ellipsis <- function(x, str_width, width, shorten, escapes = FALSE) {
   if (length(x) == 0L) {
     return(x)
   }
   shorten <- shorten %||% "back"
 
+  # With escapes = TRUE, every backslash in x starts an escape sequence,
+  # the cut points below are moved so that no sequence is cut.
+  esc <- NULL
+  if (escapes && shorten %in% c("back", "front", "mid")) {
+    esc <- str_locate_escapes(x)
+  }
+
   thing <- switch(shorten,
     back = {
-      abbr <- ansi_substr(x, 1, width - 1)
+      end <- escape_cut_back(rep_len(width - 1, length(x)), esc)
+      abbr <- ansi_substr(x, 1, end)
       paste0(abbr, get_ellipsis())
     },
     untick = str_add_ellipsis_untick(x, str_width, width),
     untick_footnote = str_add_ellipsis_untick(x, str_width, width, footnote = TRUE),
     front = {
-      abbr <- ansi_substr(x, str_width - width + 2, str_width)
+      start <- escape_cut_front(str_width - width + 2, esc)
+      abbr <- ansi_substr(x, start, escape_cut_back(str_width, esc))
       paste0(get_ellipsis(), abbr)
     },
     mid = {
       front_width <- ceiling(width / 2) - 1
       back_width <- width - front_width - 1
-      abbr_front <- ansi_substr(x, 1, front_width)
-      abbr_back <- ansi_substr(x, str_width - back_width + 1, str_width)
+      end <- escape_cut_back(rep_len(front_width, length(x)), esc)
+      start <- escape_cut_front(str_width - back_width + 1, esc)
+      # Each side can use the columns freed by moving the other cut.
+      # Only for ASCII strings, where positions and columns coincide.
+      ascii <- esc$ascii
+      if (length(ascii) > 0L) {
+        start[ascii] <- escape_cut_front(str_width - (width - 1 - end) + 1, esc)[ascii]
+        end[ascii] <- escape_cut_back(width - 1 - (str_width - start + 1), esc)[ascii]
+      }
+      abbr_front <- ansi_substr(x, 1, end)
+      abbr_back <- ansi_substr(x, start, escape_cut_back(str_width, esc))
       paste0(abbr_front, get_ellipsis(), abbr_back)
     },
     abbreviate = {
@@ -61,6 +85,81 @@ str_add_ellipsis <- function(x, str_width, width, shorten) {
     }
   )
   thing
+}
+
+# Positions of the escape sequences in strings encoded by utf8::utf8_encode(),
+# ignoring ANSI styling.
+# Positions count grapheme clusters, the unit of cli::ansi_substr().
+# Returns NULL if there are none, otherwise parallel vectors idx, start and end,
+# with idx the index into x of the string that contains the sequence,
+# and in ascii the indexes of the strings that are ASCII only.
+str_locate_escapes <- function(x) {
+  idx <- grep("\\", x, fixed = TRUE)
+  if (length(idx) == 0L) {
+    return(NULL)
+  }
+
+  text <- enc2utf8(as.character(cli::ansi_strip(x[idx])))
+
+  # One search over all strings, an encoded string contains no raw newline
+  bytes <- nchar(text, "bytes")
+  offset <- cumsum(bytes + 1) - (bytes + 1)
+  match <- gregexpr(
+    "\\\\(?:u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|x[0-9a-fA-F]{2}|.)",
+    paste(text, collapse = "\n"),
+    perl = TRUE,
+    useBytes = TRUE
+  )[[1]]
+  start <- as.vector(match)
+  if (start[[1]] < 0L) {
+    return(NULL)
+  }
+  id <- findInterval(start - 1, offset)
+  end <- start + attr(match, "match.length") - 1 - offset[id]
+  start <- start - offset[id]
+
+  # The search counts bytes, map them to the grapheme that holds them.
+  # Both are the same in ASCII strings.
+  ascii <- bytes == nchar(text, "chars")
+  if (!all(ascii)) {
+    graphemes <- cli::utf8_graphemes(text[!ascii])
+    n_graphemes <- lengths(graphemes)
+    grapheme_end <- cumsum(nchar(unlist(graphemes), "bytes"))
+    grapheme_offset <- cumsum(n_graphemes) - n_graphemes
+    byte_offset <- c(0, grapheme_end)[grapheme_offset + 1L]
+
+    mapped <- which(!ascii[id])
+    string <- cumsum(!ascii)[id[mapped]]
+    to_grapheme <- function(pos) {
+      findInterval(pos + byte_offset[string] - 1, grapheme_end) + 1 - grapheme_offset[string]
+    }
+    start[mapped] <- to_grapheme(start[mapped])
+    end[mapped] <- to_grapheme(end[mapped])
+  }
+
+  list(ascii = idx[ascii], idx = idx[id], start = start, end = end)
+}
+
+# Last position to keep, moved in front of an escape sequence that would be cut
+escape_cut_back <- function(end, esc) {
+  if (is.null(esc)) {
+    return(end)
+  }
+  at <- end[esc$idx]
+  cut <- which(esc$start <= at & at < esc$end)
+  end[esc$idx[cut]] <- esc$start[cut] - 1
+  end
+}
+
+# First position to keep, moved behind an escape sequence that would be cut
+escape_cut_front <- function(start, esc) {
+  if (is.null(esc)) {
+    return(start)
+  }
+  at <- start[esc$idx]
+  cut <- which(esc$start < at & at <= esc$end)
+  start[esc$idx[cut]] <- esc$end[cut] + 1
+  start
 }
 
 str_add_ellipsis_untick <- function(x, str_width, width, footnote = FALSE) {
