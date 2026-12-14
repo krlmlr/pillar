@@ -2,7 +2,6 @@
 # It builds nothing: it takes the tarball from a green run of R-CMD-check.yaml on the same commit.
 # Every upload is started by hand, because each one sends an email:
 # `gh workflow run builders.yaml --repo r-lib/pillar --ref <branch> [-f queues="R-devel"]`.
-# Only on r-lib/pillar: in a fork, the job is skipped.
 on:
   workflow_dispatch:
     inputs:
@@ -21,7 +20,6 @@ permissions: {}
 
 jobs:
   builders:
-    if: github.repository == 'r-lib/pillar'
     uses: krlmlr/r-release-actions/.github/workflows/builders.yaml@main
     permissions:
       actions: read
