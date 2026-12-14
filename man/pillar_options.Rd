@@ -3,11 +3,38 @@
 \name{pillar_options}
 \alias{pillar_options}
 \title{Package options}
+\format{
+A named list of functions, one for each option.
+}
+\usage{
+pillar_options
+}
 \description{
 Options that affect display of tibble-like output.
 }
 \details{
-These options can be set via \code{\link[=options]{options()}} and queried via \code{\link[=getOption]{getOption()}}.
+All options are available via the \code{pillar_options} list.
+The elements of this list are combined getter/setter functions,
+named like the option without the \code{pillar.} prefix,
+with the signature \verb{function(value, local = FALSE, env = caller_env())}.
+Calling a function without arguments returns the current value,
+or the default if the option is unset.
+Calling it with \code{value} sets the option and invisibly returns its previous raw value,
+which is \code{NULL} if the option was unset, even if the getter reported a default.
+Passing \code{NULL} unsets the option,
+so passing the returned value back restores the previous state.
+With \code{local = TRUE}, the option is set via \code{\link[rlang:local_options]{rlang::local_options()}}
+and restored when the caller's frame, or the frame given by \code{env}, exits.
+\code{local} cannot be given without \code{value}.
+
+These options can also be set via \code{\link[=options]{options()}} and queried via \code{\link[=getOption]{getOption()}}.
+Example: for an option \code{pillar.foo}, \code{pillar_options$foo(value)} sets the same option as \code{options(pillar.foo = value)},
+but returns the bare previous value instead of a list.
+Some accessors also validate the value when setting or getting:
+an invalid value is replaced by the default, with a message.
+
+\code{pillar_options} is not meant to be modified:
+assigning into it creates a copy and does not affect pillar.
 }
 \section{Options for the pillar package}{
 
@@ -43,6 +70,12 @@ Default: \code{FALSE}, is also affected by the \code{subtle} option.
 \item \code{pillar.neg}: Highlight negative numbers? Default: \code{TRUE}.
 \item \code{pillar.sigfig}: The number of significant digits that will be printed and highlighted, default: \code{3}.
 Set the \code{subtle} option to \code{FALSE} to turn off highlighting of significant digits.
+In decimal notation, digits before the decimal point are always shown,
+digits after the decimal point are shown only as far as needed to reach this number of significant digits.
+A trailing decimal point indicates that the value was rounded and has a fractional part, however small, that is not shown:
+with the default, \code{100.5} is shown as \code{100.}, whereas \code{100} is shown as \code{100}.
+To see more digits, increase this option for all columns,
+or use \code{\link[=num]{num()}} with the \code{sigfig} or \code{digits} argument for a single column.
 \item \code{pillar.min_title_chars}: The minimum number of characters for the column title,
 default: \code{20}.  Column titles may be truncated up to that width to save horizontal space.
 Set to \code{Inf} to turn off truncation of column titles.
@@ -82,5 +115,32 @@ df
 # Change back to the original value:
 options(old)
 df
+
+# Query the current value via the accessor:
+pillar_options$sigfig()
+
+# Set via the accessor, the previous value is returned invisibly,
+# `NULL` if the option was unset:
+old_sigfig <- pillar_options$sigfig(6)
+df
+
+# Change back to the original value:
+pillar_options$sigfig(old_sigfig)
+df
+
+# Local scope:
+local({
+  pillar_options$sigfig(6, local = TRUE)
+  print(df)
+})
+df
+
+# A trailing decimal point indicates a fractional part that is not shown
+# with the default of three significant digits:
+tibble::tibble(x = c(100.5, 99.7, 99.9))
+
+# Show more digits for a single column:
+tibble::tibble(x = num(c(100.5, 99.7, 99.9), sigfig = 4))
+tibble::tibble(x = num(c(100.5, 99.7, 99.9), digits = 1))
 \dontshow{\}) # examplesIf}
 }
