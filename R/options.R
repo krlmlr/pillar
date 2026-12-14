@@ -2,11 +2,31 @@
 #'
 #' Options that affect display of tibble-like output.
 #'
-#' These options can be set via [options()] and queried via [getOption()].
+#' All options are available via the `pillar_options` list.
+#' The elements of this list are combined getter/setter functions,
+#' named like the option without the `pillar.` prefix,
+#' with the signature `function(value, local = FALSE, env = caller_env())`.
+#' Calling a function without arguments returns the current value,
+#' or the default if the option is unset.
+#' Calling it with `value` sets the option and invisibly returns its previous raw value,
+#' which is `NULL` if the option was unset, even if the getter reported a default.
+#' Passing `NULL` unsets the option,
+#' so passing the returned value back restores the previous state.
+#' With `local = TRUE`, the option is set via [rlang::local_options()]
+#' and restored when the caller's frame, or the frame given by `env`, exits.
+#' `local` cannot be given without `value`.
 #'
-#' @usage NULL
-#' @format NULL
+#' These options can also be set via [options()] and queried via [getOption()].
+#' Example: for an option `pillar.foo`, `pillar_options$foo(value)` sets the same option as `options(pillar.foo = value)`,
+#' but returns the bare previous value instead of a list.
+#' Some accessors also validate the value when setting or getting:
+#' an invalid value is replaced by the default, with a message.
 #'
+#' `pillar_options` is not meant to be modified:
+#' assigning into it creates a copy and does not affect pillar.
+#'
+#' @format A named list of functions, one for each option.
+#' @export
 #' @examplesIf rlang::is_installed("tibble")
 #' df <- tibble::tibble(x = c(1.234567, NA, 5:10))
 #' df
@@ -23,6 +43,33 @@
 #' # Change back to the original value:
 #' options(old)
 #' df
+#'
+#' # Query the current value via the accessor:
+#' pillar_options$sigfig()
+#'
+#' # Set via the accessor, the previous value is returned invisibly,
+#' # `NULL` if the option was unset:
+#' old_sigfig <- pillar_options$sigfig(6)
+#' df
+#'
+#' # Change back to the original value:
+#' pillar_options$sigfig(old_sigfig)
+#' df
+#'
+#' # Local scope:
+#' local({
+#'   pillar_options$sigfig(6, local = TRUE)
+#'   print(df)
+#' })
+#' df
+#'
+#' # A trailing decimal point indicates a fractional part that is not shown
+#' # with the default of three significant digits:
+#' tibble::tibble(x = c(100.5, 99.7, 99.9))
+#'
+#' # Show more digits for a single column:
+#' tibble::tibble(x = num(c(100.5, 99.7, 99.9), sigfig = 4))
+#' tibble::tibble(x = num(c(100.5, 99.7, 99.9), digits = 1))
 #'
 #' @section Options for the pillar package:
 #'
@@ -86,6 +133,12 @@ pillar_options <- list2(
   ),
   #' - `pillar.sigfig`: The number of significant digits that will be printed and highlighted, default: `3`.
   #'     Set the `subtle` option to `FALSE` to turn off highlighting of significant digits.
+  #'     In decimal notation, digits before the decimal point are always shown,
+  #'     digits after the decimal point are shown only as far as needed to reach this number of significant digits.
+  #'     A trailing decimal point indicates that the value was rounded and has a fractional part, however small, that is not shown:
+  #'     with the default, `100.5` is shown as `100.`, whereas `100` is shown as `100`.
+  #'     To see more digits, increase this option for all columns,
+  #'     or use [num()] with the `sigfig` or `digits` argument for a single column.
   sigfig = make_option_impl(option_name = "pillar.sigfig", {
     sigfig <- getOption("pillar.sigfig", default = 3L)
     if (!is.numeric(sigfig) || length(sigfig) != 1 || sigfig < 1L) {

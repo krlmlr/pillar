@@ -1,3 +1,94 @@
+# print.tbl ---------------------------------------------------------------------------
+
+test_that("`print.tbl()` snapshot test", {
+  expect_snapshot({
+    x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+    print(x, width = 30, n = 3)
+    print(x, width = 20, n = 3, max_extra_cols = 1, max_footer_lines = 2)
+    out <- print(x[1:2, ])
+    class(out)
+  })
+})
+
+
+# print_tbl ---------------------------------------------------------------------------
+
+test_that("`print_tbl()` snapshot test", {
+  expect_snapshot({
+    x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+    out <- print_tbl(x, width = 20, n = 3, max_extra_cols = 1, max_footer_lines = 2)
+    identical(out, x)
+  })
+  expect_snapshot(error = TRUE, {
+    print_tbl(x, n_extra = 1)
+  })
+})
+
+
+# format.tbl --------------------------------------------------------------------------
+
+test_that("`format.tbl()` snapshot test", {
+  expect_snapshot({
+    x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+    format(x, width = 30, n = 3)
+    format(x, width = 20, n = 3, max_extra_cols = 1, max_footer_lines = 2)
+  })
+})
+
+
+# format_tbl --------------------------------------------------------------------------
+
+test_that("`format_tbl()` snapshot test", {
+  expect_snapshot({
+    x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+    format_tbl(x, width = 30, n = 3)
+    out <- format_tbl(x, width = 30, n = 3, transform = toupper)
+    out
+    format_tbl(structure(x, pillar_focus = "c"), width = 20, n = 3)
+  })
+  expect_snapshot(error = TRUE, {
+    format_tbl(x, n_extra = 1)
+  })
+})
+
+
+# format_comment ----------------------------------------------------------------------
+
+test_that("`format_comment()` snapshot test", {
+  expect_snapshot({
+    format_comment("A data frame: 3 x 2", width = 30)
+    format_comment(c("A data frame: 3 x 2", "Groups: a_group_with_a_long_name [3]"), width = 20)
+    format_comment(character(), width = 30)
+  })
+})
+
+
+# wrap --------------------------------------------------------------------------------
+
+test_that("`wrap()` snapshot test", {
+  expect_snapshot({
+    wrap("a b c d e f g h", width = 5)
+    wrap("a b ", "c d e f g h", prefix = "# ", width = 9)
+    wrap("a b c d e f g h", indent = 2, width = 9)
+    wrap("a", NBSP, "b c d e f g h", width = 5)
+  })
+})
+
+
+# strwrap2 ----------------------------------------------------------------------------
+
+test_that("`strwrap2()` snapshot test", {
+  expect_snapshot({
+    as.character(strwrap2("a b c d e f g h", 5, 0))
+    as.character(strwrap2("a b c d e f g h", 5, 2))
+    map(strwrap2(c("a b c d e f g h", "i j"), 7, 0), as.character)
+    as.character(strwrap2("a b c", -1, 0))
+  })
+})
+
+
+# Legacy tests ------------------------------------------------------------------------
+
 test_that("print() returns output invisibly", {
   expect_output(ret <- withVisible(print(as_tbl(trees))))
   expect_false(ret$visible)
