@@ -63,12 +63,13 @@ new_pillar_shaft_simple <- function(formatted, ..., width = NULL, align = "left"
 format.pillar_shaft_simple <- function(x, width, ...) {
   align <- attr(x, "align", exact = TRUE)
   shorten <- attr(x, "shorten", exact = TRUE)
+  escapes <- isTRUE(attr(x, "escapes", exact = TRUE))
   short_formatted <- attr(x, "short_formatted", exact = TRUE)
   desired_width <- get_width(x)
   shaft <- as.character(x[[1]])
   if (width < desired_width) {
     if (is.null(short_formatted)) {
-      shaft <- str_trunc(shaft, width, shorten)
+      shaft <- str_trunc(shaft, width, shorten, escapes)
     } else {
       short_idx <- !is.na(shaft) & (get_extent(shaft) > width)
       shaft[short_idx] <- short_formatted[short_idx]
