@@ -171,6 +171,7 @@ importFrom(cli,
   utf8_nchar
 )
 importFrom(glue,as_glue)
+importFrom(utf8,utf8_format)
 importFrom(utils,
   head,
   str

@@ -12,8 +12,8 @@
       na_indent = 2)
     Output
       <pillar_ornament>
-      abc
-       de
+              abc
+               de
         <missing>
     Code
       shaft <- new_pillar_shaft_simple(c("abcdef", "gh"), short_formatted = c("a.f",
