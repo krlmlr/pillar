@@ -71,7 +71,7 @@ pillar_shaft.formattable_scientific <- function(x, ...) {
   pillar_shaft(num(unclass(x), notation = "sci"))
 }
 
-type_sum.formattable <- function(x) {
+type_sum.formattable <- function(x, ...) {
   formattable <- attr(x, "formattable", exact = TRUE)
 
   if (inherits(x, "formattable_currency")) {
