@@ -5,18 +5,13 @@
 
 <!-- badges: start -->
 
-[![Lifecycle:
-stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
-[![R build
-status](https://github.com/r-lib/pillar/workflows/R-CMD-check/badge.svg)](https://github.com/r-lib/pillar/actions)
-[![Coverage
-status](https://codecov.io/gh/r-lib/pillar/branch/main/graph/badge.svg)](https://app.codecov.io/gh/r-lib/pillar)
-[![CRAN
-status](https://www.r-pkg.org/badges/version/pillar)](https://cran.r-project.org/package=pillar)
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
+[![R build status](https://github.com/r-lib/pillar/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/r-lib/pillar/actions)
+[![Coverage status](https://codecov.io/gh/r-lib/pillar/graph/badge.svg)](https://app.codecov.io/gh/r-lib/pillar/tree/main)
+[![CRAN status](https://www.r-pkg.org/badges/version/pillar)](https://cran.r-project.org/package=pillar)
 <!-- badges: end -->
 
-pillar provides tools for styling columns of data, artfully using colour
-and unicode characters to guide the eye.
+pillar provides tools for styling columns of data, artfully using colour and unicode characters to guide the eye.
 
 ## Installation
 
@@ -28,16 +23,20 @@ install.packages("tidyverse")
 install.packages("pillar")
 ```
 
+Or the development version from GitHub with:
+
+``` r
+# install.packages("pak")
+pak::pak("r-lib/pillar")
+```
+
 ## Usage
 
 pillar is a developer-facing package that is not designed for end-users.
-It powers the `print()` and `format()` methods for
-[tibble](https://tibble.tidyverse.org/)s. It also and defines generics
-and helpers that are useful for package authors who create custom vector
-classes (see <https://github.com/krlmlr/awesome-vctrs#readme> for
-examples) or custom table classes (like
-[dbplyr](https://dbplyr.tidyverse.org/) or
-[sf](https://r-spatial.github.io/sf/)).
+It powers the [`print()`](https://rdrr.io/r/base/print.html) and [`format()`](https://rdrr.io/r/base/format.html) methods for [tibble](https://tibble.tidyverse.org/)s.
+It also and defines generics and helpers that are useful for package authors
+who create custom vector classes (see <https://github.com/krlmlr/awesome-vctrs#readme> for examples)
+or custom table classes (like [dbplyr](https://dbplyr.tidyverse.org/) or [sf](https://r-spatial.github.io/sf/)).
 
 ``` r
 library(pillar)
@@ -69,11 +68,8 @@ tbl_format_setup(tibble::tibble(x))
 
 ## Custom vector classes
 
-The primary user of this package is
-[tibble](https://github.com/tidyverse/tibble), which lets pillar do all
-the formatting work. Packages that implement a data type to be used in a
-tibble column can customize the display by implementing a
-`pillar_shaft()` method.
+The primary user of this package is [tibble](https://github.com/tidyverse/tibble), which lets pillar do all the formatting work.
+Packages that implement a data type to be used in a tibble column can customize the display by implementing a [`pillar_shaft()`](https://pillar.r-lib.org/reference/pillar_shaft.html) method.
 
 ``` r
 library(pillar)
@@ -93,12 +89,11 @@ pillar(percent)
 #>      11 %
 ```
 
-See `vignette("pillar", package = "vctrs")` for details.
+See [`vignette("pillar", package = "vctrs")`](https://vctrs.r-lib.org/articles/pillar.html) for details.
 
 ## Custom table classes
 
-pillar provides various extension points for customizing how a
-tibble-like class is printed.
+pillar provides various extension points for customizing how a tibble-like class is printed.
 
 ``` r
 tbl <- vctrs::new_data_frame(list(a = 1:3), class = c("my_tbl", "tbl"))
@@ -116,13 +111,11 @@ tbl
 #> 3     3
 ```
 
-See `vignette("extending", package = "pillar")` for a walkthrough of the
-options.
+See [`vignette("extending", package = "pillar")`](https://pillar.r-lib.org/articles/extending.html) for a walkthrough of the options.
 
 ------------------------------------------------------------------------
 
 ## Code of Conduct
 
-Please note that the pillar project is released with a [Contributor Code
-of Conduct](https://pillar.r-lib.org/CODE_OF_CONDUCT.html). By
-contributing to this project, you agree to abide by its terms.
+Please note that the pillar project is released with a [Contributor Code of Conduct](https://pillar.r-lib.org/CODE_OF_CONDUCT.html).
+By contributing to this project, you agree to abide by its terms.

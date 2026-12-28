@@ -7,8 +7,7 @@
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}}
 
-Formats tabular data in columns or rows
-using the full range of colours provided by modern terminals.
+Formats tabular data in columns or rows using the full range of colours provided by modern terminals.
 Provides various generics for making every aspect of the display customizable.
 }
 \examples{
@@ -31,6 +30,7 @@ tbl_format_setup(tibble::as_tibble(mtcars), width = 60)
 
 Authors:
 \itemize{
+  \item Kirill Müller \email{kirill@cynkra.com} (\href{https://orcid.org/0000-0002-1416-3412}{ORCID})
   \item Hadley Wickham
 }
 

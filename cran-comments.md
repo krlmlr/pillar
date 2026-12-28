@@ -1,4 +1,4 @@
-pillar 1.9.99.9900
+pillar 1.11.1
 
 ## Cran Repository Policy
 
