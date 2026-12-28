@@ -1,3 +1,107 @@
+# `ctl_new_pillar()` snapshot test
+
+    Code
+      ctl_new_pillar(new_tbl(), 1:3, width = 20)
+    Output
+      <pillar>
+      <int>
+          1
+          2
+          3
+    Code
+      ctl_new_pillar(new_tbl(), c("a", "bcd"), width = NULL, title = "chr")
+    Output
+      <pillar>
+      chr  
+      <chr>
+      a    
+      bcd  
+
+# `ctl_new_pillar.tbl()` snapshot test
+
+    Code
+      ctl_new_pillar(new_tbl(), c(1.5, 10), width = c(20, 30), title = "a_long_title")
+    Output
+      <pillar>
+      a_long_title
+             <dbl>
+               1.5
+              10  
+    Code
+      ctl_new_pillar(new_tbl(), c(1.5, 10), width = 8, title = "a_long_title")
+    Output
+      NULL
+    Code
+      ctl_new_pillar(new_tbl(), c(1.5, 10), width = integer(), title = "a")
+    Output
+      NULL
+
+# `ctl_new_rowid_pillar()` snapshot test
+
+    Code
+      ctl_new_rowid_pillar(new_tbl(), new_tbl(list(a = 1:3)), width = 20)
+    Output
+      <pillar>
+       
+       
+      1
+      2
+      3
+    Code
+      ctl_new_rowid_pillar(new_tbl(), new_tbl(list(a = 1:3)), width = integer())
+    Output
+      NULL
+
+# `ctl_new_rowid_pillar.tbl()` snapshot test
+
+    Code
+      ctl_new_rowid_pillar(new_tbl(), new_tbl(list(a = 1:12)), width = 20, title = "a",
+      type = "*")
+    Output
+      <pillar>
+        
+       *
+       1
+       2
+       3
+       4
+       5
+       6
+       7
+       8
+       9
+      10
+      11
+      12
+    Code
+      names(ctl_new_rowid_pillar(new_tbl(), new_tbl(list(a = 1:12)), width = 20))
+    Output
+      [1] "title" "type"  "data" 
+    Code
+      get_width(ctl_new_rowid_pillar(new_tbl(), new_tbl(list(a = 1:12)), width = 20))
+    Output
+      [1] 2
+    Code
+      ctl_new_rowid_pillar(new_tbl(), new_tbl(list(a = 1:3)), width = 20, title = "a_long_title")
+    Output
+      <pillar>
+       
+       
+      1
+      2
+      3
+
+# `max0()` snapshot test
+
+    Code
+      max0(c(1, 3, 2))
+    Output
+      [1] 3
+    Code
+      max0(integer())
+    Output
+      [1] 0
+
 # ctl_new_pillar()
 
     Code

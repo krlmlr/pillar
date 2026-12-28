@@ -1,3 +1,175 @@
+# `glimpse()` snapshot test
+
+    Code
+      glimpse(new_tbl(list(a = 1:3, b = letters[1:3])), width = 40)
+    Output
+      Rows: 3
+      Columns: 2
+      $ a <int> 1, 2, 3
+      $ b <chr> "a", "b", "c"
+    Code
+      glimpse(data.frame(a = 1:3, b = letters[1:3]), width = 40)
+    Output
+      Rows: 3
+      Columns: 2
+      $ a <int> 1, 2, 3
+      $ b <chr> "a", "b", "c"
+
+# `glimpse.tbl()` snapshot test
+
+    Code
+      glimpse(new_tbl(list(a = c(1.5, NA), `b c` = c("x", NA), d = list(1, 2:3))),
+      width = 40)
+    Output
+      Rows: 2
+      Columns: 3
+      $ a     <dbl> 1.5, NA
+      $ `b c` <chr> "x", NA
+      $ d     <list> 1, <2, 3>
+    Code
+      glimpse(new_tbl(list(a = 1:100)), width = 30)
+    Output
+      Rows: 100
+      Columns: 1
+      $ a <int> 1, 2, 3, 4, 5, 6, ~
+    Code
+      glimpse(new_tbl(), width = 40)
+    Output
+      Rows: 0
+      Columns: 0
+
+---
+
+    Code
+      glimpse(new_tbl(list(a = 1)), width = Inf)
+    Condition
+      Error in `glimpse()`:
+      ! `width` must be finite.
+
+# `glimpse.data.frame()` snapshot test
+
+    Code
+      glimpse(data.frame(a = c(1.5, NA), b = c("x", NA)), width = 40)
+    Output
+      Rows: 2
+      Columns: 2
+      $ a <dbl> 1.5, NA
+      $ b <chr> "x", NA
+    Code
+      glimpse(trees, width = 40)
+    Output
+      Rows: 31
+      Columns: 3
+      $ Girth  <dbl> 8.3, 8.6, 8.8, 10.5, 10~
+      $ Height <dbl> 70, 65, 63, 72, 81, 83,~
+      $ Volume <dbl> 10.3, 10.3, 10.2, 16.4,~
+
+# `format_glimpse()` snapshot test
+
+    Code
+      format_glimpse(1:3)
+    Output
+      [1] "1" "2" "3"
+    Code
+      format_glimpse(c(1.5, NA))
+    Output
+      [1] "1.5" "NA" 
+
+# `format_glimpse_1()` snapshot test
+
+    Code
+      format_glimpse_1(1:3)
+    Output
+      [1] "1, 2, 3"
+    Code
+      format_glimpse_1(c("a", "b"))
+    Output
+      [1] "\"a\", \"b\""
+    Code
+      format_glimpse_1(1:3, .inner = TRUE)
+    Output
+      [1] "1, 2, 3"
+    Code
+      format_glimpse_1(list(1, 2:3))
+    Output
+      [1] "1, <2, 3>"
+
+# `format_glimpse_()` snapshot test
+
+    Code
+      format_glimpse_(1:3)
+    Output
+      [1] "1" "2" "3"
+    Code
+      format_glimpse_(c("a", NA))
+    Output
+      [1] "\"a\"" "NA"   
+    Code
+      format_glimpse_(list(1, 2:3))
+    Output
+      [1] "1"      "<2, 3>"
+
+# `format_glimpse.default()` snapshot test
+
+    Code
+      format_glimpse(c(1.5, NA, 10))
+    Output
+      [1] "1.5"  "NA"   "10.0"
+    Code
+      format_glimpse(c(TRUE, NA))
+    Output
+      [1] "TRUE" "NA"  
+    Code
+      format_glimpse(as.Date("2020-01-01") + 0:1)
+    Output
+      [1] "2020-01-01" "2020-01-02"
+    Code
+      format_glimpse(matrix(1:6, nrow = 2))
+    Output
+      [1] "<matrix[2 x 3]>"
+    Code
+      format_glimpse(Titanic)
+    Output
+      [1] "<table[4 x 2 x 2 x 2]>"
+
+# `format_glimpse.list()` snapshot test
+
+    Code
+      format_glimpse(list())
+    Output
+      [1] "list()"
+    Code
+      format_glimpse(list(1, 2:3, "a"))
+    Output
+      [1] "1"      "<2, 3>" "\"a\"" 
+    Code
+      format_glimpse(list(1, list(2, 3:4), list()))
+    Output
+      [1] "1"           "[2, <3, 4>]" "[]"         
+    Code
+      format_glimpse(list(a = 1, b = letters[1:2]))
+    Output
+                     a                b 
+                   "1" "<\"a\", \"b\">" 
+
+# `format_glimpse.character()` snapshot test
+
+    Code
+      format_glimpse(c("a", "b c", NA, "d\"e", ""))
+    Output
+      [1] "\"a\""      "\"b c\""    "NA"         "\"d\\\"e\"" "\"\""      
+
+# `format_glimpse.factor()` snapshot test
+
+    Code
+      format_glimpse(factor(c("a", "b c", NA)))
+    Output
+      [1] "a"   "b c" "NA" 
+    Code
+      format_glimpse(factor(c("a", "b, c", NA)))
+    Output
+      [1] "\"a\""    "\"b, c\"" "NA"      
+
 # format_glimpse() output test
 
     Code

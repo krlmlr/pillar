@@ -1,3 +1,185 @@
+# `print.tbl()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+      print(x, width = 30, n = 3)
+    Output
+      # A data frame: 30 x 3
+            a b_long_name     c
+        <int>       <int> <int>
+      1     1           1     1
+      2     2           2     2
+      3     3           3     3
+      # i 27 more rows
+    Code
+      print(x, width = 20, n = 3, max_extra_cols = 1, max_footer_lines = 2)
+    Output
+      # A data frame: 30
+      #   x 3
+            a b_long_name
+        <int>       <int>
+      1     1           1
+      2     2           2
+      3     3           3
+      # i 27 more rows
+      # i 1 more ...
+    Code
+      out <- print(x[1:2, ])
+    Output
+      # A data frame: 2 x 3
+            a b_long_name     c
+      * <int>       <int> <int>
+      1     1           1     1
+      2     2           2     2
+    Code
+      class(out)
+    Output
+      [1] "tbl"        "data.frame"
+
+# `print_tbl()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+      out <- print_tbl(x, width = 20, n = 3, max_extra_cols = 1, max_footer_lines = 2)
+    Output
+      # A data frame: 30
+      #   x 3
+            a b_long_name
+        <int>       <int>
+      1     1           1
+      2     2           2
+      3     3           3
+      # i 27 more rows
+      # i 1 more ...
+    Code
+      identical(out, x)
+    Output
+      [1] TRUE
+
+---
+
+    Code
+      print_tbl(x, n_extra = 1)
+    Condition
+      Error:
+      ! The `n_extra` argument of `print()` was deprecated in pillar 1.6.2 and is now defunct.
+      i Please use the `max_extra_cols` argument instead.
+
+# `format.tbl()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+      format(x, width = 30, n = 3)
+    Output
+      [1] "# A data frame: 30 x 3"    "      a b_long_name     c"
+      [3] "  <int>       <int> <int>" "1     1           1     1"
+      [5] "2     2           2     2" "3     3           3     3"
+      [7] "# i 27 more rows"         
+    Code
+      format(x, width = 20, n = 3, max_extra_cols = 1, max_footer_lines = 2)
+    Output
+      [1] "# A data frame: 30\n#   x 3" "      a b_long_name"        
+      [3] "  <int>       <int>"         "1     1           1"        
+      [5] "2     2           2"         "3     3           3"        
+      [7] "# i 27 more rows"            "# i 1 more ..."             
+
+# `format_tbl()` snapshot test
+
+    Code
+      x <- new_tbl(list(a = 1:30, b_long_name = 1:30, c = 1:30))
+      format_tbl(x, width = 30, n = 3)
+    Output
+      [1] "# A data frame: 30 x 3"    "      a b_long_name     c"
+      [3] "  <int>       <int> <int>" "1     1           1     1"
+      [5] "2     2           2     2" "3     3           3     3"
+      [7] "# i 27 more rows"         
+    Code
+      out <- format_tbl(x, width = 30, n = 3, transform = toupper)
+      out
+    Output
+      [1] "# A DATA FRAME: 30 X 3"    "      A B_LONG_NAME     C"
+      [3] "  <INT>       <INT> <INT>" "1     1           1     1"
+      [5] "2     2           2     2" "3     3           3     3"
+      [7] "# I 27 MORE ROWS"         
+    Code
+      format_tbl(structure(x, pillar_focus = "c"), width = 20, n = 3)
+    Output
+       [1] "# A data frame:  30\n#   x 3" "# Focus columns: c"          
+       [3] "      a     c"                "* <int> <int>"               
+       [5] "1     1     1"                "2     2     2"               
+       [7] "3     3     3"                "# i 27 more rows"            
+       [9] "# i 1 more"                   "#   variable:"               
+      [11] "#   b_long_name <int>"       
+
+---
+
+    Code
+      format_tbl(x, n_extra = 1)
+    Condition
+      Error:
+      ! The `n_extra` argument of `format()` was deprecated in pillar 1.6.2 and is now defunct.
+      i Please use the `max_extra_cols` argument instead.
+
+# `format_comment()` snapshot test
+
+    Code
+      format_comment("A data frame: 3 x 2", width = 30)
+    Output
+      [1] "# A data frame: 3 x 2"
+    Code
+      format_comment(c("A data frame: 3 x 2", "Groups: a_group_with_a_long_name [3]"),
+      width = 20)
+    Output
+      [1] "# A data frame: 3 x\n#   2"                      
+      [2] "# Groups:\n#   a_group_with_a_long_name\n#   [3]"
+    Code
+      format_comment(character(), width = 30)
+    Output
+      character(0)
+
+# `wrap()` snapshot test
+
+    Code
+      wrap("a b c d e f g h", width = 5)
+    Output
+      [1] "a b\n  c\n  d\n  e\n  f\n  g\n  h"
+    Code
+      wrap("a b ", "c d e f g h", prefix = "# ", width = 9)
+    Output
+      [1] "# a b c\n#   d e\n#   f g\n#   h"
+    Code
+      wrap("a b c d e f g h", indent = 2, width = 9)
+    Output
+      [1] "  a b c\n    d e\n    f g\n    h"
+    Code
+      wrap("a", NBSP, "b c d e f g h", width = 5)
+    Output
+      [1] "a b\n  c\n  d\n  e\n  f\n  g\n  h"
+
+# `strwrap2()` snapshot test
+
+    Code
+      as.character(strwrap2("a b c d e f g h", 5, 0))
+    Output
+      [1] "a b" "  c" "  d" "  e" "  f" "  g" "  h"
+    Code
+      as.character(strwrap2("a b c d e f g h", 5, 2))
+    Output
+      [1] "  a"   "    b" "    c" "    d" "    e" "    f" "    g" "    h"
+    Code
+      map(strwrap2(c("a b c d e f g h", "i j"), 7, 0), as.character)
+    Output
+      [[1]]
+      [1] "a b c" "  d e" "  f g" "  h"  
+      
+      [[2]]
+      [1] "i j"
+      
+    Code
+      as.character(strwrap2("a b c", -1, 0))
+    Output
+      [1] "a"   "  b" "  c"
+
 # format() reacts on cli.num_colors option
 
     Code
