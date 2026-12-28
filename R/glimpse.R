@@ -6,22 +6,20 @@
 #' This makes it possible to see every column in a data frame.
 #' It's a little like [str()] applied to a data frame
 #' but it tries to show you as much data as possible.
-#' (And it always shows the underlying data, even when applied
-#' to a remote data source.)
+#' (And it always shows the underlying data, even when applied to a remote data source.)
 #'
 #' See [format_glimpse()] for details on the formatting.
 #'
 #' @section S3 methods:
-#' `glimpse` is an S3 generic with a customised method for `tbl`s and
-#' `data.frames`, and a default method that calls [str()].
+#' `glimpse` is an S3 generic with a customised method for `tbl`s and `data.frames`,
+#' and a default method that calls [str()].
 #'
 #' @param x An object to glimpse at.
-#' @param width Width of output: defaults to the setting of the
-#'   `width` [option][pillar_options] (if finite)
+#' @param width Width of output: defaults to the setting of the `width` [option][pillar_options] (if finite)
 #'   or the width of the console.
 #' @param ... Unused, for extensibility.
-#' @return x original x is (invisibly) returned, allowing `glimpse()` to be
-#'   used within a data pipe line.
+#' @return x original x is (invisibly) returned,
+#'   allowing `glimpse()` to be used within a data pipe line.
 #' @export
 #' @examples
 #' glimpse(mtcars)
@@ -40,12 +38,19 @@ glimpse.tbl <- function(x, width = NULL, ...) {
   }
   width <- get_width_glimpse(width)
 
-  cli::cat_line("Rows: ", big_mark(nrow(x)))
+  rows_total <- tbl_nrow(x)
+  cli::cat_line("Rows: ", big_mark(rows_total))
 
-  # this is an overestimate, but shouldn't be too expensive.
-  # every type needs at least three characters: "x, "
+  # Needed early because we don't have tbl_ncol() yet.
+  # This is an overestimate, but shouldn't be too expensive.
+  # Every type needs at least three characters: "x, "
   rows <- as.integer(width / 3)
-  df <- df_head(x, rows)
+  if (is.na(rows_total)) {
+    df <- as.data.frame(head(x, rows))
+  } else {
+    df <- df_head(x, rows)
+  }
+
   cli::cat_line("Columns: ", big_mark(ncol(df)))
 
   summary <- tbl_sum(x)

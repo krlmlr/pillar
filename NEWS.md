@@ -1,33 +1,487 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
-# pillar 1.11.0.9003
+# pillar 1.11.1.9036
 
-## Continuous integration
+## Features
 
-- Cleanup and fix macOS (#796).
+### ci
 
+- Delete a PR's head branch once the PR is closed (https://github.com/cynkra/cynkratemplate/issues/169).
 
-# pillar 1.11.0.9002
+  From https://github.com/cynkra/cynkratemplate/commit/70dc358d85e0353c36d4b9c1eb74d76a9bb1622f.
 
-## Continuous integration
+  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01Hr1rd3asJu3Hf5g1358trq
+  Staged-in: https://github.com/krlmlr/pillar/commit/79f2ea368f77e8fe8b35dcf5418522821ad5d476
 
-- Format with air, check detritus, better handling of `extra-packages` (#794).
+### ci
 
+- Build the source tarball once per check run, check that file, and upload it (https://github.com/cynkra/cynkratemplate/issues/162).
 
-# pillar 1.11.0.9001
+  From https://github.com/cynkra/cynkratemplate/commit/68604c08be50ce55d9323a04535c58e20ce48e2f.
 
-- Merge branch 'docs'.
+  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01Hr1rd3asJu3Hf5g1358trq
+  Staged-in: https://github.com/krlmlr/pillar/commit/86dfbfaa948540cf721a9afb88804373b3d62949
 
+### ci
 
-# pillar 1.11.0.9000
+- Render the README by default, with `false` to opt out (https://github.com/cynkra/cynkratemplate/issues/153).
+
+  From https://github.com/cynkra/cynkratemplate/commit/c2f5a4897aefe3c549aa0339dd8f2e6eb264c164.
+
+  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01Hr1rd3asJu3Hf5g1358trq
+  Staged-in: https://github.com/krlmlr/pillar/commit/0a2b8d30673cb64a20f414ac1dbe30080f434581
 
 ## Chore
 
-- Auto-update from GitHub Actions (#790).
+- Declare every vignette builder in DESCRIPTION.
+
+  - chore: Tidy DESCRIPTION with usethis::use_tidy_description()
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01Hr1rd66LQMzkECnwuMqg3X
+
+  - chore: Declare every vignette builder in DESCRIPTION
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01Hr1rd66LQMzkECnwuMqg3X
+
+- Tidy DESCRIPTION with usethis::use_tidy_description().
+
+  Claude-Session: https://claude.ai/code/session_01Hr1rd66LQMzkECnwuMqg3X
+
+  Staged-in: https://github.com/krlmlr/pillar/pull/30
+
+## Continuous integration
+
+- Accept snapshots even when the package masks base functions (https://github.com/cynkra/cynkratemplate/issues/174).
+
+  From https://github.com/cynkra/cynkratemplate/commit/20697980d741596fe7d02d1baf9563dc96f85130.
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01Hr1rd3asJu3Hf5g1358trq
+  Staged-in: https://github.com/krlmlr/pillar/commit/cc070d476aee68e1a6f668d63c8975db8a749247
+
+- Remove reverse dependencies recursively before checking (https://github.com/cynkra/cynkratemplate/issues/173).
+
+  From https://github.com/cynkra/cynkratemplate/commit/a97b3a52619ab1f64149ec33eb4b11ec282526e5.
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01Hr1rd3asJu3Hf5g1358trq
+  Staged-in: https://github.com/krlmlr/pillar/commit/bd9840ee82f311b3751a74935fcf23436fe292ab
+
+- Move the common actions to their latest major versions (https://github.com/cynkra/cynkratemplate/issues/171).
+
+  From https://github.com/cynkra/cynkratemplate/commit/57432b7ee34e2950bae656e165b26b96236a200d.
+
+  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01Hr1rd3asJu3Hf5g1358trq
+  Staged-in: https://github.com/krlmlr/pillar/commit/a25d208ddda45176fc47176f521fccb33ce4b19d
+
+- Call the shared tarball actions at `@main` (https://github.com/cynkra/cynkratemplate/issues/167).
+
+  From https://github.com/cynkra/cynkratemplate/commit/c476eb732f3b9d2dc386cacff76aecd055c6ecef.
+
+  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01Hr1rd3asJu3Hf5g1358trq
+  Staged-in: https://github.com/krlmlr/pillar/commit/f546c4b158fd043c53023fa4b4ecbe282e40848a
+
+- Skip checks for documentation-only pull requests (https://github.com/cynkra/cynkratemplate/issues/101).
+
+  From https://github.com/cynkra/cynkratemplate/commit/f9a6eea8eda08c44621cd2df1ebd90f5a69cd1c8.
+
+  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01Hr1rd3asJu3Hf5g1358trq
+  Staged-in: https://github.com/krlmlr/pillar/commit/37e265b7d65be89210ad52f6bcd68449e339cf2e
+
+- Check pull requests against release branches (https://github.com/cynkra/cynkratemplate/issues/163).
+
+  From https://github.com/cynkra/cynkratemplate/commit/f158c527768fd1218518def0d550c926d924eff4.
+
+  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01Hr1rd3asJu3Hf5g1358trq
+  Staged-in: https://github.com/krlmlr/pillar/commit/86dea9b47708029f42cb52270ae79bece01fecb3
+
+## Uncategorized
+
+- Test: Snapshot updates for rcc-full ({"os":"ubuntu-26.04","r":"devel","http-user-agent":"release"}).
+
+- \[create-pull-request\] automated change.
+
+- Test: Skip `str()` snapshots on R \< 4.7.0.
+
+- \[create-pull-request\] automated change.
+
+
+# pillar 1.11.1.9035
+
+## Chore
+
+- Auto-update from GitHub Actions (#889).
+
+
+# pillar 1.11.1.9034
+
+## Chore
+
+- Auto-update from GitHub Actions (#884).
+
+
+# pillar 1.11.1.9033
+
+## Chore
+
+- Auto-update from GitHub Actions (#883).
+
+## Continuous integration
+
+- Run coverage checks after pkgdown push.
+
+## Uncategorized
+
+- Feat(ci): Render `README.md` and `index.md` in CI (cynkra/cynkratemplate#118).
+
+
+# pillar 1.11.1.9032
+
+## Documentation
+
+- Break lines at meaning boundaries (#873).
+
+- Point the coverage link at the default branch (#872).
+
+- Harmonize README and pkgdown front page rendering (#871).
+
+- Add a `pak::pak()` development install to the README (#866).
+
+## Uncategorized
+
+- Refactor(ci): Serve the revdep scripts with the actions instead of copying them (cynkra/cynkratemplate#149).
+
+- Feat(ci): Run R-hub checks on every `cran-*` push, through `rhub-setup` and `rhub-check` actions (cynkra/cynkratemplate#145).
+
+- Feat(ci): Report coverage on pull requests from this repository (cynkra/cynkratemplate#146).
+
+- Ci: Bound every job with `timeout-minutes` (cynkra/cynkratemplate#144).
+
+- Fix(revdep2): Let a slice with no packages check nothing instead of failing (cynkra/cynkratemplate#150).
+
+- Feat: Build a binary package in every check job and share it as an artifact (cynkra/cynkratemplate#141).
+
+- Fix(ci): Collect the fleet's workflow fixes after the move to central actions (cynkra/cynkratemplate#139).
+
+
+# pillar 1.11.1.9031
+
+## Documentation
+
+- Add "Supported By Posit" badge to pillar website (@jeroenjanssens, #809).
+
+
+# pillar 1.11.1.9030
+
+## Chore
+
+- Remove Copilot setup steps.
+
+## Uncategorized
+
+- Refactor(ci): Serve the actions from this repository instead of copying them (cynkra/cynkratemplate#121).
+
+- Refactor(ci): Move every script out of the workflows and into a named action (cynkra/cynkratemplate#120).
+
+- Refactor(ci): Make an action of what the workflows say more than once.
+
+- Refactor(ci): Move every script that could change out of the workflows.
+
+- Refactor(ci): Extract the last three scripts, which only a named action can hold.
+
+- Fix(ci): Make a failing `rcc` run say what failed, and link to it (cynkra/cynkratemplate#115).
+
+- Fix(ci): Exempt deprecation warnings from the roxygenize warning gate (cynkra/cynkratemplate#114).
+
+
+# pillar 1.11.1.9029
+
+## Features
+
+### ci
+
+- Align the `revdep2`, `revdep4` and `revdepx` subsystems with `rigraph`.
+
+## Testing
+
+- Skip the `Surv2` snapshot on the survival versions that render … (@krlmlr, #864).
+
+## Uncategorized
+
+- Fix(ci): Survive an archived CRAN package, and install it from where it still lives.
+
+- Ci: Fail the roxygenize step on roxygen2 warnings (#111).
+
+
+# pillar 1.11.1.9028
+
+## Chore
+
+- Add parallel to Suggests, used in tests (@MichaelChirico, #858).
+
+
+# pillar 1.11.1.9027
+
+## Bug fixes
+
+### ci
+
+- Backport kit fixes from `rigraph`, `duckdb-r` and `dm`.
+
+
+# pillar 1.11.1.9026
+
+## Continuous integration
+
+- Wrap the commit status update into an action.
+
+- Route ccache through one-word compiler wrappers on Unix.
+
+- Name every step and restore the log entry `setup-pandoc` swallows.
+
+
+# pillar 1.11.1.9025
+
+## Continuous integration
+
+- Add sharded `revdep2` workflow.
+
+## Uncategorized
+
+- Ci: Harden `workflow_run` workflows against untrusted pull requests (#106).
+
+- Ci: Pin third-party actions to commits and let Renovate keep them pinned (#105).
+
+
+# pillar 1.11.1.9024
+
+## Chore
+
+- Auto-update from GitHub Actions (#854).
+
+## Continuous integration
+
+- Remove unused pr-commands workflow.
+
+## Uncategorized
+
+- Ci: Give every workflow and job an explicit `permissions` block (#103).
+
+- Ci: Pass workflow context through the environment, not into script text (#102).
+
+- Ci: Add a Windows arm64 (`windows-11-arm`) check on R-release (#99).
+
+
+# pillar 1.11.1.9023
+
+- Ci: Run all smoke-test checks even when one fails (#97).
+
+- Ci: Apply matrix `env` vars in the workflow, not in custom actions (#95).
+
+- Ci: Link the responsible workflow run in snapshot update PRs (#96).
+
+
+# pillar 1.11.1.9022
+
+## Continuous integration
+
+- Lock down `format-suggest` egress (audit → block).
+
+
+# pillar 1.11.1.9021
+
+## Bug fixes
+
+### ci
+
+- Emit empty package matrix when there are no (rev)deps.
+
+## Uncategorized
+
+- Ci: Harden `format-suggest` against `pull_request_target` pwn requests (#93).
+
+
+# pillar 1.11.1.9020
+
+## Continuous integration
+
+- Run on Ubuntu 26.04.
+
+- Align workflows with template.
+
+
+# pillar 1.11.1.9019
+
+## Chore
+
+- Auto-update from GitHub Actions (#848).
+
+
+# pillar 1.11.1.9018
+
+## Continuous integration
+
+- Update ccache-action reference.
+
+- Bump action version.
+
+
+# pillar 1.11.1.9017
+
+- Ci: Unify fledge.yaml across cynkratemplate and fledge (#86).
+
+
+# pillar 1.11.1.9016
+
+## Chore
+
+- Add ccache to `.gitignore` and `.Rbuildignore`.
+
+## Continuous integration
+
+- Create snapshot update PR against correct branch.
+
+- Add reference to `/apply-patch` workflow in commit message.
+
+- Clarify rationale for not deploying on schedule.
+
+
+# pillar 1.11.1.9015
+
+## Continuous integration
+
+- Only run fledge on pushes to main.
+
+
+# pillar 1.11.1.9014
+
+## Continuous integration
+
+- Tweak fledge workflow and ccache action.
+
+
+# pillar 1.11.1.9013
+
+## Continuous integration
+
+- Cosmetics.
+
+- Bump action versions.
+
+- Install clang-format-21.
+
+- Align fledge workflow.
+
+
+# pillar 1.11.1.9012
+
+## Chore
+
+- Auto-update from GitHub Actions (#837).
+
+
+# pillar 1.11.1.9011
+
+## Chore
+
+- Add Claude session hooks for automated dependency installation and testing (#835).
+
+
+# pillar 1.11.1.9010
+
+## Chore
+
+- Auto-update from GitHub Actions (#833).
+
+
+# pillar 1.11.1.9009
+
+## Chore
+
+- Auto-update from GitHub Actions (#831).
+
+
+# pillar 1.11.1.9008
+
+## Chore
+
+- Auto-update from GitHub Actions (#829).
+
+
+# pillar 1.11.1.9007
+
+## Chore
+
+- Auto-update from GitHub Actions (#827).
+
+
+# pillar 1.11.1.9006
+
+## Continuous integration
+
+- Fix comment (#824).
+
+- Tweaks (#823).
+
+- Test all R versions on branches that start with cran- (#822).
+
+
+# pillar 1.11.1.9005
+
+## Chore
+
+- Auto-update from GitHub Actions (#819).
+
+
+# pillar 1.11.1.9004
+
+## Continuous integration
+
+- Install binaries from r-universe for dev workflow (#817).
+
+
+# pillar 1.11.1.9003
+
+## Continuous integration
+
+- Fix reviewdog and add commenting workflow (#815).
+
+
+# pillar 1.11.1.9002
+
+## Continuous integration
+
+- Use workflows for fledge (#812).
+
+
+# pillar 1.11.1.9001
+
+## Continuous integration
+
+- Sync (#810).
+
+
+# pillar 1.11.1.9000
 
 ## fledge
 
-- CRAN release v1.11.0 (#789).
+- CRAN release v1.11.1 (#806).
+
+
+# pillar 1.11.1
+
+## Features
+
+- `glimpse()` also works for stingy duckplyr data frames.
 
 
 # pillar 1.11.0
