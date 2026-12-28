@@ -9,9 +9,6 @@ template:
 
 url: https://pillar.r-lib.org/
 
-news:
-  cran_dates: false
-
 reference:
 - title: Formatting tables
   desc: >
