@@ -21,11 +21,11 @@ pillar aims to:
 - Format one column as a *pillar*:
   a title, an abbreviation of the column type, and a body that uses colour and unicode characters to guide the eye.
 - Fit a table into a given width:
-  lay out the columns that fit, distribute them over several tiers if the width allows it,
+  lay out the columns that fit, distribute them over several tiers,
   and summarise the remaining columns in the footer.
-- Give vector classes a say in how their column looks,
+- Let vector classes define how they look in a column,
   through `pillar_shaft()`, `type_sum()` and the `new_pillar_shaft_*()` helpers.
-- Give table classes a say in how the whole table looks,
+- Offer modular extensibility for table classes,
   through `tbl_sum()`, `tbl_format_setup()` and the `tbl_format_header()`, `tbl_format_body()` and `tbl_format_footer()` generics.
 - Format table-like objects that are not data frames:
   the default setup only needs `head(x)`, so a lazy table can be printed without materialising it.
