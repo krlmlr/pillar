@@ -79,7 +79,7 @@ format_full_pillar_type <- function(x) {
 #' pillar(1)
 #'
 #' # AsIs method: show the type without angle brackets
-#' type_sum.accel <- function(x) {
+#' type_sum.accel <- function(x, ...) {
 #'   I("kg m/s^2")
 #' }
 #'
