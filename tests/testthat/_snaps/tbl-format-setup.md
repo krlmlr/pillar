@@ -1417,7 +1417,7 @@
     Output
       <pillar_tbl_format_setup>
       <tbl_format_header(setup)>
-      # A data frame: ?? x 3
+      # Unknown rows: ?? x 3
       <tbl_format_body(setup)>
         Girth Height Volume
         <dbl>  <dbl>  <dbl>
@@ -1436,7 +1436,7 @@
     Output
       <pillar_tbl_format_setup>
       <tbl_format_header(setup)>
-      # A data frame: ?? x 3
+      # Unknown rows: ?? x 3
       <tbl_format_body(setup)>
          Girth Height Volume
          <dbl>  <dbl>  <dbl>
@@ -1456,7 +1456,7 @@
     Output
       <pillar_tbl_format_setup>
       <tbl_format_header(setup)>
-      # A data frame: ?? x 3
+      # Unknown rows: ?? x 3
       <tbl_format_body(setup)>
          Girth Height Volume
          <dbl>  <dbl>  <dbl>
@@ -1498,7 +1498,7 @@
     Output
       <pillar_tbl_format_setup>
       <tbl_format_header(setup)>
-      # A data frame: ?? x 3
+      # Unknown rows: ?? x 3
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
       # i 3 variables: Girth <dbl>,
@@ -1510,7 +1510,7 @@
     Output
       <pillar_tbl_format_setup>
       <tbl_format_header(setup)>
-      # A data frame: ?? x 0
+      # Unknown rows: ?? x 0
       <tbl_format_body(setup)>
       <tbl_format_footer(setup)>
       # i at least 5 rows total
@@ -1521,7 +1521,7 @@
     Output
       <pillar_tbl_format_setup>
       <tbl_format_header(setup)>
-      # A data frame: ?? x 1
+      # Unknown rows: ?? x 1
       <tbl_format_body(setup)>
             a
         <int>
@@ -1532,6 +1532,23 @@
       5     5
       <tbl_format_footer(setup)>
       # i more rows
+    Code
+      # Long table, unknown, default
+      tbl_format_setup(as_unknown_rows(new_tbl(list(a = seq.int(5)))), n = structure(
+        3, max = 6), width = 60L)
+    Output
+      <pillar_tbl_format_setup>
+      <tbl_format_header(setup)>
+      # Unknown rows: ?? x 1
+      <tbl_format_body(setup)>
+            a
+        <int>
+      1     1
+      2     2
+      3     3
+      4     4
+      5     5
+      <tbl_format_footer(setup)>
 
 # tbl_format_setup() for footnotes
 
