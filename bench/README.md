@@ -4,7 +4,7 @@
 The workflow `bench.yaml` runs them on every pull request that touches the code, whichever branch it is based on.
 
 - `head` is the pull request merged into its base branch.
-- `base` is the tip of the base branch. Changes are marked against it.
+- `base` is what the pull request builds on, including the pull requests below it in a stack. Changes are marked against it.
 - `main` is the merge base with the `main` branch, and is there only if it differs from `base`.
   A stacked pull request then shows its own effect and that of the whole stack.
 
