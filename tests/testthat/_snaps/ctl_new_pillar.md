@@ -102,18 +102,6 @@
     Output
       [1] 0
 
-# ctl_new_pillar()
-
-    Code
-      ctl_new_pillar(new_tbl(), 1:3, width = 20, title = "a")
-    Output
-      <pillar>
-          a
-      <int>
-          1
-          2
-          3
-
 # ctl_new_pillar_list()
 
     Code

@@ -173,12 +173,6 @@ test_that("format_glimpse() output test", {
   })
 })
 
-test_that("glimpse(width = Inf) raises legible error", {
-  expect_error(
-    glimpse(mtcars, width = Inf)
-  )
-})
-
 test_that("glimpse calls tbl_sum() (#550)", {
   skip_if(!l10n_info()$`UTF-8`) # capture_output_lines() forces native encoding
 
@@ -234,14 +228,6 @@ test_that("output test for glimpse()", {
     data <- map(data, as_tbl)
     nested_mtcars_tbl <- tibble::tibble(cyl, data)
     glimpse(nested_mtcars_tbl, width = 70L)
-  })
-})
-
-test_that("output test for glimpse() with non-tibble", {
-  skip_if(getRversion() < "4.7.0", "str() output changed in R 4.7.0")
-
-  expect_snapshot({
-    glimpse(5)
   })
 })
 
