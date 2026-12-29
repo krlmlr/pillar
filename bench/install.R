@@ -3,6 +3,7 @@
 # Installs pillar at every commit into a library of its own, <libs dir>/<label>.
 # Dependencies come from the default library and are the same for all.
 # Those that are missing there are installed.
+# Replaces the libraries of an earlier run, so pass all commits at once.
 args <- commandArgs(TRUE)
 dir.create(args[[1]], recursive = TRUE, showWarnings = FALSE)
 libs <- normalizePath(args[[1]])
@@ -12,6 +13,9 @@ run <- function(command, ...) {
     stop(paste(c(command, ...), collapse = " "), " failed", call. = FALSE)
   }
 }
+
+# run.R compares with main if its library exists, so none may be left over.
+unlink(file.path(libs, c("base", "head", "main")), recursive = TRUE)
 
 for (ref in args[-1]) {
   label <- sub("=.*$", "", ref)

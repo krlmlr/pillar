@@ -5,7 +5,9 @@
 args <- commandArgs(TRUE)
 out <- args[[1]]
 only <- if (length(args) > 1) args[[2]] else ""
-library(pillar, lib.loc = if (length(args) > 2) args[[3]])
+lib <- if (length(args) > 2) normalizePath(args[[3]])
+library(pillar, lib.loc = lib)
+stopifnot(is.null(lib) || dirname(getNamespaceInfo("pillar", "path")) == lib)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 self <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
