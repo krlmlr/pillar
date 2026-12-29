@@ -32,6 +32,11 @@ elapsed <- function(run, times) {
 measure <- function(run) {
   sink(nullfile())
   on.exit(sink())
+  # case_output() has recorded them already
+  suppressWarnings(suppressMessages(measure_quiet(run)))
+}
+
+measure_quiet <- function(run) {
   gc()
   # Warm up, and find the size of a batch
   times <- 1

@@ -3,7 +3,7 @@
 # Compares pillar in <libs dir>/head with <libs dir>/base,
 # and with <libs dir>/main if that exists, see install.R.
 # Writes summary.md, raw.csv, and the output of the cases to <out dir>.
-# Fails if a case fails with head, or if a process does not finish.
+# Fails if a case or a process fails with head. Failures of the other refs are only reported.
 args <- commandArgs(TRUE)
 libs <- normalizePath(args[[1]])
 dir.create(args[[2]], recursive = TRUE, showWarnings = FALSE)
@@ -23,9 +23,19 @@ threshold <- 1.05
 
 # Measure ------------------------------------------------------------------
 
-raw <- list()
+write_outputs <- function(ref) {
+  dir.create(file.path(out, ref))
+  for (case in names(outputs[[ref]])) {
+    file <- paste0(gsub("[^A-Za-z0-9]+", "-", case), ".txt")
+    writeLines(outputs[[ref]][[case]], file.path(out, ref, file))
+  }
+}
+
+raw <- NULL
 outputs <- list()
-crashed <- character()
+crashed <- data.frame(ref = character(), text = character())
+unlink(file.path(out, c("base", "head", "main")), recursive = TRUE)
+unlink(file.path(out, c("raw.csv", "summary.md")))
 for (round in seq_len(rounds)) {
   # The order alternates, so that no ref always runs first.
   for (ref in if (round %% 2) refs else rev(refs)) {
@@ -38,27 +48,24 @@ for (round in seq_len(rounds)) {
       timeout = 300
     )
     if (status != 0 || !file.exists(rds)) {
-      crashed <- c(crashed, sprintf("%s, round %d: %s", ref, round, status))
+      text <- sprintf("%s, round %d: %s", ref, round, status)
+      crashed <- rbind(crashed, data.frame(ref = ref, text = text))
       next
     }
     part <- read.csv(csv, colClasses = c(error = "character"))
-    raw[[length(raw) + 1L]] <- cbind(ref = ref, round = round, part)
+    raw <- rbind(raw, cbind(ref = ref, round = round, part))
     if (is.null(outputs[[ref]])) {
       outputs[[ref]] <- readRDS(rds)
+      write_outputs(ref)
     }
   }
+  # After each round, so that a run that is stopped leaves its data
+  if (!is.null(raw)) {
+    write.csv(raw, file.path(out, "raw.csv"), row.names = FALSE)
+  }
 }
-raw <- do.call(rbind, raw)
 if (is.null(raw)) {
   stop("No process finished")
-}
-write.csv(raw, file.path(out, "raw.csv"), row.names = FALSE)
-for (ref in names(outputs)) {
-  dir.create(file.path(out, ref), showWarnings = FALSE)
-  for (case in names(outputs[[ref]])) {
-    file <- paste0(gsub("[^A-Za-z0-9]+", "-", case), ".txt")
-    writeLines(outputs[[ref]][[case]], file.path(out, ref, file))
-  }
 }
 
 # Compare ------------------------------------------------------------------
@@ -112,13 +119,16 @@ errors <- unique(raw[raw$error != "", c("ref", "case", "error")])
 failed <- errors[errors$ref == "head", ]
 new <- errors[errors$ref == "base" & !errors$case %in% failed$case, ]
 
-both <- intersect(names(outputs$base), names(outputs$head))
+# All cases that did not fail, if both refs finished at least once
+comparable <- if (all(c("base", "head") %in% names(outputs))) {
+  setdiff(cases, errors$case[errors$ref != "main"])
+}
 same <- vapply(
-  both,
+  comparable,
   function(case) identical(outputs$base[[case]], outputs$head[[case]]),
   NA
 )
-differs <- both[!same]
+differs <- comparable[!same]
 
 # Report -------------------------------------------------------------------
 
@@ -173,8 +183,8 @@ error_md <- function(d) {
 }
 
 diff_md <- function(case, lines = 5L) {
-  old <- outputs$base[[case]]
-  new <- outputs$head[[case]]
+  old <- as.character(outputs$base[[case]])
+  new <- as.character(outputs$head[[case]])
   length(old) <- length(new) <- max(length(old), length(new))
   at <- which(is.na(old) | is.na(new) | old != new)
   shown <- at[seq_len(min(lines, length(at)))]
@@ -198,7 +208,8 @@ total_md <- function(ref, total) {
   )
 }
 
-rest <- setdiff(which(!is.na(result$ratio)), c(slower, faster))
+# With cases that were not measured with base, which have no ratio
+rest <- setdiff(which(rowSums(!is.na(ms$head)) > 0), c(slower, faster))
 versions <- vapply(
   c("cli", "rlang", "utf8", "vctrs"),
   function(package) paste(package, packageVersion(package)),
@@ -219,14 +230,14 @@ md <- c(
   "",
   section(
     "Process did not finish (ref, round: status)",
-    if (length(crashed)) paste("-", crashed)
+    if (nrow(crashed)) paste("-", crashed$text)
   ),
   section("Failed", error_md(failed)),
   section("Slower", table_md(slower)),
   section("Faster", table_md(faster)),
   section("Different output", unlist(lapply(differs, diff_md))),
   section("New, does not run with base", error_md(new)),
-  "<details><summary>No credible change</summary>",
+  "<details><summary>Other cases, without a credible change or without a ratio</summary>",
   "",
   table_md(rest),
   "</details>",
@@ -242,6 +253,6 @@ md <- c(
 writeLines(md, file.path(out, "summary.md"))
 writeLines(md)
 
-if (length(crashed) || nrow(failed)) {
-  stop("A case failed with head, or a process did not finish", call. = FALSE)
+if ("head" %in% crashed$ref || nrow(failed)) {
+  stop("A case or a process failed with head", call. = FALSE)
 }

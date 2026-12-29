@@ -28,7 +28,7 @@ on:
         description: "Regular expression for the names of the cases to run; empty for all"
         default: ""
       rounds:
-        description: "Number of rounds, 2 to 30"
+        description: "Number of rounds, 2 to 20"
         default: "8"
 
 name: bench
@@ -50,7 +50,8 @@ concurrency:
 jobs:
   bench:
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    # A round takes 1 minute with two versions and 1.5 minutes with three, and 20 rounds are allowed.
+    timeout-minutes: 60
     name: "Benchmarks"
 
     if: github.event.action != 'edited' || github.event.changes.base.ref.from
@@ -92,17 +93,27 @@ jobs:
               from="tip of \`${BASE_BRANCH}\`"
               ;;
             push)
-              base=$(resolve "${BEFORE}" || git rev-parse HEAD^1)
-              from="before the push"
+              if base=$(resolve "${BEFORE}" 2> /dev/null); then
+                from="before the push"
+              else
+                # After a force push, the commit is not part of any branch.
+                base=$(git rev-parse HEAD^1)
+                from="first parent, the commit before the push is gone"
+              fi
               ;;
             *)
               if [ -n "${INPUT_HEAD}" ]; then head=$(resolve "${INPUT_HEAD}"); fi
               if [ -n "${INPUT_BASE}" ]; then
                 base=$(resolve "${INPUT_BASE}")
+                from="as requested"
               else
                 base=$(git merge-base "${head}" origin/main)
+                from="merge base with \`main\`"
+                if [ "${base}" = "${head}" ]; then
+                  echo "::error::${head} is part of main, so there is nothing to compare. Set the base."
+                  exit 1
+                fi
               fi
-              from="as requested"
               ;;
           esac
 
@@ -127,13 +138,15 @@ jobs:
           Rscript bench/install.R "${RUNNER_TEMP}/libs" ${REFS}
 
       - name: Run the benchmarks
+        # Shorter than the job, so that the data so far is uploaded
+        timeout-minutes: 50
         env:
           ONLY: ${{ inputs.only }}
           ROUNDS: ${{ inputs.rounds || '8' }}
         run: |
           case "${ROUNDS}" in
-            [2-9] | [12][0-9] | 30) ;;
-            *) echo "::error::The number of rounds must be between 2 and 30"; exit 1 ;;
+            [2-9] | 1[0-9] | 20) ;;
+            *) echo "::error::The number of rounds must be between 2 and 20"; exit 1 ;;
           esac
           Rscript bench/run.R "${RUNNER_TEMP}/libs" bench-out "${ROUNDS}" "${ONLY}"
 
