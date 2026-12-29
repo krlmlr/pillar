@@ -446,26 +446,33 @@ distribute_pillars <- function(widths, tier_widths) {
     current_x <- current_x + 1L
   }
 
-  data_frame(id = seq_along(widths), tier = tier, width = widths, offset_after = offset_after)
+  new_data_frame(
+    list(id = seq_along(widths), tier = tier, width = widths, offset_after = offset_after),
+    n = length(widths)
+  )
 }
 
 distribute_pillars_rev <- function(widths, tier_widths) {
-  ret <- distribute_pillars(rev(widths), rev(tier_widths))
-  ret[2:4] <- ret[rev(seq_along(widths)), 2:4]
-  tier <- length(tier_widths) + 1L - ret$tier
-  ret$tier <- tier
+  widths <- unname(widths)
+  rev <- distribute_pillars(rev(widths), rev(tier_widths))
+  tier <- length(tier_widths) + 1L - rev(rev$tier)
 
-  splits <- split(seq_along(tier), tier)
-  tier_widths <- tier_widths[stats::na.omit(unique(tier))]
+  # Align to the right in each tier: the last pillar ends where the tier ends
+  shown <- which(!is.na(tier))
+  shown_tier <- tier[shown]
+  end <- cumsum(widths[shown] + 1)
+  tier_end <- end[!duplicated(shown_tier, fromLast = TRUE)]
+  offset_after <- end - tier_end[match(shown_tier, unique(shown_tier))] + tier_widths[shown_tier]
 
-  new_offset_after <- unlist(map2(unname(splits), tier_widths, function(.x, .y) {
-    new_offset_after <- cumsum(ret$width[.x] + 1)
-    new_offset_after - max(new_offset_after) + .y
-  }))
-
-  ret$offset_after <- c(new_offset_after, rep(NA_integer_, sum(is.na(tier))))
-
-  ret
+  new_data_frame(
+    list(
+      id = seq_along(widths),
+      tier = tier,
+      width = widths,
+      offset_after = c(offset_after, rep(NA_integer_, length(widths) - length(shown)))
+    ),
+    n = length(widths)
+  )
 }
 
 all_pillars_fit <- function(tier_df) {
