@@ -11,7 +11,7 @@ code <- sprintf(
   library(pillar)
   bench <- new.env()
   source("%s", local = bench)
-  for (case in bench$cases) bench$case_output(bench$prepare_case(case))
+  for (case in bench$cases) bench$case_output(case)
   ',
   file.path(dir, "cases.R")
 )

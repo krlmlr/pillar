@@ -16,6 +16,9 @@ if (is.na(rounds) || rounds < 2) {
 
 self <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
 measure <- file.path(dirname(normalizePath(self)), "measure.R")
+if (out == libs) {
+  stop("The output needs a directory of its own")
+}
 refs <- c("base", "head", if (dir.exists(file.path(libs, "main"))) "main")
 
 # A change is reported from this ratio on, if the interval excludes 1.
@@ -23,49 +26,50 @@ threshold <- 1.05
 
 # Measure ------------------------------------------------------------------
 
-write_outputs <- function(ref) {
+raw <- NULL
+outputs <- list()
+crashed <- data.frame(ref = character(), text = character())
+active <- refs
+unlink(file.path(out, c("base", "head", "main")), recursive = TRUE)
+unlink(file.path(out, c("raw.csv", "summary.md")))
+for (round in seq_len(rounds)) {
+  # The order alternates, so that no ref always runs first.
+  for (ref in if (round %% 2) active else rev(active)) {
+    message("Round ", round, ": ", ref)
+    rds <- tempfile(fileext = ".rds")
+    status <- system2(
+      file.path(R.home("bin"), "Rscript"),
+      shQuote(c(measure, file.path(libs, ref), rds, only)),
+      timeout = 300
+    )
+    if (status != 0) {
+      text <- sprintf("%s, round %d: %d", ref, round, status)
+      crashed <- rbind(crashed, data.frame(ref = ref, text = text))
+      # 124 is a timeout. Another one would cost as much time again.
+      if (status == 124) {
+        active <- setdiff(active, ref)
+      }
+      next
+    }
+    part <- readRDS(rds)
+    raw <- rbind(raw, cbind(ref = ref, round = round, part$raw))
+    # After each process, so that a run that is stopped leaves its data
+    write.csv(raw, file.path(out, "raw.csv"), row.names = FALSE)
+    # The first output of each case, usually from the first round
+    missing <- setdiff(names(part$outputs), names(outputs[[ref]]))
+    outputs[[ref]] <- c(outputs[[ref]], part$outputs[missing])
+  }
+}
+if (is.null(raw)) {
+  stop("No process finished")
+}
+
+for (ref in names(outputs)) {
   dir.create(file.path(out, ref))
   for (case in names(outputs[[ref]])) {
     file <- paste0(gsub("[^A-Za-z0-9]+", "-", case), ".txt")
     writeLines(outputs[[ref]][[case]], file.path(out, ref, file))
   }
-}
-
-raw <- NULL
-outputs <- list()
-crashed <- data.frame(ref = character(), text = character())
-unlink(file.path(out, c("base", "head", "main")), recursive = TRUE)
-unlink(file.path(out, c("raw.csv", "summary.md")))
-for (round in seq_len(rounds)) {
-  # The order alternates, so that no ref always runs first.
-  for (ref in if (round %% 2) refs else rev(refs)) {
-    message("Round ", round, ": ", ref)
-    csv <- tempfile(fileext = ".csv")
-    rds <- tempfile(fileext = ".rds")
-    status <- system2(
-      file.path(R.home("bin"), "Rscript"),
-      shQuote(c(measure, file.path(libs, ref), csv, rds, only)),
-      timeout = 300
-    )
-    if (status != 0 || !file.exists(rds)) {
-      text <- sprintf("%s, round %d: %s", ref, round, status)
-      crashed <- rbind(crashed, data.frame(ref = ref, text = text))
-      next
-    }
-    part <- read.csv(csv, colClasses = c(error = "character"))
-    raw <- rbind(raw, cbind(ref = ref, round = round, part))
-    if (is.null(outputs[[ref]])) {
-      outputs[[ref]] <- readRDS(rds)
-      write_outputs(ref)
-    }
-  }
-  # After each round, so that a run that is stopped leaves its data
-  if (!is.null(raw)) {
-    write.csv(raw, file.path(out, "raw.csv"), row.names = FALSE)
-  }
-}
-if (is.null(raw)) {
-  stop("No process finished")
 }
 
 # Compare ------------------------------------------------------------------
@@ -107,7 +111,7 @@ compare_with <- function(ref) {
   log_ratio <- log(ms$head / ms[[ref]])
   result <- as.data.frame(t(apply(log_ratio, 1, summarize)))
   measured <- log_ratio[!is.na(result$ratio), , drop = FALSE]
-  structure(result, total = summarize(colMeans(measured)))
+  structure(result, total = summarize(colMeans(measured, na.rm = TRUE)))
 }
 result <- compare_with("base")
 result_main <- if ("main" %in% refs) compare_with("main")
@@ -115,20 +119,23 @@ result_main <- if ("main" %in% refs) compare_with("main")
 slower <- which(result$ratio > threshold & result$low > 1)
 faster <- which(result$ratio < 1 / threshold & result$high < 1)
 
-errors <- unique(raw[raw$error != "", c("ref", "case", "error")])
-failed <- errors[errors$ref == "head", ]
-new <- errors[errors$ref == "base" & !errors$case %in% failed$case, ]
+measured <- lapply(ms, function(x) cases[rowSums(!is.na(x)) > 0])
+failures <- unique(raw[is.na(raw$ms), c("ref", "case", "error")])
+failed <- failures[failures$ref == "head", ]
+other_failures <- failures[failures$ref != "head", ]
+new <- setdiff(
+  intersect(measured$head, failures$case[failures$ref == "base"]),
+  measured$base
+)
 
-# All cases that did not fail, if both refs finished at least once
-comparable <- if (all(c("base", "head") %in% names(outputs))) {
-  setdiff(cases, errors$case[errors$ref != "main"])
-}
+# case_output() never returns NULL, so only a failure leaves a case out.
+compared <- intersect(names(outputs$base), names(outputs$head))
 same <- vapply(
-  comparable,
+  compared,
   function(case) identical(outputs$base[[case]], outputs$head[[case]]),
   NA
 )
-differs <- comparable[!same]
+differs <- compared[!same]
 
 # Report -------------------------------------------------------------------
 
@@ -179,7 +186,9 @@ code_block <- function(x) {
   c("~~~~~~", gsub("\033", "\\e", x, fixed = TRUE), "~~~~~~", "")
 }
 error_md <- function(d) {
-  if (nrow(d)) code_block(paste0(d$case, ": ", gsub("\n", " ", d$error)))
+  if (nrow(d)) {
+    code_block(sprintf("%s, %s: %s", d$ref, d$case, gsub("\n", " ", d$error)))
+  }
 }
 
 diff_md <- function(case, lines = 5L) {
@@ -209,7 +218,7 @@ total_md <- function(ref, total) {
 }
 
 # With cases that were not measured with base, which have no ratio
-rest <- setdiff(which(rowSums(!is.na(ms$head)) > 0), c(slower, faster))
+rest <- setdiff(match(measured$head, cases), c(slower, faster))
 versions <- vapply(
   c("cli", "rlang", "utf8", "vctrs"),
   function(package) paste(package, packageVersion(package)),
@@ -219,24 +228,33 @@ md <- c(
   total_md("base", attr(result, "total")),
   if (!is.null(result_main)) total_md("main", attr(result_main, "total")),
   sprintf(
-    "- %d cases: %d slower, %d faster, %d with different output, %d failed, %d new",
+    "- %d cases: %d slower, %d faster, %d failed, %d new",
     length(cases),
     length(slower),
     length(faster),
-    length(differs),
     length(unique(failed$case)),
-    length(unique(new$case))
+    length(new)
+  ),
+  sprintf(
+    if (length(compared) < length(cases)) {
+      "- **Output compared for only %d of %d cases**, %d differ"
+    } else {
+      "- Output compared for %d of %d cases, %d differ"
+    },
+    length(compared),
+    length(cases),
+    length(differs)
   ),
   "",
   section(
     "Process did not finish (ref, round: status)",
     if (nrow(crashed)) paste("-", crashed$text)
   ),
-  section("Failed", error_md(failed)),
+  section("Failed with head", error_md(failed)),
   section("Slower", table_md(slower)),
   section("Faster", table_md(faster)),
   section("Different output", unlist(lapply(differs, diff_md))),
-  section("New, does not run with base", error_md(new)),
+  section("Failed with base or main", error_md(other_failures)),
   "<details><summary>Other cases, without a credible change or without a ratio</summary>",
   "",
   table_md(rest),
