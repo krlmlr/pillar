@@ -21,9 +21,10 @@ The summary shows their geometric mean with a 95% t interval, and their range ov
 A case is marked as slower or faster if the interval excludes 1 and the ratio is beyond 5%.
 With this many cases, one can still be marked by chance, so repeat the run before acting on a single small change.
 A slower case does not fail the job.
-A case that fails with `head` does, and one that fails only with `base` counts as new.
+A case or a process that fails with `head` does.
+A case that fails only with `base` counts as new, and other failures of `base` and `main` are only reported.
 
-Each case also saves its output.
+Each case also saves its output, with warnings and messages.
 The summary lists the cases where `head` prints something other than `base`.
 
 ## Running the scripts
