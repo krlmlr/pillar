@@ -23,6 +23,7 @@ With this many cases, one can still be marked by chance, so repeat the run befor
 A slower case does not fail the job.
 A case or a process that fails with `head` does.
 Failures of `base` and `main` are only reported, and a case that never ran with `base` because it failed there counts as new.
+A version that takes longer than five minutes for a round is not started again, and the rounds so far count.
 A version that does not install fails the job, because there is nothing to compare then.
 
 Each case also saves its output, with warnings and messages.
