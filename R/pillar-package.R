@@ -16,4 +16,5 @@
 #' pillar(c(1, 2, 3))
 #' pillar(factor(letters[1:3]), title = "letters")
 #' tbl_format_setup(tibble::as_tibble(mtcars), width = 60)
+#' @useDynLib pillar, .registration = TRUE
 "_PACKAGE"

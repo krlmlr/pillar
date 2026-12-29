@@ -64,6 +64,25 @@ split_decimal <- function(x, sigfig, digits = NULL, sci_mod = NULL, si = FALSE,
     exp_display <- exp
   }
 
+  if (is.null(digits) && !is.object(x)) {
+    native <- .Call(pillar_split, as.double(abs_x), as.double(mnt), as.integer(exp), neg, sigfig)
+    ret <- list(
+      sigfig = sigfig,
+      num = num,
+      neg = neg,
+      lhs = native$lhs,
+      lhs_zero = native$lhs_zero,
+      rhs = native$rhs,
+      rhs_digits = native$rhs_digits,
+      dec = native$dec,
+      exp = exp_display,
+      unit = unit,
+      si = si,
+      mantissa_width = native$width
+    )
+    return(set_width(ret, get_decimal_width(ret)))
+  }
+
   if (is.null(digits)) {
     "!!!!!!DEBUG `v(sigfig)`"
     min_sigfig <- compute_min_sigfig(mnt)
@@ -172,6 +191,10 @@ get_decimal_width <- function(x) {
 }
 
 get_mantissa_width <- function(x) {
+  if (!is.null(x$mantissa_width)) {
+    return(x$mantissa_width)
+  }
+
   max(x$neg + nchar(x$lhs), 0) +
     any(x$dec, na.rm = TRUE) +
     trunc(max(x$rhs_digits, 0))
@@ -307,6 +330,14 @@ compute_exp <- function(x, sigfig) {
 }
 
 format_mantissa <- function(x) {
+  # Only pillar_split() sets the width
+  if (!is.null(x$mantissa_width)) {
+    styles <- if (has_color()) {
+      c(style_neg("x"), style_subtle("x"), style_na("x"), crayon_underline("x"))
+    }
+    return(.Call(pillar_mantissa, x, styles, isTRUE(get_pillar_option_subtle_num())))
+  }
+
   lhs <- format_lhs(x)
   dec <- format_dec(x)
   rhs <- format_rhs(x)
