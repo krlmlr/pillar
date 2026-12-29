@@ -1,0 +1,164 @@
+# Compares the speed and the output of pillar before and after a change, see bench/README.md.
+# The result is in the job summary, in the log, and in an artifact.
+on:
+  pull_request:
+    # No filter for the base branch, so that a pull request stacked on another one runs too.
+    # `edited` is for a new base branch, see the condition of the job.
+    types: [opened, synchronize, reopened, edited]
+    paths: &paths
+      - "R/**"
+      - "src/**"
+      - DESCRIPTION
+      - NAMESPACE
+      - "bench/**"
+      - .github/workflows/bench.yaml
+  push:
+    branches:
+      - main
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Branch, tag, or commit to compare with; empty for the merge base of head and main"
+        default: ""
+      head:
+        description: "Branch, tag, or commit to measure; empty for the branch the run is dispatched on"
+        default: ""
+      only:
+        description: "Regular expression for the names of the cases to run; empty for all"
+        default: ""
+      rounds:
+        description: "Number of rounds, 2 to 20"
+        default: "8"
+
+name: bench
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new commit or a new base branch cancels the run of the same pull request.
+  # Everything else gets a group of its own,
+  # in particular the skipped run after an edit of the title or the description.
+  group: >-
+    ${{ github.workflow }}-${{
+      (github.event.action != 'edited' || github.event.changes.base.ref.from)
+      && github.event.pull_request.number || github.run_id
+    }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    runs-on: ubuntu-26.04
+    # A round takes 1 minute with two versions and 1.5 minutes with three, and 20 rounds are allowed.
+    timeout-minutes: 60
+    name: "Benchmarks"
+
+    if: github.event.action != 'edited' || github.event.changes.base.ref.from
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The merge base with main can be any number of commits away.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Find the commits to compare
+        id: refs
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_BRANCH: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+          INPUT_BASE: ${{ inputs.base }}
+          INPUT_HEAD: ${{ inputs.head }}
+        run: |
+          set -euo pipefail
+
+          resolve() {
+            git rev-parse --verify --quiet --end-of-options "origin/$1^{commit}" ||
+              git rev-parse --verify --end-of-options "$1^{commit}"
+          }
+
+          head=$(git rev-parse HEAD)
+          case "${EVENT}" in
+            pull_request)
+              # HEAD merges the pull request into its base branch, whichever that is,
+              # and the first parent is the tip of the base branch.
+              git rev-parse --verify --quiet HEAD^2 > /dev/null
+              base=$(git rev-parse HEAD^1)
+              from="tip of \`${BASE_BRANCH}\`"
+              ;;
+            push)
+              if base=$(resolve "${BEFORE}" 2> /dev/null); then
+                from="before the push"
+              else
+                # After a force push, the commit is not part of any branch.
+                base=$(git rev-parse HEAD^1)
+                from="first parent, the commit before the push is gone"
+              fi
+              ;;
+            *)
+              if [ -n "${INPUT_HEAD}" ]; then head=$(resolve "${INPUT_HEAD}"); fi
+              if [ -n "${INPUT_BASE}" ]; then
+                base=$(resolve "${INPUT_BASE}")
+                from="as requested"
+              else
+                base=$(git merge-base "${head}" origin/main)
+                from="merge base with \`main\`"
+                if [ "${base}" = "${head}" ]; then
+                  echo "::error::${head} is part of main, so there is nothing to compare. Set the base."
+                  exit 1
+                fi
+              fi
+              ;;
+          esac
+
+          # For a stacked pull request, also show the effect of the whole stack.
+          main=$(git merge-base "${head}" origin/main)
+          refs=("base=${base}" "head=${head}")
+          note=""
+          if [ "${main}" != "${base}" ] && [ "${main}" != "${head}" ]; then
+            refs+=("main=${main}")
+            note=", main ${main} (merge base)"
+          fi
+
+          echo "refs=${refs[*]}" >> "${GITHUB_OUTPUT}"
+          echo "head ${head}, base ${base} (${from})${note}" | tee -a "${GITHUB_STEP_SUMMARY}"
+          echo >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Install pillar at each commit
+        env:
+          REFS: ${{ steps.refs.outputs.refs }}
+        run: |
+          # Labels and hashes only, so the words can be split
+          Rscript bench/install.R "${RUNNER_TEMP}/libs" ${REFS}
+
+      - name: Run the benchmarks
+        # Shorter than the job, so that the data so far is uploaded
+        timeout-minutes: 50
+        env:
+          ONLY: ${{ inputs.only }}
+          ROUNDS: ${{ inputs.rounds || '8' }}
+        run: |
+          case "${ROUNDS}" in
+            [2-9] | 1[0-9] | 20) ;;
+            *) echo "::error::The number of rounds must be between 2 and 20"; exit 1 ;;
+          esac
+          Rscript bench/run.R "${RUNNER_TEMP}/libs" bench-out "${ROUNDS}" "${ONLY}"
+
+      - name: Write the job summary
+        if: always()
+        run: |
+          if [ -f bench-out/summary.md ]; then cat bench-out/summary.md >> "${GITHUB_STEP_SUMMARY}"; fi
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: bench
+          path: bench-out
+          if-no-files-found: ignore
+          retention-days: 30
