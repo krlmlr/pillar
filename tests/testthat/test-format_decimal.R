@@ -156,6 +156,18 @@ test_that("every other group of three digits is underlined, digit by digit", {
   expect_equal(format_lhs(x), u(c("12", "<1><2><3>456", "1<2><3><4>567")))
 })
 
+test_that("digits after leading zeros are underlined by their position", {
+  withr::defer(num_colors(forget = TRUE))
+  withr::local_options(cli.num_colors = 16L)
+  num_colors(forget = TRUE)
+
+  u <- function(x) {
+    gsub("<(.)>", "\033[4m\\1\033[24m", x)
+  }
+  x <- split_decimal(0.00123456, sigfig = 6)
+  expect_equal(format_rhs(x), u("001<2><3><4>56"))
+})
+
 test_that("digits are not styled without colors", {
   withr::defer(num_colors(forget = TRUE))
   withr::local_options(cli.num_colors = 1L)

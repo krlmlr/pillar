@@ -390,10 +390,6 @@ format_rhs <- function(s) {
 # `offset` is the position of the first character of `x`,
 # the group that starts at position zero is not underlined.
 underline_3 <- function(x, offset) {
-  if (!has_color()) {
-    return(x)
-  }
-
   groups <- paste0(c("\\1", crayon_underline(c("\\2", "\\3", "\\4"))), collapse = "")
   x <- paste0(strrep(" ", offset %% 6L), x)
   x <- gsub("(.{3})(.?)(.?)(.?)", groups, x, perl = TRUE)
@@ -403,7 +399,8 @@ underline_3 <- function(x, offset) {
   gsub(crayon_underline(""), "", x, fixed = TRUE)
 }
 
-# Like style_num(), for arguments without missing values
+# Like style_num(), for arguments without missing values.
+# Keep in sync with style_num().
 color_num <- function(x, negative, significant = TRUE) {
   if (!has_color()) {
     return(x)
