@@ -42,25 +42,37 @@ split_lines <- function(x) {
   as.character(unlist(lines))
 }
 
-# What a case prints or returns, and its warnings and messages, as lines of text.
+# What a case prints or returns, and all warnings and messages on the way, as lines of text.
 # Never `NULL`, also if there is nothing.
-case_output <- function(run) {
-  value <- NULL
+case_output <- function(case) {
+  # Also show what is otherwise shown only once per session.
+  old <- options(
+    lifecycle_verbosity = "warning",
+    rlib_warning_verbosity = "verbose",
+    rlib_message_verbosity = "verbose"
+  )
+  on.exit(options(old))
+
+  returned <- character()
   conditions <- character()
   record <- function(cnd, restart) {
-    text <- sub("\n$", "", conditionMessage(cnd))
-    conditions <<- c(conditions, paste0("<", class(cnd)[[1]], "> ", text))
+    text <- paste0("<", class(cnd)[[1]], "> ", conditionMessage(cnd))
+    conditions <<- c(conditions, sub("\n$", "", text))
     invokeRestart(restart)
   }
+  run <- function() {
+    result <- withVisible(prepare_case(case)())
+    if (result$visible) {
+      returned <<- as.character(format(result$value))
+    }
+    invisible()
+  }
   printed <- withCallingHandlers(
-    utils::capture.output(value <- withVisible(run())),
+    utils::capture.output(run()),
     warning = function(cnd) record(cnd, "muffleWarning"),
     message = function(cnd) record(cnd, "muffleMessage")
   )
-  if (value$visible) {
-    printed <- c(printed, as.character(format(value$value)))
-  }
-  split_lines(c(printed, conditions))
+  split_lines(c(printed, returned, conditions))
 }
 
 # Fixtures -----------------------------------------------------------------
