@@ -18,6 +18,8 @@ test_that("big_mark() adds a mark from 1000", {
   local_options(OutDec = ".")
   expect_identical(big_mark(c(0L, 999L)), c("0", "999"))
   expect_identical(big_mark(c(999L, 1000L, NA)), c("999", "1,000", "??"))
+  expect_identical(big_mark(NA_integer_), "??")
+  expect_identical(big_mark(c(3L, NA)), c("3", "??"))
   expect_identical(big_mark(-1000L), "-1,000")
   expect_identical(big_mark(integer()), character())
   expect_identical(big_mark(c(a = 1L)), c(a = "1"))

@@ -97,20 +97,22 @@ test_that("abbreviations of vectors without a class agree with vctrs", {
 test_that("vec_ptype_abbr() methods for implicit classes are respected", {
   local_bindings(
     vec_ptype_abbr.integer = function(x, ...) "my_int",
+    vec_ptype_abbr.numeric = function(x, ...) "my_num",
     vec_ptype_abbr.list = function(x, ...) "my_lst",
     .env = globalenv()
   )
   expect_identical(type_sum(1L), "my_int")
-  expect_identical(type_sum(1), "dbl")
+  # The implicit class, not the type
+  expect_identical(type_sum(1), "my_num")
+  expect_identical(type_sum("a"), "chr")
   expect_identical(type_sum(list(a = 1)), "named my_lst")
   expect_identical(as.vector(obj_sum(1:3)), "my_int [3]")
 })
 
 test_that("registered vec_ptype_abbr() methods for implicit classes are respected", {
-  expect_false(has_ptype_abbr_method("character"))
-  local_methods(
-    vec_ptype_abbr.character = function(x, ...) "my_chr",
-    .frame = current_env()
-  )
+  # local_methods() only assigns in the global environment
+  vctrs <- asNamespace("vctrs")
+  withr::defer(rm("vec_ptype_abbr.character", envir = vctrs[[".__S3MethodsTable__."]]))
+  registerS3method("vec_ptype_abbr", "character", function(x, ...) "my_chr", vctrs)
   expect_identical(type_sum("a"), "my_chr")
 })
