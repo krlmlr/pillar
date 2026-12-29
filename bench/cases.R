@@ -36,14 +36,31 @@ prepare_case <- function(case) {
   function() run(data)
 }
 
-# What a case prints or returns, as lines of text.
+# Unlike `strsplit()` alone, this keeps empty strings and empty lines at the end.
+split_lines <- function(x) {
+  lines <- strsplit(paste0(x, rep("\n", length(x))), "\n", fixed = TRUE)
+  as.character(unlist(lines))
+}
+
+# What a case prints or returns, and its warnings and messages, as lines of text.
+# Never `NULL`, also if there is nothing.
 case_output <- function(run) {
   value <- NULL
-  printed <- utils::capture.output(value <- withVisible(run()))
+  conditions <- character()
+  record <- function(cnd, restart) {
+    text <- sub("\n$", "", conditionMessage(cnd))
+    conditions <<- c(conditions, paste0("<", class(cnd)[[1]], "> ", text))
+    invokeRestart(restart)
+  }
+  printed <- withCallingHandlers(
+    utils::capture.output(value <- withVisible(run())),
+    warning = function(cnd) record(cnd, "muffleWarning"),
+    message = function(cnd) record(cnd, "muffleMessage")
+  )
   if (value$visible) {
     printed <- c(printed, as.character(format(value$value)))
   }
-  unlist(strsplit(printed, "\n", fixed = TRUE))
+  split_lines(c(printed, conditions))
 }
 
 # Fixtures -----------------------------------------------------------------
