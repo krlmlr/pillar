@@ -14,6 +14,15 @@ get_extent <- function(x) {
     x <- as.character(x)
   }
 
+  extent <- .Call(pillar_extent, x)
+  if (anyNA(extent)) {
+    rest <- which(is.na(extent))
+    extent[rest] <- get_extent_r(unclass(x)[rest])
+  }
+  extent
+}
+
+get_extent_r <- function(x) {
   # The cli functions are accurate but have a high fixed cost.
   # Printable ASCII, colored or not, is by far the most common input
   # and has one column per byte.
@@ -92,6 +101,15 @@ align <- function(x, width = NULL, align = c("left", "right"), space = " ") {
   if (!identical(align, "left") && !identical(align, "right")) {
     align <- match.arg(align)
   }
+
+  if (is.character(x) && !is.object(x) && length(x) > 0 && identical(space, " ") &&
+    (is.null(width) || is_integerish(width, n = 1L, finite = TRUE))) {
+    out <- .Call(pillar_pad, x, width, align == "left", space)
+    if (!is.null(out)) {
+      return(out)
+    }
+  }
+
   extent <- get_extent(x)
   if (is.null(width)) {
     width <- max(extent)
