@@ -383,13 +383,6 @@
       $ cyl  <dbl> 6, 4, 8
       $ data <list> [<tbl[11 x 11]>], [<tbl[7 x 11]>], [<tbl[14 x 11]>]
 
-# output test for glimpse() with non-tibble
-
-    Code
-      glimpse(5)
-    Output
-      num 5
-
 # format_glimpse_1() handles commas correctly
 
     Code

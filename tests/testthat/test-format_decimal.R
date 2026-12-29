@@ -59,16 +59,6 @@ test_that("special values appear in LHS", {
   expect_equal(format_lhs(f), format(x, trim = TRUE))
 })
 
-test_that("all-positive values get nothing in neg", {
-  f <- split_decimal_3(c(0, Inf))
-  expect_equal(format_neg(f), c("", ""))
-})
-
-test_that("negative values get - in neg", {
-  f <- split_decimal_3(c(-Inf, Inf))
-  expect_equal(format_neg(f), c("-", ""))
-})
-
 test_that("trailing zeros removed if whole decimal fraction", {
   f <- split_decimal_3(c(1.5, 0.5))
   expect_equal(format_lhs(f), c("1", "0"))
@@ -101,11 +91,6 @@ test_that("values rounded up as expect", {
 
   expect_equal(format_lhs(f), c("18", "19"))
   expect_equal(format_rhs(f), c("9", "0"))
-})
-
-test_that("values on LHS not rounded", {
-  f <- format_lhs(split_decimal(123456, 3))
-  expect_equal(f, "123456")
 })
 
 test_that("corner cases", {

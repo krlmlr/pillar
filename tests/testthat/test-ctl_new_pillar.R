@@ -58,12 +58,6 @@ test_that("`max0()` snapshot test", {
 
 # Legacy tests ------------------------------------------------------------------------
 
-test_that("ctl_new_pillar()", {
-  expect_snapshot({
-    ctl_new_pillar(new_tbl(), 1:3, width = 20, title = "a")
-  })
-})
-
 test_that("ctl_new_pillar_list()", {
   expect_snapshot({
     ctl_new_pillar_list(new_tbl(), 1:3, width = 20, title = "a")

@@ -332,13 +332,6 @@ test_that("color", {
   })
 })
 
-# Run opposite test to snapshot output but not alter it
-if (l10n_info()$`UTF-8`) {
-  test_that("color, options: UTF-8 is FALSE", {
-    skip("Symmetry")
-  })
-}
-
 test_that("tibble columns", {
   x <- list(a = 1:3, b = data.frame(c = 4:6, d = 7:9))
   expect_snapshot({
