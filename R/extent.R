@@ -10,14 +10,53 @@
 #' get_extent(c("abc", "de"))
 #' get_extent("\u904b\u6c23")
 get_extent <- function(x) {
-  force(x)
-  x <- ansi_strip(x)
-  width <- utf8_nchar(x, "width")
-  if (anyNA(width)) {
-    is_na <- which(is.na(width))
-    width[is_na] <- nchar(x[is_na], type = "width")
+  if (!is.character(x)) {
+    x <- as.character(x)
   }
-  width
+
+  # The cli functions are accurate but have a high fixed cost.
+  # Printable ASCII, colored or not, is by far the most common input
+  # and has one column per byte.
+  plain <- x
+  special <- grep_special(plain)
+  if (length(special) > 0 && has_escape(x)) {
+    plain <- strip_sgr(x)
+    special <- grep_special(plain)
+  }
+
+  # as.integer() drops names and dimensions
+  extent <- as.integer(nchar(plain, "bytes", keepNA = FALSE))
+
+  if (length(special) > 0) {
+    rest <- unclass(plain)[special]
+    if (has_escape(rest)) {
+      # From the original, because removing colors can form new sequences
+      rest <- ansi_strip(unclass(x)[special])
+    }
+    extent[special] <- utf8_nchar(rest, "width")
+  }
+  extent
+}
+
+# Never matches NA
+grep_special <- function(x) {
+  grep("[^ -~]", x, perl = TRUE, useBytes = TRUE)
+}
+
+has_escape <- function(x) {
+  any(grepl("\033", x, fixed = TRUE, useBytes = TRUE))
+}
+
+strip_sgr <- function(x) {
+  # The regular expression is faster only for short vectors
+  if (length(x) > 100) {
+    return(ansi_strip(x))
+  }
+
+  out <- gsub("\033\\[[0-9;]*m", "", x, perl = TRUE, useBytes = TRUE)
+  # Lost due to useBytes = TRUE
+  Encoding(out) <- Encoding(x)
+  out
 }
 
 #' @description
@@ -49,7 +88,10 @@ get_max_extent <- function(x) {
 align <- function(x, width = NULL, align = c("left", "right"), space = " ") {
   "!!!!!DEBUG align(`v(x)`, `v(class(x))`)"
 
-  align <- match.arg(align)
+  # match.arg() is slow
+  if (!identical(align, "left") && !identical(align, "right")) {
+    align <- match.arg(align)
+  }
   extent <- get_extent(x)
   if (is.null(width)) {
     width <- max(extent)
@@ -58,7 +100,9 @@ align <- function(x, width = NULL, align = c("left", "right"), space = " ") {
 }
 
 align_impl <- function(x, width, align, space, extent) {
-  spaces <- pmax(width - extent, 0L)
+  # Faster than pmax()
+  spaces <- width - extent
+  spaces[spaces < 0] <- 0L
   if (align == "left") {
     paste0(x, strrep(space, spaces))
   } else {
