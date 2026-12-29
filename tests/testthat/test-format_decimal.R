@@ -148,7 +148,7 @@ test_that("every other group of three digits is underlined, digit by digit", {
   # The offset is where the text starts, also modulo six
   expect_equal(
     underline_3(rep("12345", 7), c(1:6, -1L)),
-    u(c("12<3><4><5>", "1<2><3><4>5", "<1><2><3>45", "<1><2>345", "<1>2345", "123<4><5>", "<1>2345"))
+    u(c("12<3><4><5>", "1<2><3><4>5", "<1><2><3>45", "<1><2>345", "<1>234<5>", "123<4><5>", "<1>234<5>"))
   )
 
   # Groups before the decimal point count from there, across the significant digits
