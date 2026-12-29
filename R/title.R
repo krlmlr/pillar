@@ -21,7 +21,9 @@ new_pillar_title <- function(x, ...) {
     width <- 0L
     x <- NULL
   } else {
-    width <- get_max_extent(format_title(x, width = Inf))
+    # Aligning a single title only converts it
+    formatted <- if (length(x) == 1L) paste0(x) else format_title(x, width = Inf)
+    width <- get_max_extent(formatted)
     stopifnot(!is.na(width))
   }
 
@@ -62,7 +64,12 @@ format.pillar_title <- function(x, width = NULL, ..., footnote_idx = 0L) {
   }
 
   footnote <- (footnote_idx > 0L)
-  title <- format_title(title, width, footnote)
+  if (is.character(title) && length(title) == 1L && isTRUE(width >= get_width(x))) {
+    # Fits, nothing to shorten or to align
+    title <- paste0(title)
+  } else {
+    title <- format_title(title, width, footnote)
+  }
   if (footnote) {
     title <- gsub("\u02df$", superdigit(footnote_idx), title)
   }
