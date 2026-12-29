@@ -40,10 +40,24 @@ test_that("get_extent() gives the same result for long vectors", {
 })
 
 test_that("get_extent() handles other encodings", {
-  x <- c("abc", "\xe9t\xe9")
+  # Literal, because paste0() translates to the native encoding
+  x <- c("abc", "\xe9t\xe9", "\033[31m\xe9t\xe9\033[39m")
   Encoding(x) <- "latin1"
-  expect_identical(get_extent(x), c(3L, 3L))
-  expect_identical(get_extent(paste0("\033[31m", x, "\033[39m")), c(3L, 3L))
+  expect_identical(get_extent(x), c(3L, 3L, 3L))
+})
+
+test_that("get_extent() keeps the encoding of colored strings in a C locale", {
+  latin1 <- "\033[31m\xe9t\xe9\033[39m"
+  Encoding(latin1) <- "latin1"
+  x <- c(latin1, "\u001b[31m\u904b\u001b[39m")
+
+  withr::local_locale(LC_CTYPE = "C")
+  expect_identical(get_extent(x), c(3L, 2L))
+})
+
+test_that("get_extent() does not count control characters as plain", {
+  expect_identical(get_extent(c("a\x7fb", "a\x01b", "a\nb")), c(2L, 2L, 2L))
+  expect_identical(get_extent("\033[31ma\x7fb\033[39m"), 2L)
 })
 
 test_that("get_extent() counts two columns for NA", {
