@@ -1,10 +1,10 @@
-# Usage: Rscript measure.R <lib> <out.csv> <output.rds> [regular expression for the cases]
+# Usage: Rscript measure.R <lib> <out.rds> [regular expression for the cases]
 #
 # Times the cases in this process, with the version of pillar installed in <lib>.
 # run.R starts it once per ref and round.
 args <- commandArgs(TRUE)
 lib <- normalizePath(args[[1]])
-only <- if (length(args) > 3) args[[4]] else ""
+only <- if (length(args) > 2) args[[3]] else ""
 library(pillar, lib.loc = lib)
 stopifnot(dirname(getNamespaceInfo("pillar", "path")) == lib)
 
@@ -32,11 +32,6 @@ elapsed <- function(run, times) {
 measure <- function(run) {
   sink(nullfile())
   on.exit(sink())
-  # case_output() has recorded them already
-  suppressWarnings(suppressMessages(measure_quiet(run)))
-}
-
-measure_quiet <- function(run) {
   gc()
   # Warm up, and find the size of a batch
   times <- 1
@@ -54,14 +49,16 @@ measure_quiet <- function(run) {
 rows <- list()
 outputs <- list()
 run_case <- function(name, pass) {
+  case <- bench$cases[[name]]
   tryCatch(
     {
-      run <- bench$prepare_case(bench$cases[[name]])
       if (pass == 1) {
-        outputs[[name]] <<- bench$case_output(run)
+        outputs[[name]] <<- bench$case_output(case)
       }
-      data.frame(case = name, pass = pass, ms = measure(run), error = "")
+      ms <- measure(bench$prepare_case(case))
+      data.frame(case = name, pass = pass, ms = ms, error = "")
     },
+    # `ms` tells that the case failed, because the message can be empty.
     error = function(e) {
       message <- conditionMessage(e)
       data.frame(case = name, pass = pass, ms = NA_real_, error = message)
@@ -70,11 +67,12 @@ run_case <- function(name, pass) {
 }
 for (pass in seq_len(passes)) {
   for (name in grep(only, names(bench$cases), value = TRUE)) {
-    rows[[length(rows) + 1L]] <- run_case(name, pass)
+    # case_output() records the warnings and messages.
+    row <- suppressWarnings(suppressMessages(run_case(name, pass)))
+    rows[[length(rows) + 1L]] <- row
   }
 }
 if (!length(rows)) {
   stop("No case matches ", only)
 }
-write.csv(do.call(rbind, rows), args[[2]], row.names = FALSE)
-saveRDS(outputs, args[[3]])
+saveRDS(list(raw = do.call(rbind, rows), outputs = outputs), args[[2]])
