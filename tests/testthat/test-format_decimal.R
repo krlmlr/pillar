@@ -263,22 +263,32 @@ test_that("sigfig > 15 fails", {
 })
 
 test_that("C code and R code format numbers alike", {
-  x <- c(NA, NaN, Inf, -Inf, 0, 1.5, -1234567.891, 0.00012, -9.995, 1e-320, 1e308)
+  x <- c(
+    NA, NaN, Inf, -Inf, 0, 1.5, -1234567.891, 0.00012, -9.995, 1e-320, 1e308,
+    # Trailing zeros are only found with a tolerance
+    1:300 / 100, 1:300 / 1000
+  )
 
   for (colors in c(1L, 256L)) {
     withr::local_options(cli.num_colors = colors, pillar.subtle_num = TRUE)
     num_colors(forget = TRUE)
     withr::defer(num_colors(forget = TRUE), priority = "last")
 
-    for (sci_mod in list(NULL, 1)) {
-      parts <- split_decimal(x, 3, sci_mod = sci_mod)
-      formatted <- format_mantissa(parts)
-      width <- get_mantissa_width(parts)
+    for (sigfig in c(3, 7, 15)) {
+      for (sci_mod in list(NULL, 1)) {
+        c_parts <- split_decimal(x, sigfig, sci_mod = sci_mod)
+        r_parts <- split_decimal(x, sigfig, sci_mod = sci_mod, native = FALSE)
+        expect_null(r_parts$mantissa_width)
 
-      # Without it, the R code is used
-      parts$mantissa_width <- NULL
-      expect_identical(formatted, format_mantissa(parts))
-      expect_equal(width, get_mantissa_width(parts))
+        expect_equal(get_mantissa_width(c_parts), get_mantissa_width(r_parts))
+        c_parts$mantissa_width <- NULL
+        expect_identical(c_parts, r_parts)
+
+        expect_identical(
+          format_mantissa(split_decimal(x, sigfig, sci_mod = sci_mod)),
+          format_mantissa(r_parts)
+        )
+      }
     }
   }
 })

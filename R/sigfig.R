@@ -17,6 +17,7 @@
 # @param sci_mod Set to 1 for scientific or to 3 for engineering display.
 # @param si Set to `TRUE` for SI notation, requires `sci_mod = 3`
 # @param fixed Set to `TRUE` to use the same exponent everywhere.
+# @param native Set to `FALSE` to use the R code for all input, for tests.
 # @seealso [split_decimal()]
 # @examples
 # split_decimal(1.5:3.5)
@@ -24,7 +25,7 @@
 # split_decimal(1e9)
 # split_decimal(1e9, sci_mod = 1)
 split_decimal <- function(x, sigfig, digits = NULL, sci_mod = NULL, si = FALSE,
-                          fixed_exponent = NULL) {
+                          fixed_exponent = NULL, native = TRUE) {
   "!!!!!!DEBUG split_decimal(`v(x)`, `v(sigfig)`, `v(digits)`, `v(sci_mod)`, `v(si)`, `v(fixed_exponent)`"
 
   stopifnot(is.numeric(x))
@@ -64,21 +65,21 @@ split_decimal <- function(x, sigfig, digits = NULL, sci_mod = NULL, si = FALSE,
     exp_display <- exp
   }
 
-  if (is.null(digits) && !is.object(x)) {
-    native <- .Call(pillar_split, as.double(abs_x), as.double(mnt), as.integer(exp), neg, sigfig)
+  if (native && is.null(digits) && !is.object(x)) {
+    split <- .Call(pillar_split, as.double(abs_x), as.double(mnt), as.integer(exp), neg, sigfig)
     ret <- list(
       sigfig = sigfig,
       num = num,
       neg = neg,
-      lhs = native$lhs,
-      lhs_zero = native$lhs_zero,
-      rhs = native$rhs,
-      rhs_digits = native$rhs_digits,
-      dec = native$dec,
+      lhs = split$lhs,
+      lhs_zero = split$lhs_zero,
+      rhs = split$rhs,
+      rhs_digits = split$rhs_digits,
+      dec = split$dec,
       exp = exp_display,
       unit = unit,
       si = si,
-      mantissa_width = native$width
+      mantissa_width = split$width
     )
     return(set_width(ret, get_decimal_width(ret)))
   }
