@@ -64,12 +64,7 @@ format.pillar_title <- function(x, width = NULL, ..., footnote_idx = 0L) {
   }
 
   footnote <- (footnote_idx > 0L)
-  if (is.character(title) && length(title) == 1L && isTRUE(width >= get_width(x))) {
-    # Fits, nothing to shorten or to align
-    title <- paste0(title)
-  } else {
-    title <- format_title(title, width, footnote)
-  }
+  title <- format_title(title, width, footnote)
   if (footnote) {
     title <- gsub("\u02df$", superdigit(footnote_idx), title)
   }

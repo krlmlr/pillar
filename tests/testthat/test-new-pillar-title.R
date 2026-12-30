@@ -28,7 +28,7 @@ test_that("titles are shortened only if they do not fit", {
   expect_equal(format(title, width = 6), style_title(paste0("a b c", get_ellipsis())))
 })
 
-test_that("titles that fit are converted like those that do not", {
+test_that("single titles are converted", {
   title <- "caf\xe9"
   Encoding(title) <- "latin1"
   out <- format(new_pillar_title(title))
@@ -55,4 +55,37 @@ test_that("width of a title is that of its converted text", {
   title <- "caf\xe9"
   Encoding(title) <- "latin1"
   expect_equal(get_width(new_pillar_title(title)), get_extent(paste0(title)))
+})
+
+test_that("titles changed in a ctl_new_pillar() method are shortened", {
+  local_methods(
+    ctl_new_pillar.foo = function(controller, x, width, ..., title = NULL) {
+      out <- NextMethod()
+      out$title[[1]][[1]] <- "a longer title"
+      out
+    }
+  )
+
+  x <- new_tbl(list(a = 1:2, b = 3:4), class = "foo")
+  short <- paste0(get_ellipsis(), superdigit(1))
+  expect_equal(
+    as.character(tbl_format_setup(x, width = 30)$body),
+    c(paste0("     ", short, "    ", short), "  <int> <int>", "1     1     3", "2     2     4")
+  )
+})
+
+test_that("titles changed in a ctl_new_pillar() method fit in focus columns", {
+  local_methods(
+    ctl_new_pillar.foo = function(controller, x, width, ..., title = NULL) {
+      out <- NextMethod()
+      out$title[[1]][[1]] <- "changed_long_title"
+      out
+    }
+  )
+
+  x <- new_tbl(list(abc = 1:2, defg = c("aa", "bb"), h = c(1.5, 2)), class = "foo")
+  expect_equal(
+    as.character(tbl_format_setup(x, width = 12, focus = "h")$body),
+    c(paste0("     ", get_ellipsis(), superdigit(1)), "  <dbl>", "1   1.5", "2   2  ")
+  )
 })
