@@ -458,6 +458,8 @@ distribute_pillars_rev <- function(widths, tier_widths) {
   tier <- length(tier_widths) + 1L - rev(rev$tier)
 
   # Align to the right in each tier: the last pillar ends where the tier ends
+  # If pillars are left out, the offsets end up in the wrong rows,
+  # callers must stop in this case
   shown <- which(!is.na(tier))
   shown_tier <- tier[shown]
   end <- cumsum(widths[shown] + 1)

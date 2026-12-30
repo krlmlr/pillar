@@ -114,3 +114,10 @@ test_that("wrap_footer_bullet() fills lines and truncates", {
   # Too wide for a line of its own
   expect_equal(wrap("aaaaaaaaaaaaaaaaaaaa", 16, 1, ellipsis = FALSE), "# i aaaaaaaaaaaaaaaaaaaa")
 })
+
+test_that("wrap_footer_bullet() shows text that is too wide next to the ellipsis", {
+  expect_equal(
+    unname(wrap_footer_bullet(list(strrep("a", 20)), list(width = 16), 1, bullet = "i")),
+    paste("# i", strrep("a", 20))
+  )
+})
