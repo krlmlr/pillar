@@ -45,6 +45,8 @@ jobs:
 
       - name: Install both versions
         run: |
+          # Some runners come without a CRAN mirror.
+          Rscript -e 'install.packages(c("cli", "glue", "lifecycle", "rlang", "utf8", "vctrs", "bit64"), repos = "https://cloud.r-project.org")'
           Rscript bench/install.R libs base=origin/main head=HEAD
           git show origin/main:R/extent.R > old-extent.R
 
