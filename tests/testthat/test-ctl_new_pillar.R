@@ -53,3 +53,20 @@ test_that("ctl_new_pillar_list() returns the pillars that fit, and the names of 
   expect_length(pillars, 3)
   expect_equal(attr(pillars, "extra"), character())
 })
+
+test_that("ctl_new_pillar() methods can return NULL if the pillar doesn't fit", {
+  local_methods(
+    ctl_new_pillar.null_pillar_tbl = function(controller, x, width, ..., title = NULL) {
+      if (identical(title, "b")) {
+        return(NULL)
+      }
+      NextMethod()
+    }
+  )
+
+  x <- new_tbl(list(a = 1:2, b = 3:4, c = 5:6), class = "null_pillar_tbl")
+
+  expect_silent(setup <- tbl_format_setup(x, width = 80))
+  expect_length(setup$body, 4)
+  expect_equal(names(setup$extra_cols), c("b", "c"))
+})
