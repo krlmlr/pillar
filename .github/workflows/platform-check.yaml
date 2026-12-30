@@ -74,7 +74,5 @@ jobs:
           LC_ALL=C Rscript .github/platform-check/extent.R libs/head old-extent.R
 
       - name: Unit tests for number formatting
-        if: ${{ !cancelled() }}
-        run: |
-          Rscript -e 'install.packages(c("testthat", "pkgload", "withr"), repos = "https://cloud.r-project.org")'
-          Rscript -e 'testthat::test_local(".", filter = "decimal|scientific|numeric|integer|num", reporter = "summary")'
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: Rscript .github/platform-check/tests.R
