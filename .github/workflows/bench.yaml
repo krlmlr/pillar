@@ -71,7 +71,6 @@ jobs:
         id: refs
         env:
           EVENT: ${{ github.event_name }}
-          BASE_BRANCH: ${{ github.base_ref }}
           BEFORE: ${{ github.event.before }}
           INPUT_BASE: ${{ inputs.base }}
           INPUT_HEAD: ${{ inputs.head }}
@@ -86,11 +85,13 @@ jobs:
           head=$(git rev-parse HEAD)
           case "${EVENT}" in
             pull_request)
-              # HEAD merges the pull request into its base branch, whichever that is,
-              # and the first parent is the tip of the base branch.
+              # HEAD merges the pull request into the code it builds on, which is the first parent:
+              # the tip of the base branch, or, in a stack linked on GitHub,
+              # a merge of the pull requests below into the base of the stack.
+              # github.base_ref names the base of the stack there, so don't use it.
               git rev-parse --verify --quiet HEAD^2 > /dev/null
               base=$(git rev-parse HEAD^1)
-              from="tip of \`${BASE_BRANCH}\`"
+              from="what the pull request builds on"
               ;;
             push)
               if base=$(resolve "${BEFORE}" 2> /dev/null); then
