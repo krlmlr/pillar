@@ -89,3 +89,9 @@ test_that("titles changed in a ctl_new_pillar() method fit in focus columns", {
     c(paste0("     ", get_ellipsis(), superdigit(1)), "  <dbl>", "1   1.5", "2   2  ")
   )
 })
+
+test_that("titles changed after creation are measured again", {
+  x <- new_pillar_title("a")
+  x[[1]] <- "a longer title"
+  expect_equal(format(x, width = 5), style_title(paste0("a lo", get_ellipsis())))
+})
