@@ -23,3 +23,33 @@ test_that("ctl_new_pillar_list() for tables", {
     ctl_new_pillar_list(new_tbl(), Titanic, width = 20, title = "a")
   })
 })
+
+test_that("deduct_width() skips tiers that are too narrow", {
+  expect_equal(deduct_width(10, 4L), 5)
+  expect_equal(deduct_width(10, 10L), 0)
+  expect_null(deduct_width(10, 11L))
+  expect_equal(deduct_width(c(3, 10, 20), 4L), c(5, 20))
+  expect_equal(deduct_width(c(4, 10, 20), 4L), c(0, 10, 20))
+  expect_null(deduct_width(c(3, 2), 4L))
+  expect_null(deduct_width(numeric(), 4L))
+})
+
+test_that("ctl_new_pillar_list() returns the pillars that fit, and the names of the others", {
+  x <- data.frame(a = 1, b = 2, c = 3)
+
+  pillars <- ctl_new_pillar_list(new_tbl(), x, width = 12)
+  expect_length(pillars, 2)
+  expect_equal(attr(pillars, "extra"), "c")
+
+  pillars <- ctl_new_pillar_list(new_tbl(), x, width = 4)
+  expect_length(pillars, 0)
+  expect_equal(attr(pillars, "extra"), c("a", "b", "c"))
+
+  pillars <- ctl_new_pillar_list(new_tbl(), as.matrix(x), width = c(7, 7))
+  expect_length(pillars, 2)
+  expect_equal(attr(pillars, "extra"), 3)
+
+  pillars <- ctl_new_pillar_list(new_tbl(), x, width = rep(80, 100))
+  expect_length(pillars, 3)
+  expect_equal(attr(pillars, "extra"), character())
+})

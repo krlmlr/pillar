@@ -113,8 +113,7 @@ new_data_frame_pillar_list <- function(x, controller, width, title, first_pillar
     return(new_single_pillar_list(pillar, width))
   }
 
-  max_n_pillars <- sum(width %/% 2)
-  pillars <- vector("list", max_n_pillars)
+  pillars <- list()
 
   ticked_names <- tick_if_needed(names(x))
 
@@ -165,8 +164,6 @@ new_data_frame_pillar_list <- function(x, controller, width, title, first_pillar
     }
   }
 
-  pillars <- compact(pillars)
-
   new_pillar_list(
     pillars,
     extra = names(x)[seq2(length(pillars) + 1, length(x))],
@@ -185,8 +182,7 @@ new_matrix_pillar_list <- function(x, controller, width, title, first_pillar = N
     return(new_single_pillar_list(pillar, width))
   }
 
-  max_n_pillars <- sum(width %/% 2)
-  pillars <- vector("list", max_n_pillars)
+  pillars <- list()
 
   idx <- colnames(x)
   if (is.null(idx)) {
@@ -239,7 +235,6 @@ new_matrix_pillar_list <- function(x, controller, width, title, first_pillar = N
     width <- new_width
   }
 
-  pillars <- compact(pillars)
   new_pillar_list(
     pillars,
     extra = seq2(length(pillars) + 1, ncol(x)),
@@ -265,34 +260,23 @@ new_array_pillar_list <- function(x, controller, width, title, first_pillar = NU
   new_single_pillar_list(pillar, width)
 }
 
-# Can be rewritten with a repeat loop
-deduct_width <- function(width, consumed_widths) {
-  "!!!!!DEBUG deduct_width(`v(width)`, `v(consumed_widths)`)"
+# Drops tiers that are too narrow, returns `NULL` if there is no tier left
+deduct_width <- function(width, consumed_width) {
+  "!!!!!DEBUG deduct_width(`v(width)`, `v(consumed_width)`)"
 
-  if (length(consumed_widths) == 0) {
-    # All sub-pillars distributed
-    width
-  } else if (length(width) == 0) {
-    # Doesn't fit
-    NULL
-  } else if (width[[1]] >= consumed_widths[[1]]) {
-    # Fits first tier
-    deduct_width(
-      c(max(width[[1]] - consumed_widths[[1]] - 1L, 0), width[-1]),
-      consumed_widths[-1]
-    )
-  } else {
-    # Doesn't fit first tier: try next tier
-    deduct_width(width[-1], consumed_widths)
+  tier <- match(TRUE, width >= consumed_width)
+  if (is.na(tier)) {
+    return(NULL)
   }
+
+  c(max(width[[tier]] - consumed_width - 1L, 0), width[-seq_len(tier)])
 }
 
 new_single_pillar_list <- function(pillar, width) {
-  pillar_width <- pillar_get_min_width(pillar)
   if (is.null(width)) {
     new_width <- NULL
   } else {
-    new_width <- deduct_width(width, pillar_width)
+    new_width <- deduct_width(width, pillar_get_min_width(pillar))
     stopifnot(!is.null(new_width))
   }
   new_pillar_list(
