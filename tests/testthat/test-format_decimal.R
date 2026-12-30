@@ -123,7 +123,9 @@ test_that("within_tolerance() handles equal, close, distant and missing values",
 })
 
 test_that("large whole numbers have all digits and no padding", {
-  expect_equal(format_whole(c(1, NA, 2^70)), c("1", "NA", "1180591620717411303424"))
+  expect_equal(format_whole(c(1, NA, 2^53)), c("1", "NA", "9007199254740992"))
+  # The digits beyond the precision depend on the platform
+  expect_equal(format_whole(2^70), format(2^70, scientific = FALSE))
   expect_equal(format_whole(numeric()), character())
 
   skip_if_not_installed("bit64")
