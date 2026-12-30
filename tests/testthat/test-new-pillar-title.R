@@ -28,7 +28,7 @@ test_that("titles are shortened only if they do not fit", {
   expect_equal(format(title, width = 6), style_title(paste0("a b c", get_ellipsis())))
 })
 
-test_that("titles that fit are converted like those that do not", {
+test_that("single titles are converted", {
   title <- "caf\xe9"
   Encoding(title) <- "latin1"
   out <- format(new_pillar_title(title))
