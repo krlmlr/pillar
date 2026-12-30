@@ -1,0 +1,78 @@
+# Compares the output of number formatting and text width before and after the performance changes,
+# on the platforms that the benchmarks don't cover.
+# Not for merging: drop this file and .github/platform-check with it.
+on:
+  push:
+    branches:
+      - claude/perf-windows-check
+
+name: platform-check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.os }}, R ${{ matrix.r }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, r: release }
+          - { os: windows-latest, r: devel }
+          - { os: macos-latest, r: release }
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+          use-public-rspm: true
+
+      - name: Install both versions
+        run: |
+          # Some runners come without a CRAN mirror.
+          Rscript -e 'install.packages(c("cli", "glue", "lifecycle", "rlang", "utf8", "vctrs", "bit64"), repos = "https://cloud.r-project.org")'
+          Rscript bench/install.R libs base=origin/main head=HEAD
+          git show origin/main:R/extent.R > old-extent.R
+
+      - name: Digits of whole numbers
+        if: ${{ !cancelled() }}
+        run: Rscript .github/platform-check/whole.R libs/head
+
+      - name: Numeric columns
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          for loc in "" C; do
+            if [ -n "$loc" ]; then export LC_ALL="$loc"; fi
+            for lib in base head; do
+              Rscript .github/platform-check/numbers.R "libs/$lib" "$lib.rds" 31 4000 2>&1 | tail -3
+            done
+            Rscript .github/platform-check/compare.R base.rds head.rds || status=1
+          done
+          exit "$status"
+
+      - name: Extent and alignment
+        if: ${{ !cancelled() }}
+        run: |
+          Rscript .github/platform-check/extent.R libs/head old-extent.R
+          LC_ALL=C Rscript .github/platform-check/extent.R libs/head old-extent.R
+
+      - name: Unit tests for number formatting
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: Rscript .github/platform-check/tests.R
