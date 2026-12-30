@@ -8,3 +8,6 @@ docs/
 CRAN-RELEASE
 CRAN-SUBMISSION
 .ccache/
+*.o
+*.so
+*.dll

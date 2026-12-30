@@ -102,3 +102,13 @@ test_that("align() matches its `align` argument", {
   expect_identical(align("a", width = 2, align = NULL), "a ")
   expect_error(align("a", align = "center"), "should be one of")
 })
+
+test_that("C code and R code measure and pad alike", {
+  x <- c(NA, "", "a~", "\033[31ma\033[39m", "\033[1;2mb", "\033[31", "\u904b", "\u001b[31m\u904b", "\t")
+  expect_identical(get_extent(x), get_extent_r(x))
+
+  x <- x[1:5]
+  extent <- get_extent_r(x)
+  expect_identical(align(x), align_impl(x, 2L, "left", " ", extent))
+  expect_identical(align(x, 4, "right"), align_impl(x, 4L, "right", " ", extent))
+})

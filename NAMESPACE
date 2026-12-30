@@ -206,3 +206,4 @@ importFrom(vctrs,
   vec_size,
   vec_slice
 )
+useDynLib(pillar, .registration = TRUE)
