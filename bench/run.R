@@ -16,7 +16,9 @@ if (is.na(rounds) || rounds < 2) {
 
 self <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
 measure <- file.path(dirname(normalizePath(self)), "measure.R")
-if (out == libs) {
+# The outputs of an earlier run are removed, which must not hit the libraries.
+old <- file.path(out, c("base", "head", "main"))
+if (out == libs || any(startsWith(file.path(libs, ""), file.path(old, "")))) {
   stop("The output needs a directory of its own")
 }
 refs <- c("base", "head", if (dir.exists(file.path(libs, "main"))) "main")
@@ -30,7 +32,7 @@ raw <- NULL
 outputs <- list()
 crashed <- data.frame(ref = character(), text = character())
 active <- refs
-unlink(file.path(out, c("base", "head", "main")), recursive = TRUE)
+unlink(old, recursive = TRUE)
 unlink(file.path(out, c("raw.csv", "summary.md")))
 for (round in seq_len(rounds)) {
   # The order alternates, so that no ref always runs first.
@@ -58,18 +60,15 @@ for (round in seq_len(rounds)) {
     # The first output of each case, usually from the first round
     missing <- setdiff(names(part$outputs), names(outputs[[ref]]))
     outputs[[ref]] <- c(outputs[[ref]], part$outputs[missing])
+    dir.create(file.path(out, ref), showWarnings = FALSE)
+    for (case in missing) {
+      file <- paste0(gsub("[^A-Za-z0-9]+", "-", case), ".txt")
+      writeLines(part$outputs[[case]], file.path(out, ref, file))
+    }
   }
 }
 if (is.null(raw)) {
   stop("No process finished")
-}
-
-for (ref in names(outputs)) {
-  dir.create(file.path(out, ref))
-  for (case in names(outputs[[ref]])) {
-    file <- paste0(gsub("[^A-Za-z0-9]+", "-", case), ".txt")
-    writeLines(outputs[[ref]][[case]], file.path(out, ref, file))
-  }
 }
 
 # Compare ------------------------------------------------------------------
@@ -106,12 +105,19 @@ summarize <- function(log_ratio) {
 }
 
 # The refs are paired by round, where the state of the machine is most alike.
-# One row per case, and the geometric mean over the cases as an attribute.
+# One row per case, and as attributes the geometric mean over the cases and how many it leaves out.
+# It takes the rounds that both refs finished, and the cases that ran in all of them,
+# so that it is over the same cases in each round.
 compare_with <- function(ref) {
   log_ratio <- log(ms$head / ms[[ref]])
   result <- as.data.frame(t(apply(log_ratio, 1, summarize)))
-  measured <- log_ratio[!is.na(result$ratio), , drop = FALSE]
-  structure(result, total = summarize(colMeans(measured, na.rm = TRUE)))
+  finished <- log_ratio[, colSums(!is.na(log_ratio)) > 0, drop = FALSE]
+  complete <- finished[rowSums(is.na(finished)) == 0, , drop = FALSE]
+  structure(
+    result,
+    total = summarize(colMeans(complete)),
+    left_out = nrow(log_ratio) - nrow(complete)
+  )
 }
 result <- compare_with("base")
 result_main <- if ("main" %in% refs) compare_with("main")
@@ -207,13 +213,15 @@ diff_md <- function(case, lines = 5L) {
   )
 }
 
-total_md <- function(ref, total) {
-  sprintf(
-    "- Geometric mean of head / %s: **%.3f** (%.3f to %.3f)",
-    ref,
-    total[["ratio"]],
-    total[["low"]],
-    total[["high"]]
+total_md <- function(ref, result) {
+  total <- attr(result, "total")
+  left_out <- attr(result, "left_out")
+  paste0(
+    sprintf("- Geometric mean of head / %s: **%.3f**", ref, total[["ratio"]]),
+    sprintf(" (%.3f to %.3f)", total[["low"]], total[["high"]]),
+    if (left_out) {
+      sprintf(", %d left out that did not run in every round", left_out)
+    }
   )
 }
 
@@ -225,8 +233,8 @@ versions <- vapply(
   ""
 )
 md <- c(
-  total_md("base", attr(result, "total")),
-  if (!is.null(result_main)) total_md("main", attr(result_main, "total")),
+  total_md("base", result),
+  if (!is.null(result_main)) total_md("main", result_main),
   sprintf(
     "- %d cases: %d slower, %d faster, %d failed, %d new",
     length(cases),
