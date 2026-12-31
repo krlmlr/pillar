@@ -3,6 +3,7 @@
 # Installs pillar at every commit into a library of its own, <libs dir>/<label>.
 # Dependencies come from the default library and are the same for all.
 # Those that are missing there are installed.
+# Fails if one of the commits does not install, because there is nothing to compare then.
 # Replaces the libraries of an earlier run, so pass all commits at once.
 args <- commandArgs(TRUE)
 dir.create(args[[1]], recursive = TRUE, showWarnings = FALSE)

@@ -4,7 +4,7 @@
 The workflow `bench.yaml` runs them on every pull request that touches the code, whichever branch it is based on.
 
 - `head` is the pull request merged into its base branch.
-- `base` is the tip of the base branch. Changes are marked against it.
+- `base` is what the pull request builds on, including the pull requests below it in a stack. Changes are marked against it.
 - `main` is the merge base with the `main` branch, and is there only if it differs from `base`.
   A stacked pull request then shows its own effect and that of the whole stack.
 
@@ -22,10 +22,12 @@ A case is marked as slower or faster if the interval excludes 1 and the ratio is
 With this many cases, one can still be marked by chance, so repeat the run before acting on a single small change.
 A slower case does not fail the job.
 A case or a process that fails with `head` does.
-A case that fails only with `base` counts as new, and other failures of `base` and `main` are only reported.
+Failures of `base` and `main` are only reported, and a case that never ran with `base` because it failed there counts as new.
+A version that takes longer than five minutes for a round is not started again, and the rounds so far count.
+A version that does not install fails the job, because there is nothing to compare then.
 
 Each case also saves its output, with warnings and messages.
-The summary lists the cases where `head` prints something other than `base`.
+The summary lists the cases where this differs between `base` and `head`, and says for how many cases it could compare.
 
 ## Running the scripts
 
