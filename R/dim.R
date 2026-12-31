@@ -35,7 +35,8 @@ big_mark <- function(x) {
   # The thousand separator,
   # "," unless it's used for the decimal point, in which case "."
   mark <- if (identical(getOption("OutDec"), ",")) "." else ","
-  # Inserting the mark is slow, skip it if no number needs one
+  # Inserting the mark is slow.
+  # Skip it if all numbers have at most three digits, because they don't get one.
   if (!any(x > 999 | x < -999, na.rm = TRUE)) {
     mark <- ""
   }
