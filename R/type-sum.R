@@ -39,7 +39,7 @@ type_sum.default <- function(x) {
   }
 
   if (is.object(x) || vec_is(x)) {
-    return(vec_ptype_abbr(x))
+    return(ptype_abbr(x))
   }
 
   switch(typeof(x),
@@ -55,6 +55,42 @@ type_sum.default <- function(x) {
       },
     typeof(x)
   )
+}
+
+# Same as vec_ptype_abbr(), which is slow and called for each element of a list.
+# For vectors without class and dimensions, vctrs only maps the type and adds "named" to lists,
+# unless somebody defines a method for the implicit class.
+ptype_abbr <- function(x, suffix_shape = TRUE) {
+  if (!is.object(x) && is.null(dim(x))) {
+    abbr <- switch(typeof(x),
+      logical = "lgl",
+      integer = "int",
+      double = "dbl",
+      complex = "cpl",
+      character = "chr",
+      raw = "raw",
+      list = if (is.null(names(x))) "list" else "named list"
+    )
+    # class() is a single string here, the one that vctrs looks up
+    if (!is.null(abbr) && !has_ptype_abbr_method(class(x))) {
+      return(abbr)
+    }
+  }
+
+  vec_ptype_abbr(x, suffix_shape = suffix_shape)
+}
+
+# Stands for !is.null(utils::getS3method("vec_ptype_abbr", class, optional = TRUE)),
+# which takes as long as the vec_ptype_abbr() that we want to avoid.
+# Looks where vctrs:::s3_get_method() does: in the global environment,
+# and in the table where R registers the methods for the generics of vctrs.
+# Without that table, assume that there is a method, so that vctrs decides.
+has_ptype_abbr_method <- function(class) {
+  name <- paste0("vec_ptype_abbr.", class)
+  methods <- environment(vec_ptype_abbr)[[".__S3MethodsTable__."]]
+  exists(name, envir = globalenv(), inherits = FALSE) ||
+    is.null(methods) ||
+    !is.null(methods[[name]])
 }
 
 #' @export
@@ -89,7 +125,7 @@ obj_sum.default <- function(x) {
   if (!vec_is(x)) {
     type_sum(x)
   } else {
-    abbr <- vec_ptype_abbr(x, suffix_shape = FALSE)
+    abbr <- ptype_abbr(x, suffix_shape = FALSE)
 
     out <- paste(abbr, size_sum(x))
     if (is.array(x)) {

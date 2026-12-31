@@ -73,3 +73,46 @@ test_that("less common objects get abbreviations", {
   expect_equal(type_sum(quote(foo)), "sym")
   expect_equal(type_sum(expr()), "missing")
 })
+
+test_that("abbreviations of vectors without a class agree with vctrs", {
+  xs <- list(
+    logical(), NA, 1L, 1, 1i, "a", raw(1), list(), list(1),
+    c(a = 1), list(a = 1), structure(list(1), names = ""),
+    structure(1:3, foo = "bar"),
+    array(1:2, 2), matrix(1:4, 2), array(1:8, c(2, 2, 2)),
+    matrix(list(1), dimnames = list("a", "b"))
+  )
+  for (x in xs) {
+    expect_identical(type_sum(!!x), vec_ptype_abbr(x))
+    expect_identical(
+      attr(obj_sum(!!x), "short"),
+      paste0(
+        vec_ptype_abbr(x, suffix_shape = FALSE),
+        if (is.array(x)) paste0("[", symbol$ellipsis, "]")
+      )
+    )
+  }
+})
+
+test_that("vec_ptype_abbr() methods for implicit classes are respected", {
+  local_bindings(
+    vec_ptype_abbr.integer = function(x, ...) "my_int",
+    vec_ptype_abbr.numeric = function(x, ...) "my_num",
+    vec_ptype_abbr.list = function(x, ...) "my_lst",
+    .env = globalenv()
+  )
+  expect_identical(type_sum(1L), "my_int")
+  # The implicit class, not the type
+  expect_identical(type_sum(1), "my_num")
+  expect_identical(type_sum("a"), "chr")
+  expect_identical(type_sum(list(a = 1)), "named my_lst")
+  expect_identical(as.vector(obj_sum(1:3)), "my_int [3]")
+})
+
+test_that("registered vec_ptype_abbr() methods for implicit classes are respected", {
+  # local_methods() only assigns in the global environment
+  vctrs <- asNamespace("vctrs")
+  withr::defer(rm("vec_ptype_abbr.character", envir = vctrs[[".__S3MethodsTable__."]]))
+  registerS3method("vec_ptype_abbr", "character", function(x, ...) "my_chr", vctrs)
+  expect_identical(type_sum("a"), "my_chr")
+})
