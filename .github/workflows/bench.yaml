@@ -3,8 +3,10 @@
 on:
   pull_request:
     # No filter for the base branch, so that a pull request stacked on another one runs too.
-    # `edited` is for a new base branch, see the condition of the job.
-    types: [opened, synchronize, reopened, edited]
+    # No `edited`, which also covers a new base branch: after a change to the description,
+    # a skipped run would hide the results on the pull request.
+    # With a new base branch, the next push measures against it.
+    types: [opened, synchronize, reopened]
     paths: &paths
       - "R/**"
       - "src/**"
@@ -37,14 +39,9 @@ permissions:
   contents: read
 
 concurrency:
-  # A new commit or a new base branch cancels the run of the same pull request.
-  # Everything else gets a group of its own,
-  # in particular the skipped run after an edit of the title or the description.
-  group: >-
-    ${{ github.workflow }}-${{
-      (github.event.action != 'edited' || github.event.changes.base.ref.from)
-      && github.event.pull_request.number || github.run_id
-    }}
+  # A new commit cancels the run of the same pull request.
+  # Everything else gets a group of its own.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -53,8 +50,6 @@ jobs:
     # A round takes 1 minute with two versions and 1.5 minutes with three, and 20 rounds are allowed.
     timeout-minutes: 60
     name: "Benchmarks"
-
-    if: github.event.action != 'edited' || github.event.changes.base.ref.from
 
     steps:
       - uses: actions/checkout@v7
