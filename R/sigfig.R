@@ -104,9 +104,7 @@ split_decimal <- function(x, sigfig, digits = NULL, sci_mod = NULL, si = FALSE,
     sigfig = sigfig,
     num = num,
     neg = neg,
-    # integer64 doesn't support format(trim = FALSE)
-    # trimws() is unnecessarily slow
-    lhs = sub("^ +", "", format(lhs, scientific = FALSE)),
+    lhs = format_whole(lhs),
     lhs_zero = (lhs == 0),
     rhs = rhs,
     rhs_digits = rhs_digits,
@@ -117,6 +115,19 @@ split_decimal <- function(x, sigfig, digits = NULL, sci_mod = NULL, si = FALSE,
   )
 
   set_width(ret, get_decimal_width(ret))
+}
+
+# Formats whole numbers with all digits and without padding
+format_whole <- function(x) {
+  if (is.object(x)) {
+    # integer64 doesn't support format(trim = FALSE)
+    # trimws() is unnecessarily slow
+    sub("^ +", "", format(x, scientific = FALSE))
+  } else {
+    # Same as above for numbers without a class, but faster:
+    # x is whole, see trunc() in split_decimal(), so there are no decimals to choose or to round
+    sprintf("%.0f", x)
+  }
 }
 
 fix_exp <- function(num, exp, fixed_exponent, sci_mod, si) {
@@ -304,7 +315,8 @@ format_mantissa <- function(x) {
 
 format_neg <- function(s) {
   neg <- s$neg
-  neg_col <- ifelse(neg, "-", "")
+  # Faster than ifelse(neg, "-", ""): FALSE + 1L is 1, TRUE + 1L is 2, neg has no missing values
+  neg_col <- c("", "-")[neg + 1L]
   neg_col
 }
 
@@ -322,7 +334,7 @@ format_lhs <- function(s) {
 
     lhs_col <- paste0(
       style_num(lhs_sig, neg, !s$lhs_zero),
-      style_subtle_num(lhs_non, neg)
+      style_num(lhs_non, neg, rep_along(neg, FALSE))
     )
     lhs_col[!num] <- style_na(lhs[!num])
     lhs <- lhs_col
@@ -416,7 +428,39 @@ underline_3 <- function(x, start) {
 #'   significant = c(FALSE, FALSE)
 #' )
 style_num <- function(x, negative, significant = rep_along(x, TRUE)) {
-  ifelse(significant, ifelse(negative, style_neg(x), x), style_subtle_num(x, negative))
+  n <- length(significant)
+  # The code below is a shortcut that styles only the elements that need it.
+  # It gives the same result for text and flags of the same length, everything else goes here.
+  # Doesn't look at `x` if there are no flags, like ifelse().
+  if (
+    n == 0 || !is.logical(significant) || all(is.na(significant)) ||
+      !is.logical(negative) || length(negative) != n || all(is.na(negative)) ||
+      !is.character(x) || is.object(x) || length(x) != n
+  ) {
+    return(ifelse(significant, ifelse(negative, style_neg(x), x), style_subtle_num(x, negative)))
+  }
+
+  # style_subtle_num() applies the subtle style only with this option
+  subtle <- !significant & isTRUE(get_pillar_option_subtle_num())
+  # The sign of subtle elements is irrelevant, also if missing: NA & FALSE is FALSE
+  red <- negative & !subtle
+  # ifelse() returns NA if the condition is missing
+  na <- is.na(significant) | is.na(red)
+
+  out <- x
+  attributes(out) <- attributes(significant)
+
+  idx <- which(subtle)
+  if (length(idx) > 0) {
+    out[idx] <- style_subtle(out[idx])
+  }
+  idx <- which(red)
+  if (length(idx) > 0) {
+    out[idx] <- style_neg(out[idx])
+  }
+
+  out[na] <- NA
+  out
 }
 
 assemble_decimal <- function(x) {
@@ -447,7 +491,10 @@ format.pillar_shaft_decimal <- function(x, width, ...) {
 
   row <- assemble_decimal(fmt)
 
-  used_width <- get_max_extent(row)
+  # Same as get_max_extent(row), but faster:
+  # get_decimal_width() has computed the width from the same digits, in split_decimal().
+  # SI prefixes are measured, very large and very small numbers don't have one.
+  used_width <- if (fmt$si) get_max_extent(row) else get_width(fmt)
   row <- paste0(strrep(" ", width - used_width), row)
   new_ornament(row, width = width, align = "right")
 }

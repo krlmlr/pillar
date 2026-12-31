@@ -122,6 +122,19 @@ test_that("within_tolerance() handles equal, close, distant and missing values",
   expect_equal(within_tolerance(numeric(), numeric()), logical())
 })
 
+test_that("large whole numbers have all digits and no padding", {
+  expect_equal(format_whole(c(1, NA, 2^53)), c("1", "NA", "9007199254740992"))
+  # The digits beyond the precision depend on the platform
+  expect_equal(format_whole(2^70), format(2^70, scientific = FALSE))
+  expect_equal(format_whole(numeric()), character())
+
+  skip_if_not_installed("bit64")
+  expect_equal(
+    format_whole(bit64::as.integer64(c("1", NA, "9007199254740993"))),
+    c("1", "NA", "9007199254740993")
+  )
+})
+
 test_that("every other group of three digits is underlined, digit by digit", {
   withr::defer(num_colors(forget = TRUE))
   withr::local_options(cli.num_colors = 16L)
@@ -163,6 +176,74 @@ test_that("digits after leading zeros are underlined by their position", {
   expect_equal(format_rhs(x), u("001<2><3><4>56"))
 })
 
+test_that("style_num() agrees with ifelse()", {
+  withr::defer(num_colors(forget = TRUE))
+
+  cases <- expand.grid(
+    x = c("123", "", NA),
+    negative = c(TRUE, FALSE, NA),
+    significant = c(TRUE, FALSE, NA),
+    stringsAsFactors = FALSE
+  )
+  options <- expand.grid(
+    cli.num_colors = c(1L, 16L, 256L),
+    pillar.neg = c(TRUE, FALSE),
+    pillar.subtle = c(TRUE, FALSE),
+    pillar.subtle_num = c(TRUE, FALSE)
+  )
+
+  for (i in seq_len(nrow(options))) {
+    withr::local_options(as.list(options[i, ]))
+    num_colors(forget = TRUE)
+
+    x <- cases$x
+    neg <- ifelse(cases$negative, style_neg(x), x)
+    info <- paste(names(options), options[i, ], collapse = ", ")
+
+    expect_identical(
+      style_num(x, cases$negative, cases$significant),
+      ifelse(cases$significant, neg, style_subtle_num(x, cases$negative)),
+      info = info
+    )
+    expect_identical(style_num(x, cases$negative), neg, info = info)
+  }
+})
+
+test_that("style_num() agrees with ifelse() for unusual input", {
+  withr::defer(num_colors(forget = TRUE))
+  withr::local_options(cli.num_colors = 16L)
+  num_colors(forget = TRUE)
+
+  expect_agrees <- function(x, negative, significant) {
+    expect_identical(
+      style_num(x, negative, significant),
+      ifelse(significant, ifelse(negative, style_neg(x), x), style_subtle_num(x, negative))
+    )
+  }
+
+  for (subtle_num in c(TRUE, FALSE)) {
+    withr::local_options(pillar.subtle_num = subtle_num)
+
+    # Different lengths
+    expect_agrees("7", c(TRUE, FALSE), TRUE)
+    expect_agrees(c("1", "2"), TRUE, c(TRUE, TRUE))
+    expect_agrees(c("1", "2", "3"), c(TRUE, FALSE, TRUE), TRUE)
+    # Not text
+    expect_agrees(c(-1.5, 2), c(TRUE, FALSE), c(TRUE, FALSE))
+    expect_agrees(factor(c("a", "b")), c(TRUE, FALSE), c(TRUE, TRUE))
+    # Nothing to style
+    expect_agrees(character(), logical(), logical())
+    expect_agrees(c("1", "2"), c(NA, NA), c(TRUE, TRUE))
+    expect_agrees(c("1", "2"), c(TRUE, FALSE), c(NA, NA))
+    expect_agrees(c("1", "2"), c(NA, FALSE), c(TRUE, NA))
+    # Names come from the last argument
+    expect_agrees(c(a = "1", b = "2"), c(TRUE, FALSE), c(c = TRUE, d = FALSE))
+  }
+
+  # Empty columns may have a value that warns
+  expect_identical(style_num(stop("Not evaluated"), logical(), logical()), logical())
+})
+
 test_that("digits are styled by sign, significance and position", {
   withr::defer(num_colors(forget = TRUE))
   withr::local_options(cli.num_colors = 16L, pillar.subtle_num = TRUE)
@@ -193,6 +274,33 @@ test_that("digits are not styled without colors", {
   x <- split_decimal(c(-1234567, 0.00123), sigfig = 3)
   expect_equal(format_lhs(x), c("-1234567", "0"))
   expect_equal(format_rhs(x), c("     ", "00123"))
+})
+
+test_that("the computed width of a formatted number is the width of its text", {
+  withr::defer(num_colors(forget = TRUE))
+
+  x <- c(NA, -Inf, 0, -123456.789, 1e-5)
+  xs <- list(x, abs(x), x[1:3], NA_real_, c(1e-300, 1e300), c(9.9995, 99999))
+  args <- list(
+    list(sigfig = 3),
+    list(sigfig = 3, sci_mod = 1),
+    list(sigfig = 3, sci_mod = 3),
+    list(sigfig = 3, sci_mod = 1, fixed_exponent = -Inf),
+    list(sigfig = 3, digits = 2),
+    list(sigfig = 3, digits = -2)
+  )
+
+  for (colors in c(1L, 256L)) {
+    withr::local_options(cli.num_colors = colors)
+    num_colors(forget = TRUE)
+
+    for (x in xs) {
+      for (arg in args) {
+        fmt <- do.call(split_decimal, c(list(x), arg))
+        expect_equal(get_width(fmt), get_max_extent(assemble_decimal(fmt)))
+      }
+    }
+  }
 })
 
 test_that("output test", {
