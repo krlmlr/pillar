@@ -11,9 +11,9 @@
 #' dim_desc(Titanic)
 dim_desc <- function(x) {
   dim <- dim2(x)
-  format_dim <- big_mark(dim)
-  format_dim[is.na(dim)] <- "??"
-  paste0(format_dim, collapse = spaces_around(mult_sign()))
+  # Looking up the symbol is slow, and vectors don't need it
+  collapse <- if (length(dim) > 1) spaces_around(mult_sign()) else ""
+  paste0(big_mark(dim), collapse = collapse)
 }
 
 # https://github.com/r-lib/vctrs/pull/467
@@ -35,6 +35,10 @@ big_mark <- function(x) {
   # The thousand separator,
   # "," unless it's used for the decimal point, in which case "."
   mark <- if (identical(getOption("OutDec"), ",")) "." else ","
+  # Inserting the mark is slow, skip it if no number needs one
+  if (!any(x > 999 | x < -999, na.rm = TRUE)) {
+    mark <- ""
+  }
   ret <- formatC(x, big.mark = mark, format = "d", preserve.width = "individual")
   ret[is.na(x)] <- "??"
   ret
