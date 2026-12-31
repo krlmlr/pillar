@@ -32,6 +32,13 @@ spaces_around <- function(x) {
 # function for the thousand separator,
 # returns "," unless it's used for the decimal point, in which case returns "."
 big_mark <- function(x) {
+  # Same as formatC(), which is slow, for plain integers from 0 to 999:
+  # they need no mark, sign or padding, and have no names or dimensions to keep.
+  # NA fails the test.
+  if (is.integer(x) && is.null(attributes(x)) && isTRUE(all(x >= 0L & x < 1000L))) {
+    return(as.character(x))
+  }
+
   # The thousand separator,
   # "," unless it's used for the decimal point, in which case "."
   mark <- if (identical(getOption("OutDec"), ",")) "." else ","
