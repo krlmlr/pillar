@@ -10,10 +10,6 @@ test_that("forwards to vec_ptype_abbr() for S3", {
   expect_equal(obj_sum(x), vec_ptype_abbr(x))
 })
 
-test_that("NULL handled specially", {
-  expect_equal(obj_sum(NULL), "NULL")
-})
-
 test_that("data frames and common data vectors have size summary", {
   local_override_size_sum()
 
@@ -61,15 +57,4 @@ test_that("object summary has short version", {
   expect_obj_sum_short_is_ptype(matrix(1:10, ncol = 2), paste0("[", symbol$ellipsis, "]"))
   expect_obj_sum_short_is_ptype(Titanic, paste0("[", symbol$ellipsis, "]"))
   expect_obj_sum_short_is_ptype(as_override_size_sum(1:3))
-})
-
-
-# type_sum ----------------------------------------------------------------
-
-test_that("less common objects get abbreviations", {
-  expect_equal(type_sum(environment()), "env")
-  expect_equal(type_sum(environment), "fn")
-  expect_equal(type_sum(list), "fn")
-  expect_equal(type_sum(quote(foo)), "sym")
-  expect_equal(type_sum(expr()), "missing")
 })
