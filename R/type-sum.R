@@ -39,7 +39,7 @@ type_sum.default <- function(x) {
   }
 
   if (is.object(x) || vec_is(x)) {
-    return(ptype_abbr(x))
+    return(vec_ptype_abbr(x))
   }
 
   switch(typeof(x),
@@ -55,35 +55,6 @@ type_sum.default <- function(x) {
       },
     typeof(x)
   )
-}
-
-# vec_ptype_abbr() is slow, and called for each element of a list.
-# The result is fixed for vectors without class and dimensions,
-# unless somebody defines a method for the implicit class.
-ptype_abbr <- function(x, suffix_shape = TRUE) {
-  if (!is.object(x) && is.null(dim(x))) {
-    abbr <- switch(typeof(x),
-      logical = "lgl",
-      integer = "int",
-      double = "dbl",
-      complex = "cpl",
-      character = "chr",
-      raw = "raw",
-      list = if (is.null(names(x))) "list" else "named list"
-    )
-    if (!is.null(abbr) && !has_ptype_abbr_method(class(x))) {
-      return(abbr)
-    }
-  }
-
-  vec_ptype_abbr(x, suffix_shape = suffix_shape)
-}
-
-# Looks where vctrs does: in the global environment and among the registered methods
-has_ptype_abbr_method <- function(class) {
-  name <- paste0("vec_ptype_abbr.", class)
-  exists(name, envir = globalenv(), inherits = FALSE) ||
-    !is.null(environment(vec_ptype_abbr)[[".__S3MethodsTable__."]][[name]])
 }
 
 #' @export
@@ -118,7 +89,7 @@ obj_sum.default <- function(x) {
   if (!vec_is(x)) {
     type_sum(x)
   } else {
-    abbr <- ptype_abbr(x, suffix_shape = FALSE)
+    abbr <- vec_ptype_abbr(x, suffix_shape = FALSE)
 
     out <- paste(abbr, size_sum(x))
     if (is.array(x)) {
