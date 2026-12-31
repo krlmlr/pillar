@@ -10,7 +10,16 @@
 #' get_extent(c("abc", "de"))
 #' get_extent("\u904b\u6c23")
 get_extent <- function(x) {
-  force(x)
+  if (!is.character(x)) {
+    x <- as.character(x)
+  }
+
+  # Printable ASCII needs one column per character, NA needs two.
+  # Without useBytes = TRUE, grepl() warns about invalid strings.
+  if (!any(grepl("[^ -~]", x, perl = TRUE, useBytes = TRUE))) {
+    return(as.integer(nchar(x, keepNA = FALSE)))
+  }
+
   x <- ansi_strip(x)
   width <- utf8_nchar(x, "width")
   if (anyNA(width)) {

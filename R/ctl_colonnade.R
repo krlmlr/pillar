@@ -49,8 +49,9 @@ ctl_colonnade <- function(x, has_row_id = TRUE, width = NULL,
   on_extra_cols <- function(my_extra_cols) {
     # print(extra_cols)
 
-    new_extra_cols <- pmap(my_extra_cols, function(x, title, cols) {
-      out <- as.list(x)[cols]
+    new_extra_cols <- map(my_extra_cols, function(extra) {
+      title <- extra$title
+      out <- as.list(extra$x)[extra$cols]
       if (is.null(title)) {
         return(out)
       }
@@ -107,7 +108,7 @@ new_emit_tiers_callbacks <- function(controller, rowid, rowid_width, has_star,
 
 do_emit_tiers <- function(x, tier_widths, n_focus, cb, focus) {
   formatted_list <- NULL
-  extra_cols <- data_frame(x = list(), title = list(), cols = list())
+  extra_cols <- list()
 
   on_start_tier <- function() {
     # message("on_start_tier()")
@@ -141,11 +142,8 @@ do_emit_tiers <- function(x, tier_widths, n_focus, cb, focus) {
     # message("extra_cols()")
     # print(title)
     # print(cols)
-    new_extra_cols <- data_frame(
-      x = list(x), title = list(title), cols = list(cols)
-    )
     # Add to the back, extra columns are emitted in order:
-    extra_cols <<- vec_rbind(extra_cols, new_extra_cols)
+    extra_cols <<- c(extra_cols, list(list(x = x, title = title, cols = cols)))
   }
 
   cb_pillars <- new_emit_pillars_callbacks(

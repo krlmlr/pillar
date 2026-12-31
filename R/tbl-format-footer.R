@@ -181,24 +181,20 @@ wrap_footer_bullet_one <- function(footer,
 
   # show optuput even if too wide
   widths <- pmin(get_extent(footer), max_extent - 4L)
-  wrap <- colonnade_compute_tiered_col_widths_df(widths, widths, tier_widths)
+  tier <- colonnade_compute_tiered_col_widths_df(widths, widths, tier_widths)$tier
 
   # truncate output that doesn't fit
-  truncated <- anyNA(wrap$tier)
-  split <- split(footer[wrap$id], wrap$tier)
+  truncated <- anyNA(tier)
+  split <- split(footer, tier)
   if (ellipsis && truncated && length(split) > 0) {
     split[[length(split)]] <- c(split[[length(split)]], symbol$ellipsis)
   }
-  split <- imap(split, function(.x, .y) {
-    if (.y == 1) {
-      header <- bullet
-    } else {
-      header <- " "
-    }
-    c("#", header, .x)
-  })
 
-  map_chr(split, paste, collapse = " ")
+  lines <- map_chr(split, paste, collapse = " ")
+  header <- ifelse(names(split) == "1", bullet, " ")
+  # Keep the names
+  lines[] <- paste("#", header, lines)
+  lines
 }
 
 get_footer_tier_widths_bullets <- function(footer, max_extent, n_tiers, ellipsis = TRUE) {

@@ -344,25 +344,27 @@ colonnade_compute_tiered_col_widths_df <- function(max_widths, min_widths, tier_
   max_tier_width <- max(tier_widths)
 
   # Safety:
-  max_widths <- pmin(max_widths, max_tier_width)
-  min_widths <- pmin(min_widths, max_tier_width)
-
-  id <- seq_along(max_widths)
-  col_df <- data.frame(id, max_widths, min_widths, row.names = NULL)
+  max_widths <- unname(pmin(max_widths, max_tier_width))
+  min_widths <- unname(pmin(min_widths, max_tier_width))
 
   #' @details
   #' For fitting pillars in one or more tiers,
   #' first a check is made if all pillars fit with their maximum width (e.g., `option(tibble.width = Inf)` or narrow colonnade).
-  max_fit <- distribute_pillars(col_df$max_widths, tier_widths)
+  max_fit <- distribute_pillars(max_widths, tier_widths)
   #' If yes, this is the resulting fit, no more work needs to be done.
   if (all_pillars_fit(max_fit)) {
+    return(max_fit)
+  }
+
+  # The same widths would give the same fit, as in the footer
+  if (identical(min_widths, max_widths)) {
     return(max_fit)
   }
 
   #' Otherwise, if the maximum width is too wide,
   #' the same test is carried out with the minimum width.
   #' If this is still too wide, this is the resulting fit.
-  min_fit <- distribute_pillars(col_df$min_widths, tier_widths)
+  min_fit <- distribute_pillars(min_widths, tier_widths)
   if (!all_pillars_fit(min_fit)) {
     return(min_fit)
   }
@@ -372,11 +374,11 @@ colonnade_compute_tiered_col_widths_df <- function(max_widths, min_widths, tier_
   #' and the remaining tiers contain pillars with their minimum width only.
   #'
   #' For this, we compute a "reverse minimum assignment".
-  min_fit_rev <- distribute_pillars_rev(col_df$min_widths, tier_widths)
+  min_fit_rev <- distribute_pillars_rev(min_widths, tier_widths)
 
   combined_fit <- combine_pillar_distributions(max_fit, min_fit_rev, tier_widths)
 
-  combined_fit$max_widths <- col_df$max_widths
+  combined_fit$max_widths <- max_widths
   combined_fit
 }
 
@@ -446,26 +448,32 @@ distribute_pillars <- function(widths, tier_widths) {
     current_x <- current_x + 1L
   }
 
-  data_frame(id = seq_along(widths), tier = tier, width = widths, offset_after = offset_after)
+  new_data_frame(
+    list(id = seq_along(widths), tier = tier, width = widths, offset_after = offset_after),
+    n = length(widths)
+  )
 }
 
 distribute_pillars_rev <- function(widths, tier_widths) {
-  ret <- distribute_pillars(rev(widths), rev(tier_widths))
-  ret[2:4] <- ret[rev(seq_along(widths)), 2:4]
-  tier <- length(tier_widths) + 1L - ret$tier
-  ret$tier <- tier
+  widths <- unname(widths)
+  n <- length(widths)
 
-  splits <- split(seq_along(tier), tier)
-  tier_widths <- tier_widths[stats::na.omit(unique(tier))]
+  # Fill the tiers from the end, and view the result from the start again
+  rev_fit <- distribute_pillars(rev(widths), rev(tier_widths))
+  tier <- length(tier_widths) + 1L - rev(rev_fit$tier)
 
-  new_offset_after <- unlist(map2(unname(splits), tier_widths, function(.x, .y) {
-    new_offset_after <- cumsum(ret$width[.x] + 1)
-    new_offset_after - max(new_offset_after) + .y
-  }))
+  # Here, the offset counts from the right edge of the tier to the left edge of the pillar
+  offset_from_right <- rev(rev_fit$offset_after)
+  offset_after <- tier_widths[tier] - offset_from_right + widths
 
-  ret$offset_after <- c(new_offset_after, rep(NA_integer_, sum(is.na(tier))))
+  # If pillars are left out, their missing offsets come last and the others are in the wrong rows
+  left_out <- is.na(tier)
+  offset_after <- c(offset_after[!left_out], offset_after[left_out])
 
-  ret
+  new_data_frame(
+    list(id = seq_len(n), tier = tier, width = widths, offset_after = offset_after),
+    n = n
+  )
 }
 
 all_pillars_fit <- function(tier_df) {

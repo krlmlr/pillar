@@ -98,7 +98,8 @@ obj_sum.default <- function(x) {
       short <- abbr
     }
 
-    structure(out, short = short)
+    attr(out, "short") <- short
+    out
   }
 }
 

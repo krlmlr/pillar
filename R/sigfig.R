@@ -323,6 +323,7 @@ format_neg <- function(s) {
 format_lhs <- function(s) {
   lhs <- s$lhs
 
+  # Without colors, all styles return their input
   if (has_color()) {
     neg <- s$neg
     num <- s$num
@@ -384,6 +385,7 @@ format_rhs <- function(s) {
   rhs_width <- nchar(rhs_zero) + nchar(rhs_num)
   rhs_width[!dec] <- 0
 
+  # Without colors, all styles return their input
   if (has_color()) {
     rhs_zero <- style_num(underline_3(rhs_zero, 0), neg, !s$lhs_zero)
     rhs_num <- style_num(underline_3(rhs_num, n_zeros), neg)
