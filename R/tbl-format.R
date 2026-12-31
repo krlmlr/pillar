@@ -130,14 +130,5 @@ wrap <- function(..., indent = 0, prefix = "", width) {
 }
 
 strwrap2 <- function(x, width, indent) {
-  x <- enc2utf8(x)
-
-  # Shortcut for the typical header, which fits and has nothing to squeeze.
-  # Works on bytes, there are never fewer of them than columns.
-  words <- "^([!-~]|\u00a0|\u00d7)+( ([!-~]|\u00a0|\u00d7)+)*\\z"
-  if (nchar(x, "bytes") + indent < width - 1 && grepl(words, x, perl = TRUE, useBytes = TRUE)) {
-    return(paste0(strrep(" ", indent), x))
-  }
-
   cli::ansi_strwrap(x, width = max(width, 0), indent = indent, exdent = indent + 2, simplify = FALSE)
 }

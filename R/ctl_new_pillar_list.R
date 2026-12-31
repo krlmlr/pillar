@@ -264,12 +264,15 @@ new_array_pillar_list <- function(x, controller, width, title, first_pillar = NU
 deduct_width <- function(width, consumed_width) {
   "!!!!!DEBUG deduct_width(`v(width)`, `v(consumed_width)`)"
 
-  tier <- match(TRUE, width >= consumed_width)
-  if (is.na(tier)) {
-    return(NULL)
+  for (tier in seq_along(width)) {
+    if (width[[tier]] >= consumed_width) {
+      remaining <- max(width[[tier]] - consumed_width - 1L, 0)
+      next_tiers <- seq2(tier + 1L, length(width))
+      return(c(remaining, width[next_tiers]))
+    }
   }
 
-  c(max(width[[tier]] - consumed_width - 1L, 0), width[-seq_len(tier)])
+  NULL
 }
 
 new_single_pillar_list <- function(pillar, width) {

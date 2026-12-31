@@ -181,7 +181,7 @@ wrap_footer_bullet_one <- function(footer,
 
   # show optuput even if too wide
   widths <- pmin(get_extent(footer), max_extent - 4L)
-  tier <- distribute_pillars(pmin(widths, max(tier_widths)), tier_widths)$tier
+  tier <- colonnade_compute_tiered_col_widths_df(widths, widths, tier_widths)$tier
 
   # truncate output that doesn't fit
   truncated <- anyNA(tier)
