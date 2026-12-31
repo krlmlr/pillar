@@ -2,7 +2,7 @@ format_title <- function(x, width, footnote = TRUE) {
   extent <- get_extent(x)
   out <- str_trunc(x, width, if (footnote) "untick_footnote" else "untick", extent)
   if (length(x) == 1L) {
-    # align_impl() would add no padding, only convert to character
+    # No need to measure again: align_impl() would add no padding, only convert to character
     return(paste0(out))
   }
   if (!identical(out, x)) {
