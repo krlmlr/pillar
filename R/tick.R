@@ -1,11 +1,5 @@
 format_title <- function(x, width, footnote = TRUE) {
-  x <- str_trunc(x, width, if (footnote) "untick_footnote" else "untick")
-  if (length(x) == 1L && !all(is.infinite(width))) {
-    # Nothing to align with, and invalid text has already failed in str_trunc()
-    paste0(x)
-  } else {
-    align(x)
-  }
+  align(str_trunc(x, width, if (footnote) "untick_footnote" else "untick"))
 }
 
 tick_names_if_needed <- function(x) {

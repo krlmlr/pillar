@@ -21,9 +21,9 @@ new_pillar_title <- function(x, ...) {
     width <- 0L
     x <- NULL
   } else {
-    # Aligning a single title only converts it
-    formatted <- if (length(x) == 1L) paste0(x) else format_title(x, width = Inf)
-    width <- get_max_extent(formatted)
+    # Padding would not change the maximum,
+    # paste0() converts the text in the same way as format_title()
+    width <- get_max_extent(paste0(x))
     stopifnot(!is.na(width))
   }
 
