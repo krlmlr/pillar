@@ -130,5 +130,15 @@ wrap <- function(..., indent = 0, prefix = "", width) {
 }
 
 strwrap2 <- function(x, width, indent) {
+  # Stands for the call to cli below if that returns `x` unchanged, as for the typical header:
+  # there are never fewer bytes than columns, so `x` fits (cli fills up to `width - 1` columns),
+  # and there is nothing to squeeze or trim if each visible character follows at most one space.
+  # Matches the UTF-8 bytes of ASCII, NBSP and the multiplication sign, all else goes to cli.
+  x <- enc2utf8(x)
+  one_line <- "^(?! )( ?([!-~]|\u00a0|\u00d7))+\\z"
+  if (nchar(x, "bytes") + indent < width && grepl(one_line, x, perl = TRUE, useBytes = TRUE)) {
+    return(paste0(strrep(" ", indent), x))
+  }
+
   cli::ansi_strwrap(x, width = max(width, 0), indent = indent, exdent = indent + 2, simplify = FALSE)
 }
