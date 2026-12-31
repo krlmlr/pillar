@@ -60,3 +60,21 @@ test_that("width computation", {
   expect_scientific_width(c(1, Inf))
   expect_scientific_width(c(1e-5, 1e15))
 })
+
+test_that("negative exponents are colored like negative numbers", {
+  withr::defer(num_colors(forget = TRUE))
+  withr::local_options(
+    cli.num_colors = 16L,
+    pillar.neg = TRUE,
+    pillar.subtle = FALSE
+  )
+  num_colors(forget = TRUE)
+
+  expect_equal(supernum(c(-20L, 0L, NA)), c("e\033[31m-20\033[39m", "e+ 0", "    "))
+
+  shaft <- pillar_shaft(num(c(-1e-20, 1), notation = "sci"))
+  expect_equal(
+    as.character(format(shaft, width = get_width(shaft))),
+    c("-\033[31m1\033[39me\033[31m-20\033[39m", "1e+ 0")
+  )
+})
