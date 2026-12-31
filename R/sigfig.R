@@ -315,7 +315,8 @@ format_mantissa <- function(x) {
 
 format_neg <- function(s) {
   neg <- s$neg
-  neg_col <- ifelse(neg, "-", "")
+  # Faster than ifelse(neg, "-", ""): FALSE + 1L is 1, TRUE + 1L is 2, neg has no missing values
+  neg_col <- c("", "-")[neg + 1L]
   neg_col
 }
 
