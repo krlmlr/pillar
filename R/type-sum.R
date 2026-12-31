@@ -80,15 +80,17 @@ ptype_abbr <- function(x, suffix_shape = TRUE) {
   vec_ptype_abbr(x, suffix_shape = suffix_shape)
 }
 
-# Stands for !is.null(utils::getS3method("vec_ptype_abbr", class, optional = TRUE)),
-# which takes as long as the vec_ptype_abbr() that we want to avoid.
-# Looks where vctrs:::s3_get_method() does: in the global environment,
+# Stands for vctrs' own lookup, vctrs:::s3_get_method():
+# it looks in the global environment,
 # and in the table where R registers the methods for the generics of vctrs.
-# Without that table, assume that there is a method, so that vctrs decides.
+# utils::getS3method() takes as long as the vec_ptype_abbr() that we want to avoid.
+# A replaced default method is only found in the global environment.
+# Without the table, assume that there is a method, so that vctrs decides.
 has_ptype_abbr_method <- function(class) {
   name <- paste0("vec_ptype_abbr.", class)
   methods <- environment(vec_ptype_abbr)[[".__S3MethodsTable__."]]
   exists(name, envir = globalenv(), inherits = FALSE) ||
+    exists("vec_ptype_abbr.default", envir = globalenv(), inherits = FALSE) ||
     is.null(methods) ||
     !is.null(methods[[name]])
 }

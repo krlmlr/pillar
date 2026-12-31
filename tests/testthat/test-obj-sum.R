@@ -109,6 +109,11 @@ test_that("vec_ptype_abbr() methods for implicit classes are respected", {
   expect_identical(as.vector(obj_sum(1:3)), "my_int [3]")
 })
 
+test_that("a vec_ptype_abbr() default method in the global environment is respected", {
+  local_bindings(vec_ptype_abbr.default = function(x, ...) "my_dflt", .env = globalenv())
+  expect_identical(type_sum(1L), "my_dflt")
+})
+
 test_that("registered vec_ptype_abbr() methods for implicit classes are respected", {
   # local_methods() only assigns in the global environment
   vctrs <- asNamespace("vctrs")
