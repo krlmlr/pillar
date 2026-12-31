@@ -34,13 +34,17 @@ new_pillar_component <- function(x, ..., width, min_width = NULL) {
     check_dots_empty()
   }
 
-  stopifnot(
-    rlang::is_bare_list(x),
-    length(x) == 1,
-    is_integerish(width),
-    length(width) == 1L
-  )
-  if (!is.null(min_width)) {
+  # Same checks as the stopifnot() calls below, which are slow and only run for their message
+  valid <- rlang::is_bare_list(x) && length(x) == 1 &&
+    is_integerish(width) && length(width) == 1L &&
+    (is.null(min_width) || (is_integerish(min_width) && length(min_width) == 1L))
+  if (!valid) {
+    stopifnot(
+      rlang::is_bare_list(x),
+      length(x) == 1,
+      is_integerish(width),
+      length(width) == 1L
+    )
     stopifnot(is_integerish(min_width), length(min_width) == 1L)
   }
 
