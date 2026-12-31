@@ -436,16 +436,13 @@ style_num <- function(x, negative, significant = rep_along(x, TRUE)) {
   out <- rep_len(x, length(significant))
   attributes(out) <- attributes(significant)
 
-  # Without colors, styling text doesn't change it, but styling a missing value does
-  if (has_color() || !is.character(x) || anyNA(x)) {
-    idx <- which(subtle)
-    if (length(idx) > 0) {
-      out[idx] <- style_subtle(out[idx])
-    }
-    idx <- which(negative)
-    if (length(idx) > 0) {
-      out[idx] <- style_neg(out[idx])
-    }
+  idx <- which(subtle)
+  if (length(idx) > 0) {
+    out[idx] <- style_subtle(out[idx])
+  }
+  idx <- which(negative)
+  if (length(idx) > 0) {
+    out[idx] <- style_neg(out[idx])
   }
 
   out[is.na(significant) | is.na(negative)] <- NA
