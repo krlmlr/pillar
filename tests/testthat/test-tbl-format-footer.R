@@ -115,6 +115,11 @@ test_that("wrap_footer_bullet() fills lines and truncates", {
   expect_equal(wrap("aaaaaaaaaaaaaaaaaaaa", 16, 1, ellipsis = FALSE), "# i aaaaaaaaaaaaaaaaaaaa")
 })
 
+test_that("wrap_footer_bullet() names the lines", {
+  out <- wrap_footer_bullet(list(c("aaaa", "bbbb", "cccc")), list(width = 16), 2, bullet = "i", ellipsis = FALSE)
+  expect_named(out, c("1", "2"))
+})
+
 test_that("wrap_footer_bullet() shows text that is too wide next to the ellipsis", {
   expect_equal(
     unname(wrap_footer_bullet(list(strrep("a", 20)), list(width = 16), 1, bullet = "i")),
