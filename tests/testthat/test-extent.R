@@ -38,14 +38,17 @@ test_that("get_extent() handles other encodings", {
 
 test_that("get_extent() does not count control characters as plain", {
   expect_identical(get_extent(c("a\x7fb", "a\x01b", "a\nb")), c(2L, 2L, 2L))
+  # Each alone, one is enough to look closer at the entire vector
+  expect_identical(get_extent("a\x7fb"), 2L)
+  expect_identical(get_extent("a\x01b"), 2L)
+  expect_identical(get_extent("a\nb"), 2L)
   expect_identical(get_extent("\033[31ma\x7fb\033[39m"), 2L)
 })
 
 test_that("get_extent() fails for invalid strings without a warning", {
-  skip_if_not(l10n_info()$`UTF-8`)
   x <- "a\xffb"
   Encoding(x) <- "UTF-8"
-  expect_no_warning(expect_error(get_extent(x), "UTF-8"))
+  expect_warning(expect_error(get_extent(x), "UTF-8"), NA)
 })
 
 test_that("get_extent() counts two columns for NA", {
@@ -70,6 +73,13 @@ test_that("get_extent() accepts input that is not character", {
 test_that("get_max_extent() works", {
   expect_identical(get_max_extent(c("abc", "\u904b\u6c23")), 4L)
   expect_identical(get_max_extent(character()), 0L)
+})
+
+test_that("format_title() pads titles that are shortened together", {
+  expect_identical(
+    format_title(c("a", "abcdefghij"), 5, footnote = FALSE),
+    c("a    ", paste0("abcd", get_ellipsis()))
+  )
 })
 
 test_that("align() pads to the display width", {
