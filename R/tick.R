@@ -1,5 +1,10 @@
 format_title <- function(x, width, footnote = TRUE) {
-  align(str_trunc(x, width, if (footnote) "untick_footnote" else "untick"))
+  extent <- get_extent(x)
+  out <- str_trunc(x, width, if (footnote) "untick_footnote" else "untick", extent)
+  if (!identical(out, x)) {
+    extent <- get_extent(out)
+  }
+  align_impl(out, max(extent), "left", " ", extent)
 }
 
 tick_names_if_needed <- function(x) {
