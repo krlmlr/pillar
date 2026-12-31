@@ -474,7 +474,10 @@ format.pillar_shaft_decimal <- function(x, width, ...) {
 
   row <- assemble_decimal(fmt)
 
-  used_width <- get_max_extent(row)
+  # Same as get_max_extent(row), but faster:
+  # get_decimal_width() has computed the width from the same digits, in split_decimal().
+  # SI prefixes are measured, very large and very small numbers don't have one.
+  used_width <- if (fmt$si) get_max_extent(row) else get_width(fmt)
   row <- paste0(strrep(" ", width - used_width), row)
   new_ornament(row, width = width, align = "right")
 }

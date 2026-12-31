@@ -219,6 +219,33 @@ test_that("digits are not styled without colors", {
   expect_equal(format_rhs(x), c("     ", "00123"))
 })
 
+test_that("the computed width of a formatted number is the width of its text", {
+  withr::defer(num_colors(forget = TRUE))
+
+  x <- c(NA, -Inf, 0, -123456.789, 1e-5)
+  xs <- list(x, abs(x), x[1:3], NA_real_, c(1e-300, 1e300), c(9.9995, 99999))
+  args <- list(
+    list(sigfig = 3),
+    list(sigfig = 3, sci_mod = 1),
+    list(sigfig = 3, sci_mod = 3),
+    list(sigfig = 3, sci_mod = 1, fixed_exponent = -Inf),
+    list(sigfig = 3, digits = 2),
+    list(sigfig = 3, digits = -2)
+  )
+
+  for (colors in c(1L, 256L)) {
+    withr::local_options(cli.num_colors = colors)
+    num_colors(forget = TRUE)
+
+    for (x in xs) {
+      for (arg in args) {
+        fmt <- do.call(split_decimal, c(list(x), arg))
+        expect_equal(get_width(fmt), get_max_extent(assemble_decimal(fmt)))
+      }
+    }
+  }
+})
+
 test_that("output test", {
   expect_snapshot({
     pillar(add_special((10^(-3:4)) * c(-1, 1)))
