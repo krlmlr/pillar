@@ -104,9 +104,7 @@ split_decimal <- function(x, sigfig, digits = NULL, sci_mod = NULL, si = FALSE,
     sigfig = sigfig,
     num = num,
     neg = neg,
-    # integer64 doesn't support format(trim = FALSE)
-    # trimws() is unnecessarily slow
-    lhs = sub("^ +", "", format(lhs, scientific = FALSE)),
+    lhs = format_whole(lhs),
     lhs_zero = (lhs == 0),
     rhs = rhs,
     rhs_digits = rhs_digits,
@@ -117,6 +115,19 @@ split_decimal <- function(x, sigfig, digits = NULL, sci_mod = NULL, si = FALSE,
   )
 
   set_width(ret, get_decimal_width(ret))
+}
+
+# Formats whole numbers with all digits and without padding
+format_whole <- function(x) {
+  if (is.object(x)) {
+    # integer64 doesn't support format(trim = FALSE)
+    # trimws() is unnecessarily slow
+    sub("^ +", "", format(x, scientific = FALSE))
+  } else {
+    # Same as above for numbers without a class, but faster:
+    # x is whole, see trunc() in split_decimal(), so there are no decimals to choose or to round
+    sprintf("%.0f", x)
+  }
 }
 
 fix_exp <- function(num, exp, fixed_exponent, sci_mod, si) {

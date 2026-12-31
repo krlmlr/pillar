@@ -122,6 +122,19 @@ test_that("within_tolerance() handles equal, close, distant and missing values",
   expect_equal(within_tolerance(numeric(), numeric()), logical())
 })
 
+test_that("large whole numbers have all digits and no padding", {
+  expect_equal(format_whole(c(1, NA, 2^53)), c("1", "NA", "9007199254740992"))
+  # The digits beyond the precision depend on the platform
+  expect_equal(format_whole(2^70), format(2^70, scientific = FALSE))
+  expect_equal(format_whole(numeric()), character())
+
+  skip_if_not_installed("bit64")
+  expect_equal(
+    format_whole(bit64::as.integer64(c("1", NA, "9007199254740993"))),
+    c("1", "NA", "9007199254740993")
+  )
+})
+
 test_that("every other group of three digits is underlined, digit by digit", {
   withr::defer(num_colors(forget = TRUE))
   withr::local_options(cli.num_colors = 16L)
