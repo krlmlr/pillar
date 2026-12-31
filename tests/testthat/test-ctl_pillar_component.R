@@ -8,6 +8,14 @@ test_that("new_pillar_component() sets integer widths", {
   expect_identical(attr(x, "min_width"), 2L)
 })
 
+test_that("new_pillar_component() keeps other attributes", {
+  x <- structure(list(n = "a"), foo = 1)
+  expect_identical(
+    unclass(new_pillar_component(x, width = 3)),
+    structure(list(n = "a"), foo = 1, width = 3L, min_width = 3L)
+  )
+})
+
 test_that("new_pillar_component() checks its input", {
   expect_error(new_pillar_component("a", width = 1), "is_bare_list(x) is not TRUE", fixed = TRUE)
   expect_error(new_pillar_component(list(1, 2), width = 1), "length(x) == 1 is not TRUE", fixed = TRUE)

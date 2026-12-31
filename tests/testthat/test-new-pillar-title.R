@@ -57,6 +57,14 @@ test_that("width of a title is that of its converted text", {
   expect_equal(get_width(new_pillar_title(title)), get_extent(paste0(title)))
 })
 
+test_that("width of several titles is that of the padded text", {
+  withr::local_locale(LC_CTYPE = "C")
+  title <- "caf\xe9"
+  Encoding(title) <- "latin1"
+  title <- new_pillar_title(c(title, "abcdefghij"))
+  expect_equal(get_width(title), get_max_extent(format(title)))
+})
+
 test_that("titles changed in a ctl_new_pillar() method are shortened", {
   local_methods(
     ctl_new_pillar.foo = function(controller, x, width, ..., title = NULL) {
