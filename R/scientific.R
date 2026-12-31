@@ -35,7 +35,7 @@ supernum <- function(x) {
 
   neg <- num & x < 0
   if (any(neg)) {
-    neg_chr <- c("+", "-")[neg + 1L]
+    neg_chr <- ifelse(neg, "-", "+")
     neg_chr[!num] <- " "
   } else {
     neg_chr <- rep("", length(x))
@@ -47,5 +47,5 @@ supernum <- function(x) {
 
   exp <- paste0(neg_chr, strrep(" ", max(width) - width), digits)
 
-  paste0(style_subtle(c(" ", "e")[num + 1L]), color_num(exp, neg))
+  paste0(style_subtle(ifelse(num, "e", " ")), style_num(exp, neg))
 }

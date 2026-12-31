@@ -122,19 +122,6 @@ test_that("within_tolerance() handles equal, close, distant and missing values",
   expect_equal(within_tolerance(numeric(), numeric()), logical())
 })
 
-test_that("large whole numbers have all digits and no padding", {
-  expect_equal(format_whole(c(1, NA, 2^53)), c("1", "NA", "9007199254740992"))
-  # The digits beyond the precision depend on the platform
-  expect_equal(format_whole(2^70), format(2^70, scientific = FALSE))
-  expect_equal(format_whole(numeric()), character())
-
-  skip_if_not_installed("bit64")
-  expect_equal(
-    format_whole(bit64::as.integer64(c("1", NA, "9007199254740993"))),
-    c("1", "NA", "9007199254740993")
-  )
-})
-
 test_that("every other group of three digits is underlined, digit by digit", {
   withr::defer(num_colors(forget = TRUE))
   withr::local_options(cli.num_colors = 16L)
@@ -144,14 +131,20 @@ test_that("every other group of three digits is underlined, digit by digit", {
     gsub("<(.)>", "\033[4m\\1\033[24m", x)
   }
   expect_equal(
-    underline_3(c("", "123", "1234", "12345678"), 0L),
+    underline_3(c("", "123", "1234", "12345678"), 0),
     u(c("", "123", "123<4>", "123<4><5><6>78"))
   )
-  # The offset is where the text starts, also modulo six
+  # After leading zeros
   expect_equal(
-    underline_3(rep("12345", 7), c(1:6, -1L)),
-    u(c("12<3><4><5>", "1<2><3><4>5", "<1><2><3>45", "<1><2>345", "<1>234<5>", "123<4><5>", "<1>234<5>"))
+    underline_3(rep("12345", 6), 1:6),
+    u(c("12<3><4><5>", "1<2><3><4>5", "<1><2><3>45", "<1><2>345", "<1>234<5>", "123<4><5>"))
   )
+  # Before the decimal point
+  expect_equal(
+    underline_3(c("1", "1234", "12345678", "12"), c(0, -3, -7, -4)),
+    u(c("1", "<1>234", "12<3><4><5>678", "<1><2>"))
+  )
+  expect_equal(underline_3(character(), numeric()), character())
 
   # Groups before the decimal point count from there, across the significant digits
   x <- split_decimal(c(12, 123456, 1234567), sigfig = 2)
@@ -170,43 +163,6 @@ test_that("digits after leading zeros are underlined by their position", {
   expect_equal(format_rhs(x), u("001<2><3><4>56"))
 })
 
-test_that("color_num() agrees with style_num()", {
-  withr::defer(num_colors(forget = TRUE))
-
-  cases <- expand.grid(
-    x = c("123", ""),
-    negative = c(TRUE, FALSE),
-    significant = c(TRUE, FALSE),
-    stringsAsFactors = FALSE
-  )
-  options <- expand.grid(
-    cli.num_colors = c(1L, 16L, 256L),
-    pillar.neg = c(TRUE, FALSE),
-    pillar.subtle = c(TRUE, FALSE),
-    pillar.subtle_num = c(TRUE, FALSE)
-  )
-
-  for (i in seq_len(nrow(options))) {
-    withr::local_options(as.list(options[i, ]))
-    num_colors(forget = TRUE)
-
-    expect_equal(
-      color_num(cases$x, cases$negative, cases$significant),
-      style_num(cases$x, cases$negative, cases$significant),
-      info = paste(names(options), options[i, ], collapse = ", ")
-    )
-    # Scalar and default for `significant`
-    expect_equal(
-      color_num(cases$x, cases$negative, FALSE),
-      style_subtle_num(cases$x, cases$negative)
-    )
-    expect_equal(
-      color_num(cases$x, cases$negative),
-      style_num(cases$x, cases$negative)
-    )
-  }
-})
-
 test_that("digits are not styled without colors", {
   withr::defer(num_colors(forget = TRUE))
   withr::local_options(cli.num_colors = 1L)
@@ -215,18 +171,6 @@ test_that("digits are not styled without colors", {
   x <- split_decimal(c(-1234567, 0.00123), sigfig = 3)
   expect_equal(format_lhs(x), c("-1234567", "0"))
   expect_equal(format_rhs(x), c("     ", "00123"))
-})
-
-test_that("the width of a formatted number excludes the escapes", {
-  withr::defer(num_colors(forget = TRUE))
-  withr::local_options(cli.num_colors = 256L)
-  num_colors(forget = TRUE)
-
-  x <- c(NA, -Inf, 0, -123456.789, 1e-5)
-  for (args in list(list(), list(sci_mod = 1), list(sci_mod = 3, si = TRUE))) {
-    row <- assemble_decimal(do.call(split_decimal, c(list(x, 3), args)))
-    expect_equal(get_width(row), get_max_extent(row))
-  }
 })
 
 test_that("output test", {

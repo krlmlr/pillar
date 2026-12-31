@@ -104,7 +104,9 @@ split_decimal <- function(x, sigfig, digits = NULL, sci_mod = NULL, si = FALSE,
     sigfig = sigfig,
     num = num,
     neg = neg,
-    lhs = format_whole(lhs),
+    # integer64 doesn't support format(trim = FALSE)
+    # trimws() is unnecessarily slow
+    lhs = sub("^ +", "", format(lhs, scientific = FALSE)),
     lhs_zero = (lhs == 0),
     rhs = rhs,
     rhs_digits = rhs_digits,
@@ -115,16 +117,6 @@ split_decimal <- function(x, sigfig, digits = NULL, sci_mod = NULL, si = FALSE,
   )
 
   set_width(ret, get_decimal_width(ret))
-}
-
-format_whole <- function(x) {
-  if (is.object(x)) {
-    # integer64 doesn't support format(trim = FALSE)
-    # trimws() is unnecessarily slow
-    sub("^ +", "", format(x, scientific = FALSE))
-  } else {
-    sprintf("%.0f", x)
-  }
 }
 
 fix_exp <- function(num, exp, fixed_exponent, sci_mod, si) {
@@ -168,13 +160,10 @@ get_decimal_width <- function(x) {
     exp_digits <- any(exp < 0) + max(2 + trunc(log10(abs(exp) + 0.5)), 0)
   }
 
-  get_mantissa_width(x) + exp_digits
-}
-
-get_mantissa_width <- function(x) {
   max(x$neg + nchar(x$lhs), 0) +
     any(x$dec, na.rm = TRUE) +
-    trunc(max(x$rhs_digits, 0))
+    max(x$rhs_digits, 0) +
+    exp_digits
 }
 
 safe_signif <- function(x, digits) {
@@ -314,7 +303,9 @@ format_mantissa <- function(x) {
 }
 
 format_neg <- function(s) {
-  c("", "-")[s$neg + 1L]
+  neg <- s$neg
+  neg_col <- ifelse(neg, "-", "")
+  neg_col
 }
 
 format_lhs <- function(s) {
@@ -323,15 +314,15 @@ format_lhs <- function(s) {
   if (has_color()) {
     neg <- s$neg
     num <- s$num
-    # Missing if not a number
-    lhs_zero <- num & s$lhs_zero
-
-    # Groups of three, counted from the decimal point
     lhs_width <- nchar(lhs)
-    sig <- underline_3(substr(lhs, 1L, s$sigfig), 3L - lhs_width)
-    non <- underline_3(substr(lhs, s$sigfig + 1L, lhs_width), s$sigfig + 3L - lhs_width)
 
-    lhs_col <- paste0(color_num(sig, neg, !lhs_zero), color_num(non, neg, FALSE))
+    lhs_sig <- underline_3(substr(lhs, 1, s$sigfig), 1 - lhs_width)
+    lhs_non <- underline_3(substr(lhs, s$sigfig + 1, lhs_width), s$sigfig + 1 - lhs_width)
+
+    lhs_col <- paste0(
+      style_num(lhs_sig, neg, !s$lhs_zero),
+      style_subtle_num(lhs_non, neg)
+    )
     lhs_col[!num] <- style_na(lhs[!num])
     lhs <- lhs_col
   }
@@ -341,13 +332,16 @@ format_lhs <- function(s) {
 }
 
 format_dec <- function(s) {
+  neg <- s$neg
   dec <- s$dec
-  if (!any(dec)) {
-    return(rep_along(dec, ""))
-  }
+  lhs_zero <- s$lhs_zero
 
-  dec_col <- color_num(rep_along(dec, "."), s$neg, !(s$num & s$lhs_zero))
-  dec_col[!dec] <- " "
+  # Decimal column
+  if (any(dec)) {
+    dec_col <- ifelse(dec, style_num(".", neg, !lhs_zero), " ")
+  } else {
+    dec_col <- rep_along(neg, "")
+  }
   dec_col
 }
 
@@ -356,7 +350,7 @@ format_rhs <- function(s) {
   dec <- s$dec
   rhs_digits <- s$rhs_digits
 
-  max_digits <- max(rhs_digits, 0)
+  max_digits <- max(rhs_digits, 0, na.rm = TRUE)
   if (max_digits == 0) {
     return(rep_along(dec, ""))
   }
@@ -370,47 +364,39 @@ format_rhs <- function(s) {
   rhs_num[rhs_num == "0"] <- ""
 
   # Special treatment for leading zeros for some formatting, hand-rolling
-  n_zeros <- as.integer(pmax(0, rhs_digits - nchar(rhs_num)))
+  n_zeros <- pmax(0, rhs_digits - nchar(rhs_num))
   rhs_zero <- strrep("0", n_zeros)
-  rhs_num <- substr(rhs_num, 1L, rhs_digits - n_zeros)
+  rhs_num <- substr(rhs_num, 1, rhs_digits - n_zeros)
+
+  # Measure before adding escapes
+  rhs_width <- nchar(rhs_zero) + nchar(rhs_num)
+  rhs_width[!dec] <- 0
 
   if (has_color()) {
-    rhs_zero <- color_num(underline_3(rhs_zero, 0L), neg, !(s$num & s$lhs_zero))
-    rhs_num <- color_num(underline_3(rhs_num, n_zeros), neg)
+    rhs_zero <- style_num(underline_3(rhs_zero, 0), neg, !s$lhs_zero)
+    rhs_num <- style_num(underline_3(rhs_num, n_zeros), neg)
   }
 
   rhs_col <- paste0(rhs_zero, rhs_num)
   rhs_col[!dec] <- ""
 
   # ensure all same width
-  paste0(rhs_col, strrep(" ", max_digits - pmax(rhs_digits, 0) * dec))
+  paste0(rhs_col, strrep(" ", max_digits - rhs_width))
 }
 
-# Underlines every other group of three characters, one character at a time.
-# `offset` is the position of the first character of `x`,
-# the group that starts at position zero is not underlined.
-underline_3 <- function(x, offset) {
-  groups <- paste0(c("\\1", crayon_underline(c("\\2", "\\3", "\\4"))), collapse = "")
-  x <- paste0(strrep(" ", offset %% 6L), x)
-  x <- gsub("(.{3})(.?)(.?)(.?)", groups, x, perl = TRUE)
-
-  # Remove the padding, and the escapes around it or around nothing
-  x <- gsub(" ", "", x, fixed = TRUE)
-  gsub(crayon_underline(""), "", x, fixed = TRUE)
-}
-
-# Like style_num(), for arguments without missing values.
-# Keep in sync with style_num().
-color_num <- function(x, negative, significant = TRUE) {
-  if (!has_color()) {
-    return(x)
+# Underlines every other group of three digits, one digit at a time.
+# `start` is the position of the first digit of each string.
+# The digits next to the decimal point, on either side, have position zero.
+underline_3 <- function(x, start) {
+  out <- rep_along(x, "")
+  for (i in seq_len(max(nchar(x), 0))) {
+    digit <- substr(x, i, i)
+    group <- trunc((start + i - 1) / 3)
+    idx <- which(group %% 2 == 1 & digit != "")
+    digit[idx] <- crayon_underline(digit[idx])
+    out <- paste0(out, digit)
   }
-
-  subtle <- !significant & isTRUE(get_pillar_option_subtle_num())
-  neg <- negative & !subtle
-  x[subtle] <- style_subtle(x[subtle])
-  x[neg] <- style_neg(x[neg])
-  x
+  out
 }
 
 #' @export
@@ -435,9 +421,7 @@ assemble_decimal <- function(x) {
   mantissa <- format_mantissa(x)
   exp <- format_exp(x$exp, x$si)
 
-  # Faster than finding the width of text with escapes:
-  # only the digits before the decimal point vary in width
-  set_width(paste0(mantissa, exp), get_mantissa_width(x) + get_max_extent(exp))
+  paste0(mantissa, exp)
 }
 
 #' @export
@@ -461,6 +445,7 @@ format.pillar_shaft_decimal <- function(x, width, ...) {
 
   row <- assemble_decimal(fmt)
 
-  row <- paste0(strrep(" ", width - get_width(row)), row)
+  used_width <- get_max_extent(row)
+  row <- paste0(strrep(" ", width - used_width), row)
   new_ornament(row, width = width, align = "right")
 }
