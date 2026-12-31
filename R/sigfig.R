@@ -321,7 +321,7 @@ format_lhs <- function(s) {
 
     lhs_col <- paste0(
       style_num(lhs_sig, neg, !s$lhs_zero),
-      style_subtle_num(lhs_non, neg)
+      style_num(lhs_non, neg, rep_along(neg, FALSE))
     )
     lhs_col[!num] <- style_na(lhs[!num])
     lhs <- lhs_col
@@ -414,7 +414,25 @@ underline_3 <- function(x, start) {
 #'   significant = c(FALSE, FALSE)
 #' )
 style_num <- function(x, negative, significant = rep_along(x, TRUE)) {
-  ifelse(significant, ifelse(negative, style_neg(x), x), style_subtle_num(x, negative))
+  # Same as ifelse(significant, ifelse(negative, style_neg(x), x), style_subtle_num(x, negative)),
+  # but only the elements that need a style are styled
+  subtle <- !significant & isTRUE(get_pillar_option_subtle_num())
+  negative <- negative & !subtle
+
+  out <- rep_len(x, length(significant))
+  attributes(out) <- attributes(significant)
+
+  idx <- which(subtle)
+  if (length(idx) > 0) {
+    out[idx] <- style_subtle(out[idx])
+  }
+  idx <- which(negative)
+  if (length(idx) > 0) {
+    out[idx] <- style_neg(out[idx])
+  }
+
+  out[is.na(significant) | is.na(negative)] <- NA
+  out
 }
 
 assemble_decimal <- function(x) {

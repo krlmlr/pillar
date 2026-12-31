@@ -163,6 +163,39 @@ test_that("digits after leading zeros are underlined by their position", {
   expect_equal(format_rhs(x), u("001<2><3><4>56"))
 })
 
+test_that("style_num() agrees with ifelse()", {
+  withr::defer(num_colors(forget = TRUE))
+
+  cases <- expand.grid(
+    x = c("123", "", NA),
+    negative = c(TRUE, FALSE, NA),
+    significant = c(TRUE, FALSE, NA),
+    stringsAsFactors = FALSE
+  )
+  options <- expand.grid(
+    cli.num_colors = c(1L, 16L, 256L),
+    pillar.neg = c(TRUE, FALSE),
+    pillar.subtle = c(TRUE, FALSE),
+    pillar.subtle_num = c(TRUE, FALSE)
+  )
+
+  for (i in seq_len(nrow(options))) {
+    withr::local_options(as.list(options[i, ]))
+    num_colors(forget = TRUE)
+
+    x <- cases$x
+    neg <- ifelse(cases$negative, style_neg(x), x)
+    info <- paste(names(options), options[i, ], collapse = ", ")
+
+    expect_identical(
+      style_num(x, cases$negative, cases$significant),
+      ifelse(cases$significant, neg, style_subtle_num(x, cases$negative)),
+      info = info
+    )
+    expect_identical(style_num(x, cases$negative), neg, info = info)
+  }
+})
+
 test_that("digits are not styled without colors", {
   withr::defer(num_colors(forget = TRUE))
   withr::local_options(cli.num_colors = 1L)
