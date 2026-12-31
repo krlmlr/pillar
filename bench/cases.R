@@ -58,7 +58,8 @@ case_output <- function(case) {
   record <- function(cnd, restart) {
     text <- paste0("<", class(cnd)[[1]], "> ", conditionMessage(cnd))
     conditions <<- c(conditions, sub("\n$", "", text))
-    invokeRestart(restart)
+    # A plain signal has no restart, and needs none.
+    tryInvokeRestart(restart)
   }
   run <- function() {
     result <- withVisible(prepare_case(case)())
