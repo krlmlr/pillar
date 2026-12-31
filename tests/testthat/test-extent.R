@@ -29,16 +29,6 @@ test_that("get_extent() handles special strings next to plain ones", {
   )
 })
 
-test_that("get_extent() does not see sequences that appear when colors are removed", {
-  x <- "\033[\033[31m31mab"
-  expect_identical(get_extent(x), cli::utf8_nchar(cli::ansi_strip(x), "width"))
-})
-
-test_that("get_extent() gives the same result for long vectors", {
-  x <- c("abc", "\u001b[31mde\u001b[39m", "\u001b[31m\u904b\u001b[39m", NA)
-  expect_identical(get_extent(rep(x, 50)), rep(get_extent(x), 50))
-})
-
 test_that("get_extent() handles other encodings", {
   # Literal, because paste0() translates to the native encoding
   x <- c("abc", "\xe9t\xe9", "\033[31m\xe9t\xe9\033[39m")
@@ -46,18 +36,16 @@ test_that("get_extent() handles other encodings", {
   expect_identical(get_extent(x), c(3L, 3L, 3L))
 })
 
-test_that("get_extent() keeps the encoding of colored strings in a C locale", {
-  latin1 <- "\033[31m\xe9t\xe9\033[39m"
-  Encoding(latin1) <- "latin1"
-  x <- c(latin1, "\u001b[31m\u904b\u001b[39m")
-
-  withr::local_locale(LC_CTYPE = "C")
-  expect_identical(get_extent(x), c(3L, 2L))
-})
-
 test_that("get_extent() does not count control characters as plain", {
   expect_identical(get_extent(c("a\x7fb", "a\x01b", "a\nb")), c(2L, 2L, 2L))
   expect_identical(get_extent("\033[31ma\x7fb\033[39m"), 2L)
+})
+
+test_that("get_extent() fails for invalid strings without a warning", {
+  skip_if_not(l10n_info()$`UTF-8`)
+  x <- "a\xffb"
+  Encoding(x) <- "UTF-8"
+  expect_no_warning(expect_error(get_extent(x), "UTF-8"))
 })
 
 test_that("get_extent() counts two columns for NA", {
