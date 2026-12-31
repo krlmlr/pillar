@@ -10,7 +10,16 @@
 #' get_extent(c("abc", "de"))
 #' get_extent("\u904b\u6c23")
 get_extent <- function(x) {
-  force(x)
+  if (!is.character(x)) {
+    x <- as.character(x)
+  }
+
+  # Printable ASCII needs one column per character, NA needs two.
+  # Without useBytes = TRUE, grepl() warns about invalid strings.
+  if (!any(grepl("[^ -~]", x, perl = TRUE, useBytes = TRUE))) {
+    return(as.integer(nchar(x, keepNA = FALSE)))
+  }
+
   x <- ansi_strip(x)
   width <- utf8_nchar(x, "width")
   if (anyNA(width)) {
@@ -58,7 +67,9 @@ align <- function(x, width = NULL, align = c("left", "right"), space = " ") {
 }
 
 align_impl <- function(x, width, align, space, extent) {
-  spaces <- pmax(width - extent, 0L)
+  # Faster than pmax()
+  spaces <- width - extent
+  spaces[spaces < 0] <- 0L
   if (align == "left") {
     paste0(x, strrep(space, spaces))
   } else {

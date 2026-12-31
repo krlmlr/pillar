@@ -104,3 +104,16 @@ test_that("print() and format() can pass down arguments in `...`", {
     print(tbl, known_arg = FALSE)
   })
 })
+
+test_that("format_comment() wraps, squeezes and trims", {
+  expect_equal(format_comment("A tibble: 1,000 \u00d7 10", 80), "# A tibble: 1,000 \u00d7 10")
+  expect_equal(format_comment(paste0("Groups:", NBSP, " a. b [2]"), 80), "# Groups:  a. b [2]")
+  expect_equal(format_comment("abc de fg", 13), "# abc de fg")
+  expect_equal(format_comment("abc de fg", 12), "# abc de fg")
+  expect_equal(format_comment("abc de fg", 11), "# abc de\n#   fg")
+  expect_equal(format_comment(" a  b\tc\n", 80), "# a b c")
+  expect_equal(format_comment("a.  b", 80), "# a.  b")
+  expect_equal(format_comment("a\n", 80), "# a")
+  expect_equal(format_comment("", 80), "# ")
+  expect_equal(format_comment(character(), 80), character())
+})

@@ -84,7 +84,7 @@ pillar_format_parts_2 <- function(x, width, is_focus = FALSE, footnote_idx = 1L)
   extent <- get_extent(flat)
   max_extent <- max(extent)
   if (max_extent > width) {
-    flat <- str_trunc(flat, width)
+    flat <- str_trunc(flat, width, str_width = extent)
     max_extent <- width
   }
   aligned <- align_impl(flat, max_extent, align, " ", extent)
