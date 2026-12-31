@@ -238,3 +238,13 @@ test_that("focus columns", {
     tbl_format_setup(x[2:1], width = 10, focus = c("a", "b"))
   })
 })
+
+test_that("extra columns of several packed columns keep their order", {
+  packed <- data.frame(a = 1, b = 2, c = 3)
+  x <- new_tbl(list(x = packed, y = packed, z = 1))
+
+  expect_equal(
+    names(tbl_format_setup(x, width = 14)$extra_cols),
+    c("x$b", "$c", "y$b", "$c", "z")
+  )
+})

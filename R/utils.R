@@ -17,12 +17,10 @@ cat_line <- function(...) {
 }
 
 #' @importFrom cli ansi_substr
-str_trunc <- function(x, width, shorten = NULL) {
+str_trunc <- function(x, width, shorten = NULL, str_width = get_extent(x)) {
   if (all(is.infinite(width))) {
     return(x)
   }
-
-  str_width <- get_extent(x)
 
   too_wide <- which(!is.na(x) & str_width > width)
   if (any(too_wide)) {

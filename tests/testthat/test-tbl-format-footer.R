@@ -98,3 +98,31 @@ test_that("advice when interactive (#575)", {
     tbl_format_footer(tbl_format_setup(new_tbl(list(a = 1:30)), width = 80))
   })
 })
+
+test_that("wrap_footer_bullet() fills lines and truncates", {
+  wrap <- function(footer, width, lines, ...) {
+    unname(wrap_footer_bullet(list(footer), list(width = width), lines, bullet = "i", ...))
+  }
+
+  # The last line leaves space for the ellipsis
+  expect_equal(wrap(c("aaa", "bbb", "ccc"), 16, 2), "# i aaa bbb ccc")
+  expect_equal(wrap(c("aaaa", "bbbb", "cccc"), 16, 2, ellipsis = FALSE), c("# i aaaa bbbb", "#   cccc"))
+  expect_equal(
+    wrap(c("aaaa", "bbbb", "cccc"), 16, 1),
+    paste("# i aaaa", symbol$ellipsis)
+  )
+  # Too wide for a line of its own
+  expect_equal(wrap("aaaaaaaaaaaaaaaaaaaa", 16, 1, ellipsis = FALSE), "# i aaaaaaaaaaaaaaaaaaaa")
+})
+
+test_that("wrap_footer_bullet() names the lines", {
+  out <- wrap_footer_bullet(list(c("aaaa", "bbbb", "cccc")), list(width = 16), 2, bullet = "i", ellipsis = FALSE)
+  expect_named(out, c("1", "2"))
+})
+
+test_that("wrap_footer_bullet() shows text that is too wide next to the ellipsis", {
+  expect_equal(
+    unname(wrap_footer_bullet(list(strrep("a", 20)), list(width = 16), 1, bullet = "i")),
+    paste("# i", strrep("a", 20))
+  )
+})

@@ -40,3 +40,13 @@ test_that("distribute_pillars_rev()", {
     distribute_pillars_rev(c(5, 5), c(2, 8, 8))
   })
 })
+
+test_that("distribute_pillars_rev() aligns to the right in each tier", {
+  fit <- distribute_pillars_rev(c(3, 4, 5, 6), c(10, 14))
+  expect_equal(fit$tier, c(1, 1, 2, 2))
+  expect_equal(fit$offset_after, c(5, 10, 7, 14))
+
+  # The first pillar is left out
+  fit <- distribute_pillars_rev(c(9, 4, 5), 12)
+  expect_equal(fit$tier, c(NA, 1, 1))
+})

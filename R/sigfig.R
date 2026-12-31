@@ -104,9 +104,7 @@ split_decimal <- function(x, sigfig, digits = NULL, sci_mod = NULL, si = FALSE,
     sigfig = sigfig,
     num = num,
     neg = neg,
-    # integer64 doesn't support format(trim = FALSE)
-    # trimws() is unnecessarily slow
-    lhs = sub("^ +", "", format(lhs, scientific = FALSE)),
+    lhs = format_whole(lhs),
     lhs_zero = (lhs == 0),
     rhs = rhs,
     rhs_digits = rhs_digits,
@@ -117,6 +115,19 @@ split_decimal <- function(x, sigfig, digits = NULL, sci_mod = NULL, si = FALSE,
   )
 
   set_width(ret, get_decimal_width(ret))
+}
+
+# Formats whole numbers with all digits and without padding
+format_whole <- function(x) {
+  if (is.object(x)) {
+    # integer64 doesn't support format(trim = FALSE)
+    # trimws() is unnecessarily slow
+    sub("^ +", "", format(x, scientific = FALSE))
+  } else {
+    # Same as above for numbers without a class, but faster:
+    # x is whole, see trunc() in split_decimal(), so there are no decimals to choose or to round
+    sprintf("%.0f", x)
+  }
 }
 
 fix_exp <- function(num, exp, fixed_exponent, sci_mod, si) {
@@ -183,63 +194,61 @@ eps_2 <- 2 * .Machine$double.eps
 
 within_tolerance <- function(x, y) {
   "!!!!!!DEBUG within_tolerance(`v(x)`, `v(y)`)"
+  out <- x == y
+  out[is.na(out)] <- FALSE
+  "!!!!!!DEBUG `v(out)`"
+
+  # Equal values must stay out of the computation, it doesn't work for integer64
+  rest <- which(!out)
+  if (length(rest) == 0) {
+    return(out)
+  }
+  x <- x[rest]
+  y <- y[rest]
+
   l2x <- round(log2(x))
   "!!!!!!DEBUG `v(l2x)`"
   l2y <- round(log2(y))
   "!!!!!!DEBUG `v(l2y)`"
 
-  equal <- (l2x == l2y)
-  equal[is.na(equal)] <- FALSE
-  out <- equal
-
-  # Work around integer64 problem
-  equal[x == y] <- FALSE
-  "!!!!!!DEBUG `v(abs((x[equal] - y[equal]) * 2 ^ -l2x[equal]))`"
-  out[equal] <- abs((x[equal] - y[equal]) * 2^-l2x[equal]) <= eps_2
+  close <- which(l2x == l2y)
+  "!!!!!!DEBUG `v(abs((x[close] - y[close]) * 2 ^ -l2x[close]))`"
+  out[rest[close]] <- abs((x[close] - y[close]) * 2^-l2x[close]) <= eps_2
   out
 }
 
 compute_rhs_digits <- function(x, sigfig, offset = rep_along(x, 0)) {
   "!!!!!!DEBUG compute_rhs_digits(`v(x)`, `v(sigfig)`)"
+  rhs_digits <- rep_along(x, 0)
+  if (is.integer(x) || all(x == trunc(x), na.rm = TRUE)) {
+    return(rhs_digits)
+  }
+
   # If already bigger than sigfig, can round to zero.
   # Otherwise ensure we have sigfig digits shown
   exp <- compute_exp(x, sigfig)
   exp[is.na(exp)] <- Inf
-  "!!!!!!DEBUG `v(exp)"
-  rhs_digits <- rep_along(x, 0)
-  "!!!!!!DEBUG `v(rhs_digits)"
+  "!!!!!!DEBUG `v(exp)`"
 
-  if (!is.integer(x) && !all(x == trunc(x), na.rm = TRUE)) {
-    has_rhs <- (exp <= sigfig)
-    "!!!!!!DEBUG `v(has_rhs)`"
-    rhs_digits[has_rhs] <- sigfig - 1 - exp[has_rhs]
+  has_rhs <- (exp <= sigfig)
+  "!!!!!!DEBUG `v(has_rhs)`"
+  rhs_digits[has_rhs] <- sigfig - 1 - exp[has_rhs]
 
-    to_check <- rhs_digits > 0
-    while (any(to_check, na.rm = TRUE)) {
-      "!!!!!!DEBUG `v(to_check)"
-      "!!!!!!DEBUG `v(rhs_digits)"
+  # Drop trailing zeros
+  to_check <- which(rhs_digits > 0)
+  while (length(to_check) > 0) {
+    "!!!!!!DEBUG `v(to_check)`"
+    "!!!!!!DEBUG `v(rhs_digits)`"
 
-      which_to_check <- which(to_check)
-      val <- (x[which_to_check] + offset[which_to_check]) * 10^(rhs_digits[which_to_check] - 1)
-      "!!!!!!DEBUG `v(val)"
-      "!!!!!!DEBUG `v(val - round(val))"
+    val <- (x[to_check] + offset[to_check]) * 10^(rhs_digits[to_check] - 1)
+    "!!!!!!DEBUG `v(val)`"
 
-      resid_zero <- within_tolerance(val, round(val))
-      "!!!!!!DEBUG `v(resid_zero)`"
-      resid_zero[is.na(resid_zero)] <- FALSE
-
-      rhs_digits[which_to_check][resid_zero] <-
-        rhs_digits[which_to_check][resid_zero] - 1
-
-      to_check[which_to_check][!resid_zero] <- FALSE
-      to_check[rhs_digits == 0] <- FALSE
-    }
-
-    "!!!!!!DEBUG `v(to_check)"
-    "!!!!!!DEBUG `v(rhs_digits)"
+    to_check <- to_check[within_tolerance(val, round(val))]
+    rhs_digits[to_check] <- rhs_digits[to_check] - 1
+    to_check <- to_check[rhs_digits[to_check] != 0]
   }
 
-  "!!!!!!DEBUG `v(rhs_digits)"
+  "!!!!!!DEBUG `v(rhs_digits)`"
   rhs_digits
 }
 
@@ -306,48 +315,33 @@ format_mantissa <- function(x) {
 
 format_neg <- function(s) {
   neg <- s$neg
-  neg_col <- ifelse(neg, "-", "")
+  # Faster than ifelse(neg, "-", ""): FALSE + 1L is 1, TRUE + 1L is 2, neg has no missing values
+  neg_col <- c("", "-")[neg + 1L]
   neg_col
 }
 
 format_lhs <- function(s) {
-  neg <- s$neg
-  num <- s$num
-  lhs_zero <- s$lhs_zero
+  lhs <- s$lhs
 
-  lhs_str <- s$lhs
-  lhs_split <- strsplit(lhs_str, "", fixed = TRUE)
-  lhs_width <- lengths(lhs_split)
+  # Without colors, all styles return their input
+  if (has_color()) {
+    neg <- s$neg
+    num <- s$num
+    lhs_width <- nchar(lhs)
 
-  lhs_split_underlined <- map(lhs_split, underline_3_back)
+    lhs_sig <- underline_3(substr(lhs, 1, s$sigfig), 1 - lhs_width)
+    lhs_non <- underline_3(substr(lhs, s$sigfig + 1, lhs_width), s$sigfig + 1 - lhs_width)
 
-  lhs_sig <- map(pmin(lhs_width, s$sigfig), seq_len)
-  lhs_insig <- map(lhs_sig, `-`)
+    lhs_col <- paste0(
+      style_num(lhs_sig, neg, !s$lhs_zero),
+      style_num(lhs_non, neg, rep_along(neg, FALSE))
+    )
+    lhs_col[!num] <- style_na(lhs[!num])
+    lhs <- lhs_col
+  }
 
-  lhs_split_sig <- map2(lhs_split_underlined, lhs_sig, `[`)
-  lhs_split_non <- map2(lhs_split_underlined, lhs_insig, `[`)
-
-  lhs_sig <- map_chr(lhs_split_sig, paste, collapse = "")
-  lhs_non <- map_chr(lhs_split_non, paste, collapse = "")
-
-  # as.character() to support corner case of length zero
-  lhs_col <- as.character(ifelse(num,
-    paste0(
-      style_num(lhs_sig, neg, !lhs_zero),
-      style_subtle_num(lhs_non, neg)
-    ),
-    style_na(lhs_str)
-  ))
-
-  lhs_col <- paste0(format_neg(s), lhs_col)
   # No alignment here, result needs to be right-aligned
-  lhs_col
-}
-
-underline_3_back <- function(x) {
-  idx <- which(trunc((seq_along(x) - length(x)) / 3) %% 2 == 1)
-  x[idx] <- crayon_underline(x[idx])
-  x
+  paste0(format_neg(s), lhs)
 }
 
 format_dec <- function(s) {
@@ -367,8 +361,12 @@ format_dec <- function(s) {
 format_rhs <- function(s) {
   neg <- s$neg
   dec <- s$dec
-  lhs_zero <- s$lhs_zero
   rhs_digits <- s$rhs_digits
+
+  max_digits <- max(rhs_digits, 0, na.rm = TRUE)
+  if (max_digits == 0) {
+    return(rep_along(dec, ""))
+  }
 
   # Digits on RHS of .
 
@@ -379,39 +377,40 @@ format_rhs <- function(s) {
   rhs_num[rhs_num == "0"] <- ""
 
   # Special treatment for leading zeros for some formatting, hand-rolling
-  n_zeros <- pmax(0, rhs_digits - get_extent(rhs_num))
+  n_zeros <- pmax(0, rhs_digits - nchar(rhs_num))
   rhs_zero <- strrep("0", n_zeros)
+  rhs_num <- substr(rhs_num, 1, rhs_digits - n_zeros)
 
-  rhs_split <- strsplit(paste0(rhs_zero, rhs_num), "", fixed = TRUE)
-  rhs_split_underlined <- map(rhs_split, underline_3)
+  # Measure before adding escapes
+  rhs_width <- nchar(rhs_zero) + nchar(rhs_num)
+  rhs_width[!dec] <- 0
 
-  rhs_is_zero <- map(n_zeros, seq_len)
-  rhs_is_nonzero <- map2(n_zeros + 1L, rhs_digits, seq2)
+  # Without colors, all styles return their input
+  if (has_color()) {
+    rhs_zero <- style_num(underline_3(rhs_zero, 0), neg, !s$lhs_zero)
+    rhs_num <- style_num(underline_3(rhs_num, n_zeros), neg)
+  }
 
-  rhs_split_underlined_zero <- map2(rhs_split_underlined, rhs_is_zero, `[`)
-  rhs_split_underlined_num <- map2(rhs_split_underlined, rhs_is_nonzero, `[`)
-
-  rhs_underlined_zero <- map_chr(rhs_split_underlined_zero, paste, collapse = "")
-  rhs_underlined_num <- map_chr(rhs_split_underlined_num, paste, collapse = "")
-
-  rhs_col <- ifelse(dec,
-    paste0(
-      style_num(rhs_underlined_zero, neg, significant = !lhs_zero),
-      style_num(rhs_underlined_num, neg)
-    ),
-    ""
-  )
+  rhs_col <- paste0(rhs_zero, rhs_num)
+  rhs_col[!dec] <- ""
 
   # ensure all same width
-  rhs_col <- align(rhs_col, max(rhs_digits, 0L, na.rm = TRUE), "left")
-
-  rhs_col
+  paste0(rhs_col, strrep(" ", max_digits - rhs_width))
 }
 
-underline_3 <- function(x) {
-  idx <- which(trunc((seq_along(x) - 1) / 3) %% 2 == 1)
-  x[idx] <- crayon_underline(x[idx])
-  x
+# Underlines every other group of three digits, one digit at a time.
+# `start` is the position of the first digit of each string.
+# The digits next to the decimal point, on either side, have position zero.
+underline_3 <- function(x, start) {
+  out <- rep_along(x, "")
+  for (i in seq_len(max(nchar(x), 0))) {
+    digit <- substr(x, i, i)
+    group <- trunc((start + i - 1) / 3)
+    idx <- which(group %% 2 == 1 & digit != "")
+    digit[idx] <- crayon_underline(digit[idx])
+    out <- paste0(out, digit)
+  }
+  out
 }
 
 #' @export
@@ -429,7 +428,28 @@ underline_3 <- function(x) {
 #'   significant = c(FALSE, FALSE)
 #' )
 style_num <- function(x, negative, significant = rep_along(x, TRUE)) {
-  ifelse(significant, ifelse(negative, style_neg(x), x), style_subtle_num(x, negative))
+  # Same as ifelse(significant, ifelse(negative, style_neg(x), x), style_subtle_num(x, negative)),
+  # but only the elements that need a style are styled
+  subtle <- !significant & isTRUE(get_pillar_option_subtle_num())
+  negative <- negative & !subtle
+
+  out <- rep_len(x, length(significant))
+  attributes(out) <- attributes(significant)
+
+  # Without colors, styling text doesn't change it, but styling a missing value does
+  if (has_color() || !is.character(x) || anyNA(x)) {
+    idx <- which(subtle)
+    if (length(idx) > 0) {
+      out[idx] <- style_subtle(out[idx])
+    }
+    idx <- which(negative)
+    if (length(idx) > 0) {
+      out[idx] <- style_neg(out[idx])
+    }
+  }
+
+  out[is.na(significant) | is.na(negative)] <- NA
+  out
 }
 
 assemble_decimal <- function(x) {
@@ -460,7 +480,10 @@ format.pillar_shaft_decimal <- function(x, width, ...) {
 
   row <- assemble_decimal(fmt)
 
-  used_width <- get_max_extent(row)
+  # Same as get_max_extent(row), but faster:
+  # get_decimal_width() has computed the width from the same digits, in split_decimal().
+  # SI prefixes are measured, very large and very small numbers don't have one.
+  used_width <- if (fmt$si) get_max_extent(row) else get_width(fmt)
   row <- paste0(strrep(" ", width - used_width), row)
   new_ornament(row, width = width, align = "right")
 }
