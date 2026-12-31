@@ -163,6 +163,28 @@ test_that("digits after leading zeros are underlined by their position", {
   expect_equal(format_rhs(x), u("001<2><3><4>56"))
 })
 
+test_that("digits are styled by sign, significance and position", {
+  withr::defer(num_colors(forget = TRUE))
+  withr::local_options(cli.num_colors = 16L, pillar.subtle_num = TRUE)
+  num_colors(forget = TRUE)
+
+  x <- split_decimal(c(-0.012, 0.5, 1234, -56, NA), sigfig = 2)
+  expect_equal(
+    format_lhs(x),
+    c(
+      paste0("-", style_subtle_num("0", TRUE)),
+      style_subtle_num("0", FALSE),
+      paste0(crayon_underline("1"), "2", style_subtle_num("34", FALSE)),
+      paste0("-", style_neg("56")),
+      style_na("NA")
+    )
+  )
+  expect_equal(
+    format_rhs(x),
+    c(paste0(style_subtle_num("0", TRUE), style_neg("12")), "5  ", "   ", "   ", "   ")
+  )
+})
+
 test_that("digits are not styled without colors", {
   withr::defer(num_colors(forget = TRUE))
   withr::local_options(cli.num_colors = 1L)
