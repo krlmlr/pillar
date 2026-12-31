@@ -121,9 +121,11 @@ test_that("format_comment() wraps, squeezes and trims", {
 test_that("strwrap2() gives the same with and without the shortcut", {
   x <- c(
     "a", "a b", "a. b", "a.  b", "a ", " a", "a  b", "a\n", "a\tb", "", "\u200b",
-    "a\u00a0b", "a:\u00a0 b", "2 \u00d7 3", "\u65e5\u672c", "a\u001b[31mb\u001b[39m"
+    "a\u00a0b", "a:\u00a0 b", "2 \u00d7 3", "\u65e5\u672c", "a\u001b[31mb\u001b[39m", "\u001b[31ma\u001b[39m",
+    enc2native("a\u00a0b"), iconv("a\u00a0b", "UTF-8", "latin1")
   )
-  for (width in c(0:8, 80)) {
+  # The width can be a fraction, half of the columns for example
+  for (width in c(0:8, 3.5, 4.5, 5.9, 80)) {
     for (indent in c(0, 2)) {
       cli <- cli::ansi_strwrap(x, width = width, indent = indent, exdent = indent + 2, simplify = FALSE)
       mine <- map(x, strwrap2, width = width, indent = indent)
