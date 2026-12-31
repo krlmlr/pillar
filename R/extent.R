@@ -15,14 +15,16 @@ get_extent <- function(x) {
   }
 
   # Printable ASCII needs one column per character, NA needs two.
-  # Without useBytes = TRUE, grepl() warns about invalid strings.
-  if (!any(grepl("[^ -~]", x, perl = TRUE, useBytes = TRUE))) {
+  if (is_printable_ascii(x)) {
     return(as.integer(nchar(x, keepNA = FALSE)))
   }
 
   # Slow, and all sequences that ansi_strip() removes start with an escape character
   if (has_escape(x)) {
-    x <- ansi_strip(x)
+    x <- strip_sgr(x)
+    if (is_printable_ascii(x)) {
+      return(as.integer(nchar(x, keepNA = FALSE)))
+    }
   }
   width <- utf8_nchar(x, "width")
   if (anyNA(width)) {
@@ -32,8 +34,32 @@ get_extent <- function(x) {
   width
 }
 
+is_printable_ascii <- function(x) {
+  # Without useBytes = TRUE, grepl() warns about invalid strings.
+  !any(grepl("[^ -~]", x, perl = TRUE, useBytes = TRUE))
+}
+
 has_escape <- function(x) {
   any(grepl("\033", x, fixed = TRUE, useBytes = TRUE))
+}
+
+# Stands for ansi_strip(x), which has a high fixed cost
+strip_sgr <- function(x) {
+  # The regular expression is faster only for short vectors
+  if (length(x) > 50) {
+    return(ansi_strip(x))
+  }
+
+  out <- gsub("\033\\[[0-9;]*m", "", x, perl = TRUE, useBytes = TRUE)
+  # What remains is a link or another sequence, or was formed by the removal.
+  # Only ansi_strip() with the original handles these correctly.
+  if (has_escape(out)) {
+    return(ansi_strip(x))
+  }
+
+  # useBytes = TRUE marks strings that are not ASCII as "bytes"
+  Encoding(out) <- Encoding(x)
+  out
 }
 
 #' @description
