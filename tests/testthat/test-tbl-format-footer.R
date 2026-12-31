@@ -115,6 +115,12 @@ test_that("wrap_footer_bullet() fills lines and truncates", {
   expect_equal(wrap("aaaaaaaaaaaaaaaaaaaa", 16, 1, ellipsis = FALSE), "# i aaaaaaaaaaaaaaaaaaaa")
 })
 
+test_that("wrap_footer_bullet() shows the bullet with a negative scipen option", {
+  withr::local_options(scipen = -5)
+  out <- wrap_footer_bullet(list("a"), list(width = 16), 1, bullet = "i")
+  expect_equal(unname(out), "# i a")
+})
+
 test_that("wrap_footer_bullet() names the lines", {
   out <- wrap_footer_bullet(list(c("aaaa", "bbbb", "cccc")), list(width = 16), 2, bullet = "i", ellipsis = FALSE)
   expect_named(out, c("1", "2"))
