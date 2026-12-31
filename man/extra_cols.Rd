@@ -19,7 +19,7 @@ the returned vector will always contain as many elements as there are extra colu
 but elements beyond \code{n} will be \code{NA}.}
 }
 \description{
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#soft-deprecated}{\figure{lifecycle-soft-deprecated.svg}{options: alt='[Soft-deprecated]'}}}{\strong{[Soft-deprecated]}}
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
 
 Formatting a \link{colonnade} object may lead to some columns being omitted due to width restrictions.
 This method returns a character vector that describes each of the omitted columns.

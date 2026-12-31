@@ -40,3 +40,24 @@ test_that("distribute_pillars_rev()", {
     distribute_pillars_rev(c(5, 5), c(2, 8, 8))
   })
 })
+
+test_that("colonnade() is defunct", {
+  expect_error(
+    colonnade(list(a = 1:3)),
+    class = "lifecycle_error_deprecated"
+  )
+})
+
+test_that("squeeze() is defunct", {
+  expect_error(
+    squeeze(list(a = 1:3)),
+    class = "lifecycle_error_deprecated"
+  )
+})
+
+test_that("extra_cols() is defunct", {
+  expect_error(
+    extra_cols(list(a = 1:3)),
+    class = "lifecycle_error_deprecated"
+  )
+})
