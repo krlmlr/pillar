@@ -20,13 +20,20 @@ get_extent <- function(x) {
     return(as.integer(nchar(x, keepNA = FALSE)))
   }
 
-  x <- ansi_strip(x)
+  # Slow, and all sequences that ansi_strip() removes start with an escape character
+  if (has_escape(x)) {
+    x <- ansi_strip(x)
+  }
   width <- utf8_nchar(x, "width")
   if (anyNA(width)) {
     is_na <- which(is.na(width))
     width[is_na] <- nchar(x[is_na], type = "width")
   }
   width
+}
+
+has_escape <- function(x) {
+  any(grepl("\033", x, fixed = TRUE, useBytes = TRUE))
 }
 
 #' @description
