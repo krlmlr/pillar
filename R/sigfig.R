@@ -428,15 +428,26 @@ underline_3 <- function(x, start) {
 #'   significant = c(FALSE, FALSE)
 #' )
 style_num <- function(x, negative, significant = rep_along(x, TRUE)) {
-  # Same as ifelse(significant, ifelse(negative, style_neg(x), x), style_subtle_num(x, negative))
-  # for text, but only the elements that need a style are styled
+  n <- length(significant)
+  # The code below is a shortcut that styles only the elements that need it.
+  # It gives the same result for text and flags of the same length, everything else goes here.
+  # Doesn't look at `x` if there are no flags, like ifelse().
+  if (
+    n == 0 || !is.logical(significant) || all(is.na(significant)) ||
+      !is.logical(negative) || length(negative) != n || all(is.na(negative)) ||
+      !is.character(x) || is.object(x) || length(x) != n
+  ) {
+    return(ifelse(significant, ifelse(negative, style_neg(x), x), style_subtle_num(x, negative)))
+  }
 
   # style_subtle_num() applies the subtle style only with this option
   subtle <- !significant & isTRUE(get_pillar_option_subtle_num())
   # The sign of subtle elements is irrelevant, also if missing: NA & FALSE is FALSE
-  red <- rep_len(negative, length(significant)) & !subtle
+  red <- negative & !subtle
+  # ifelse() returns NA if the condition is missing
+  na <- is.na(significant) | is.na(red)
 
-  out <- rep_len(x, length(significant))
+  out <- x
   attributes(out) <- attributes(significant)
 
   idx <- which(subtle)
@@ -448,8 +459,7 @@ style_num <- function(x, negative, significant = rep_along(x, TRUE)) {
     out[idx] <- style_neg(out[idx])
   }
 
-  # ifelse() returns NA if the condition is missing
-  out[is.na(significant) | is.na(red)] <- NA
+  out[na] <- NA
   out
 }
 
