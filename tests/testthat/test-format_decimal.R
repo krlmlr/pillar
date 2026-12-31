@@ -209,6 +209,21 @@ test_that("style_num() agrees with ifelse()", {
   }
 })
 
+test_that("style_num() returns one element for each element of `significant`", {
+  withr::defer(num_colors(forget = TRUE))
+  withr::local_options(cli.num_colors = 16L)
+  num_colors(forget = TRUE)
+
+  expect_identical(style_num("7", c(TRUE, FALSE)), style_neg("7"))
+  expect_identical(style_num(c("1", "2"), TRUE), style_neg(c("1", "2")))
+  expect_identical(style_num(c("1", "2", "3"), c(TRUE, FALSE, TRUE), significant = TRUE), style_neg("1"))
+
+  # Numbers, and nothing to style
+  expect_identical(style_num(c(-1.5, 2), c(TRUE, FALSE)), c(style_neg("-1.5"), "2"))
+  expect_identical(style_num(character(), logical()), character())
+  expect_identical(style_num(c("1", "2"), c(NA, NA)), c(NA_character_, NA_character_))
+})
+
 test_that("digits are styled by sign, significance and position", {
   withr::defer(num_colors(forget = TRUE))
   withr::local_options(cli.num_colors = 16L, pillar.subtle_num = TRUE)
