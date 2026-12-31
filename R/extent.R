@@ -21,9 +21,15 @@ get_extent <- function(x) {
 
   # Slow, and all sequences that ansi_strip() removes start with an escape character
   if (has_escape(x)) {
-    x <- strip_sgr(x)
-    if (is_printable_ascii(x)) {
-      return(as.integer(nchar(x, keepNA = FALSE)))
+    if (length(x) > 25) {
+      x <- ansi_strip(x)
+    } else {
+      # Faster only for short vectors
+      x <- strip_sgr(x)
+      # utf8_nchar() is slow too, and most colored text is ASCII without the colors
+      if (is_printable_ascii(x)) {
+        return(as.integer(nchar(x, keepNA = FALSE)))
+      }
     }
   }
   width <- utf8_nchar(x, "width")
@@ -45,11 +51,6 @@ has_escape <- function(x) {
 
 # Stands for ansi_strip(x), which has a high fixed cost
 strip_sgr <- function(x) {
-  # The regular expression is faster only for short vectors
-  if (length(x) > 50) {
-    return(ansi_strip(x))
-  }
-
   out <- gsub("\033\\[[0-9;]*m", "", x, perl = TRUE, useBytes = TRUE)
   # What remains is a link or another sequence, or was formed by the removal.
   # Only ansi_strip() with the original handles these correctly.
@@ -57,7 +58,7 @@ strip_sgr <- function(x) {
     return(ansi_strip(x))
   }
 
-  # useBytes = TRUE marks strings that are not ASCII as "bytes"
+  # useBytes = TRUE drops the encoding of strings that are not ASCII
   Encoding(out) <- Encoding(x)
   out
 }
