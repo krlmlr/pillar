@@ -70,3 +70,8 @@ test_that("ctl_new_pillar() methods can return NULL if the pillar doesn't fit", 
   expect_length(setup$body, 4)
   expect_equal(names(setup$extra_cols), c("b", "c"))
 })
+
+test_that("ctl_new_pillar_list() shows all columns in an infinite width", {
+  x <- data.frame(a = 1, b = 2, c = 3)
+  expect_length(ctl_new_pillar_list(new_tbl(list()), x, width = Inf), 3)
+})

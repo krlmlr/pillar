@@ -67,9 +67,7 @@ align <- function(x, width = NULL, align = c("left", "right"), space = " ") {
 }
 
 align_impl <- function(x, width, align, space, extent) {
-  # Faster than pmax()
-  spaces <- width - extent
-  spaces[spaces < 0] <- 0L
+  spaces <- pmax(width - extent, 0L)
   if (align == "left") {
     paste0(x, strrep(space, spaces))
   } else {
