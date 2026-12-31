@@ -104,3 +104,27 @@ test_that("print() and format() can pass down arguments in `...`", {
     print(tbl, known_arg = FALSE)
   })
 })
+
+test_that("format_comment() wraps, squeezes and trims", {
+  expect_equal(format_comment("A tibble: 1,000 \u00d7 10", 80), "# A tibble: 1,000 \u00d7 10")
+  expect_equal(format_comment(paste0("Groups:", NBSP, " a. b [2]"), 80), "# Groups:  a. b [2]")
+  expect_equal(format_comment("abc de fg", 13), "# abc de fg")
+  expect_equal(format_comment("abc de fg", 12), "# abc de fg")
+  expect_equal(format_comment("abc de fg", 11), "# abc de\n#   fg")
+  expect_equal(format_comment(" a  b\tc\n", 80), "# a b c")
+  expect_equal(format_comment("a.  b", 80), "# a.  b")
+  expect_equal(format_comment("a\n", 80), "# a")
+  expect_equal(format_comment("", 80), "# ")
+  expect_equal(format_comment(character(), 80), character())
+})
+
+test_that("strwrap2() gives the same with and without the shortcut", {
+  x <- c("a", "a b", "a. b", "a ", "a  b", "a\n", "a\u00a0b", "2 \u00d7 3", "\u65e5\u672c", "a\u001b[31mb\u001b[39m")
+  for (width in c(0:8, 80)) {
+    for (indent in c(0, 2)) {
+      cli <- cli::ansi_strwrap(x, width = width, indent = indent, exdent = indent + 2, simplify = FALSE)
+      mine <- map(x, strwrap2, width = width, indent = indent)
+      expect_equal(map(map(mine, unlist), as.character), map(cli, as.character))
+    }
+  }
+})

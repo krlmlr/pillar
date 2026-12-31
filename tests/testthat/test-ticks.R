@@ -31,3 +31,10 @@ test_that("title ticks and width", {
     format_title("`a b`", 3, footnote = FALSE)
   })
 })
+
+test_that("format_title() fails for invalid text with any width", {
+  title <- "caf\xe9x"
+  Encoding(title) <- "UTF-8"
+  expect_error(format_title(title, 10))
+  expect_error(format_title(title, Inf))
+})
