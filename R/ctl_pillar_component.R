@@ -30,20 +30,24 @@
 new_pillar_component <- function(x, ..., width, min_width = NULL) {
   "!!!!DEBUG new_pillar_component(`v(x)`, `v(width)`, `v(min_width)`)"
 
-  check_dots_empty()
-  stopifnot(rlang::is_bare_list(x))
-  stopifnot(length(x) == 1)
-  stopifnot(is_integerish(width), length(width) == 1L)
+  if (!missing(...)) {
+    check_dots_empty()
+  }
+
+  stopifnot(
+    rlang::is_bare_list(x),
+    length(x) == 1,
+    is_integerish(width),
+    length(width) == 1L
+  )
   if (!is.null(min_width)) {
     stopifnot(is_integerish(min_width), length(min_width) == 1L)
   }
 
-  structure(
-    x,
-    width = as.integer(width),
-    min_width = as.integer(min_width %||% width),
-    class = "pillar_component"
-  )
+  attr(x, "width") <- as.integer(width)
+  attr(x, "min_width") <- as.integer(min_width %||% width)
+  class(x) <- "pillar_component"
+  x
 }
 
 #' pillar_component()
