@@ -43,8 +43,9 @@ supernum <- function(x) {
 
   digits <- as.character(abs(x))
   digits[!num] <- ""
+  width <- nchar(digits)
 
-  exp <- paste0(neg_chr, format(digits, justify = "right"))
+  exp <- paste0(neg_chr, strrep(" ", max(width) - width), digits)
 
   paste0(style_subtle(ifelse(num, "e", " ")), style_num(exp, neg))
 }

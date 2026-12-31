@@ -112,6 +112,89 @@ test_that("corner cases", {
   expect_equal(format_lhs(split_decimal_3(numeric())), character())
 })
 
+test_that("within_tolerance() handles equal, close, distant and missing values", {
+  x <- c(0, 1, Inf, 1, 1, 1, NA)
+  y <- c(0, 1, Inf, 1 + .Machine$double.eps, 1 + 1e-10, 100, 1)
+  expect_equal(
+    within_tolerance(x, y),
+    c(TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE)
+  )
+  expect_equal(within_tolerance(numeric(), numeric()), logical())
+})
+
+test_that("every other group of three digits is underlined, digit by digit", {
+  withr::defer(num_colors(forget = TRUE))
+  withr::local_options(cli.num_colors = 16L)
+  num_colors(forget = TRUE)
+
+  u <- function(x) {
+    gsub("<(.)>", "\033[4m\\1\033[24m", x)
+  }
+  expect_equal(
+    underline_3(c("", "123", "1234", "12345678"), 0),
+    u(c("", "123", "123<4>", "123<4><5><6>78"))
+  )
+  # After leading zeros
+  expect_equal(
+    underline_3(rep("12345", 6), 1:6),
+    u(c("12<3><4><5>", "1<2><3><4>5", "<1><2><3>45", "<1><2>345", "<1>234<5>", "123<4><5>"))
+  )
+  # Before the decimal point
+  expect_equal(
+    underline_3(c("1", "1234", "12345678", "12"), c(0, -3, -7, -4)),
+    u(c("1", "<1>234", "12<3><4><5>678", "<1><2>"))
+  )
+  expect_equal(underline_3(character(), numeric()), character())
+
+  # Groups before the decimal point count from there, across the significant digits
+  x <- split_decimal(c(12, 123456, 1234567), sigfig = 2)
+  expect_equal(format_lhs(x), u(c("12", "<1><2><3>456", "1<2><3><4>567")))
+})
+
+test_that("digits after leading zeros are underlined by their position", {
+  withr::defer(num_colors(forget = TRUE))
+  withr::local_options(cli.num_colors = 16L)
+  num_colors(forget = TRUE)
+
+  u <- function(x) {
+    gsub("<(.)>", "\033[4m\\1\033[24m", x)
+  }
+  x <- split_decimal(0.00123456, sigfig = 6)
+  expect_equal(format_rhs(x), u("001<2><3><4>56"))
+})
+
+test_that("digits are styled by sign, significance and position", {
+  withr::defer(num_colors(forget = TRUE))
+  withr::local_options(cli.num_colors = 16L, pillar.subtle_num = TRUE)
+  num_colors(forget = TRUE)
+
+  x <- split_decimal(c(-0.012, 0.5, 1234, -56, NA), sigfig = 2)
+  expect_equal(
+    format_lhs(x),
+    c(
+      paste0("-", style_subtle_num("0", TRUE)),
+      style_subtle_num("0", FALSE),
+      paste0(crayon_underline("1"), "2", style_subtle_num("34", FALSE)),
+      paste0("-", style_neg("56")),
+      style_na("NA")
+    )
+  )
+  expect_equal(
+    format_rhs(x),
+    c(paste0(style_subtle_num("0", TRUE), style_neg("12")), "5  ", "   ", "   ", "   ")
+  )
+})
+
+test_that("digits are not styled without colors", {
+  withr::defer(num_colors(forget = TRUE))
+  withr::local_options(cli.num_colors = 1L)
+  num_colors(forget = TRUE)
+
+  x <- split_decimal(c(-1234567, 0.00123), sigfig = 3)
+  expect_equal(format_lhs(x), c("-1234567", "0"))
+  expect_equal(format_rhs(x), c("     ", "00123"))
+})
+
 test_that("output test", {
   expect_snapshot({
     pillar(add_special((10^(-3:4)) * c(-1, 1)))
