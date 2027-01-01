@@ -20,7 +20,6 @@
 ^data-raw$
 ^\.ccache$
 ^LICENSE\.md$
-^bench\.R$
 ^TODO\.md$
 ^\.lintr$
 _cache$
@@ -29,4 +28,5 @@ _cache$
 ^vignettes/.*\.html$
 ^CRAN-SUBMISSION$
 ^\.aviator/config\.yml$
+^bench$
 ^index\.md$
